@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Filet Lace Designer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jura:wght@300;400;700&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE spec-sheet: institutional labels, exact method
+   IDEA design filet lace: a square knotted net darned with linen stitch, darning, loop stitch, wheels and stars
+   PICTURE the net and every stitch drawn thread by thread on night, or as a working chart on paper
+   COLOUR DSGN: paper/ink, night stage, one Signal orange accent
+   TYPE Jura display, Geist Mono labels, Geist body
+   LAYOUT laptop: net left (sticky), tools right; phone: stacked */
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{font:16px/1.55 Geist,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.05}
+h2{margin-bottom:10px}h3{margin-bottom:8px}
+.band{padding:clamp(20px,3vw,44px) max(5vw,16px)}
+.wrap{max-width:1300px;margin:0 auto}
+.lead{margin:10px 0 18px;color:var(--soft);max-width:66ch}
+.kicker{font-family:"Geist Mono",monospace;font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--soft);display:flex;justify-content:space-between;border-bottom:1px solid var(--ink);padding-bottom:6px;margin-bottom:18px}
+.kicker b{color:var(--accent);font-weight:500}
+.grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:start}
+.stage{padding:12px;position:sticky;top:12px}
+.stage svg{display:block;width:100%;height:auto;max-height:76vh;touch-action:none}
+.stagebar{display:flex;flex-wrap:wrap;gap:6px;padding:10px 0 0;align-items:center}
+.stagebar span{font-family:"Geist Mono",monospace;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:#55554F}
+.step{padding-bottom:16px;margin-bottom:16px;border-bottom:1px solid var(--line)}
+.step:last-child{border:0;margin:0;padding:0}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:10px}
+label{display:flex;flex-direction:column;gap:4px}
+label.inl{flex-direction:row;align-items:center;gap:8px;min-height:44px}
+select,input,button,textarea{font-size:15px}
+select,input[type=number],input[type=text]{padding:8px 10px;min-height:44px}
+input[type=number]{width:5.5em}
+input[type=range]{accent-color:var(--ds-signal);min-height:44px}
+button{min-height:44px;padding:8px 14px;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chips .grp{width:100%;font-family:"Geist Mono",monospace;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--soft);margin-top:6px}
+.sub{font-size:14px;color:var(--soft);margin:0 0 8px}
+.stitches{display:grid;grid-template-columns:repeat(auto-fill,minmax(9em,1fr));gap:6px;margin-bottom:10px}
+.stitches button{display:flex;gap:8px;align-items:center;justify-content:flex-start;text-align:left;padding:6px 10px}
+.stitches svg{width:26px;height:26px;flex:none;background:#FFFFFF}
+.out{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:start}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 10px;border-bottom:1px solid;text-align:left;vertical-align:top}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(8em,1fr));gap:14px;margin-bottom:14px}
+.figs div{padding-top:6px}
+.figs b{display:block;font-size:30px;white-space:nowrap}
+.note{font-size:14px;color:var(--soft)}
+ol.how{padding-left:1.4em;margin:0}ol.how li{margin-bottom:10px}
+ol.how li::marker{font-family:"Geist Mono",monospace;font-size:12px}
+textarea{width:100%;min-height:70px;padding:8px;font-size:12px}
+[hidden]{display:none!important}
+#chartPrint{display:none}
+@media(max-width:940px){.grid,.out{grid-template-columns:minmax(0,1fr)}.stage{position:static}}
+@media print{.noprint{display:none!important}#chartPrint{display:block}body{background:#fff;color:#000}}
+/* DSGN design system: paper/ink and night/chalk grounds, one Signal-orange accent,
+   Jura display, Geist Mono labels, Geist body; 0 corners, hairlines, no cards or shadows */
+:root{--ds-paper:#FFFFFF;--ds-ink:#141414;--ds-night:#FFFFFF;--ds-chalk:#141414;--ds-signal:#FF4F1F;--ds-signal-ink:#E0461A;--ds-marker:#C8C8C5;
+  --bg:light-dark(var(--ds-paper),var(--ds-night));--ink:light-dark(var(--ds-ink),var(--ds-chalk));--soft:light-dark(#55554f,#55554F);
+  --line:light-dark(rgba(20,20,20,.28),rgba(237,237,234,.24));--panel:transparent;--accent:var(--ds-signal);--warn:var(--ds-signal-ink)}
+body{background:var(--bg);color:var(--ink);font-family:Geist,system-ui,sans-serif}
+h1,h2,h3{font-family:Jura,"Geist Mono",sans-serif!important;font-weight:700!important;text-transform:uppercase;letter-spacing:.02em}
+h1{font-size:clamp(34px,4.6vw,52px)!important;line-height:1}
+h2{font-size:22px!important}
+h3{font-size:16px!important;letter-spacing:.06em}
+.lead,.note,.sub{font-family:Geist,system-ui,sans-serif}
+label{font-family:"Geist Mono",monospace;font-size:12px!important;text-transform:uppercase;letter-spacing:.06em;color:var(--soft)}
+button{font-family:"Geist Mono",monospace!important;font-size:13px!important;text-transform:uppercase;letter-spacing:.04em;border-radius:0!important;border:1px solid var(--ink)!important;transition:none}
+button:not([style*="background"]){background:transparent!important;color:var(--ink)!important}
+button:not([style*="background"]):hover,button.on:not([style*="background"]){background:var(--ink)!important;color:var(--bg)!important}
+.rep button.up{background:var(--ink)!important}
+button[style*="background"]{border-color:var(--line)!important}
+button[style*="background"].sel,button[style*="background"].on{outline:2px solid var(--ds-signal)!important;outline-offset:1px}
+.rr,.r,.ed{border-radius:0!important}
+.rr.sel,.r.sel{border-color:var(--ds-signal)!important;box-shadow:none!important}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:1px solid var(--ink)!important;outline-offset:2px!important}
+.chips button,.presets button,.tabs button{border-radius:999px!important}
+select,input[type=number],input[type=text],textarea{border-radius:0!important;border:1px solid var(--ink)!important;background:transparent!important;color:var(--ink)!important;font-family:"Geist Mono",monospace!important}
+select option{background:var(--bg);color:var(--ink)}
+.panel,.ed,.card,.gauge,.tplbox{border-radius:0!important;box-shadow:none!important}
+.panel{background:transparent!important;border:0!important;border-top:1px solid var(--ink)!important;padding:16px 0 0!important}
+.ed{background:transparent!important;border:1px solid var(--line)!important}
+.step{border-color:var(--line)!important}
+.card{background:transparent!important;border:1px solid var(--line)!important}
+th{font-family:"Geist Mono",monospace;font-size:11px;text-transform:uppercase;letter-spacing:.08em;background:var(--bg)!important;color:var(--soft)}
+th,td{border-color:var(--line)!important}
+tr.hi td{background:var(--ds-marker)!important;color:var(--ds-ink)}
+.figs div{border-top:1px solid var(--ink)!important}
+.figs b{font-family:Jura,sans-serif!important;font-weight:700!important}
+.figs span{font-family:"Geist Mono",monospace;font-size:11px!important;text-transform:uppercase;letter-spacing:.06em}
+.warn{font-family:"Geist Mono",monospace;font-size:12px!important;text-transform:uppercase;letter-spacing:.03em;color:var(--warn)!important}
+.band+.band{border-top:1px solid var(--line)!important}
+/* stages: always on night */
+.stage,.board,.cloth,.zoom{background:var(--ds-night)!important;border-radius:0!important;background-image:none!important;color:var(--ds-chalk)}
+.stage button:not([style*="background"]),.board button,.cloth button,.tools button,.stagebar button{border-color:var(--ds-chalk)!important;color:var(--ds-chalk)!important;background:transparent!important}
+.stage button:hover,.stage button.on,.tools button.on,.tools button:hover,.stagebar button.on,.stagebar button:hover{background:var(--ds-chalk)!important;color:var(--ds-night)!important}
+.readout,.status,.scrub{font-family:"Geist Mono",monospace;font-size:12px!important;text-transform:uppercase;letter-spacing:.05em;color:#55554F!important}
+.readout b,.status b{color:var(--ds-chalk)!important}
+.stage svg,.zoom svg,.board svg,.cloth svg{border-radius:0!important}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:2px}
+code{border-radius:0!important}
+.dot{border-radius:50%}
+
+
+/* ---- light theme and polish (v2) ---- */
+:root{color-scheme:only light;--rad:12px;--lift:0 1px 2px rgba(20,20,20,.05),0 8px 24px rgba(20,20,20,.07);--tint:#F5F5F2}
+html,body{background:#FFFFFF!important}
+.stage,.board,.cloth,.zoom{border:1px solid var(--line)!important;border-radius:var(--rad)!important;box-shadow:var(--lift);overflow:hidden}
+button{transition:background-color .15s,color .15s,box-shadow .15s,transform .08s;font-weight:500}
+button:not(.gt):active{transform:translateY(1px)}
+button:not([style*="background"]):not(.gt){border-radius:999px!important}
+button.go:not([style*="background"]),#genB:not([style*="background"]),#svBtn:not([style*="background"]),#buildB:not([style*="background"]){background:var(--ds-signal)!important;color:#FFFFFF!important;border-color:var(--ds-signal)!important;box-shadow:0 2px 10px rgba(255,79,31,.28)}
+button.go:not([style*="background"]):hover,#genB:not([style*="background"]):hover,#svBtn:not([style*="background"]):hover,#buildB:not([style*="background"]):hover{background:#C93A12!important;color:#FFFFFF!important;border-color:#C93A12!important}
+button:disabled{opacity:.45;box-shadow:none!important}
+select,input[type=number],input[type=text],textarea{border-radius:10px!important;background-color:#FFFFFF!important;border:1px solid rgba(20,20,20,.3)!important;color:var(--ds-ink)!important}
+select{appearance:none;-webkit-appearance:none;padding-right:38px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23141414' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 13px center!important}
+select:hover,input:hover{border-color:rgba(20,20,20,.55)!important}
+:focus-visible{outline:2px solid var(--ds-signal)!important;outline-offset:2px}
+.tabs,#tabs{background:var(--tint);border-radius:999px;padding:4px;gap:2px!important;border:0!important;display:flex;flex-wrap:wrap}
+.tabs button:not([style*="background"]),#tabs button:not([style*="background"]){border:0!important;flex:1 1 auto}
+.gt{border-radius:var(--rad)!important;overflow:hidden;transition:transform .12s,box-shadow .15s,border-color .15s!important;box-shadow:0 1px 2px rgba(20,20,20,.05)}
+.gt:hover{transform:translateY(-2px);box-shadow:var(--lift);border-color:#141414!important}
+.gt.on{border-color:var(--ds-signal)!important;box-shadow:0 0 0 2px var(--ds-signal)!important}
+.tw{border:1px solid var(--line);border-radius:var(--rad);overflow:auto;background:#FFFFFF}
+.tw table{margin:0}.tw tr:last-child td{border-bottom:0}.tw tbody tr:hover td,.tw tr:hover td{background:var(--tint)}
+details.about{border:1px solid var(--line);border-radius:var(--rad);padding:6px 14px;background:#FFFFFF}details.about[open]{padding-bottom:12px}
+details.about summary{font-weight:500;color:var(--ds-ink)!important}
+.band{background:#FFFFFF}
+h3.st{letter-spacing:.08em}
+.legend{color:#55554F!important}.legend .ki b{color:#141414!important}
+ol.rnds li{border-radius:8px}
+.note a,.sgh a,ul.src a{text-decoration-color:var(--ds-signal);text-underline-offset:3px}
+@media print{.stage,.board{box-shadow:none}}
+
+/* light v2b */
+.stage select,.stage .tools select,.tools select,.board select,.stagebar select{background-color:#FFFFFF!important;color:#141414!important;border:1px solid rgba(20,20,20,.3)!important}
+.stage input[type=number],.stage input[type=text]{background-color:#FFFFFF!important;color:#141414!important}
+
+/* dark view switch */
+html{background:#FFFFFF}
+html.dkv{filter:invert(1) hue-rotate(180deg)}
+html.dkv img,html.dkv canvas,html.dkv video,html.dkv input[type=color]{filter:invert(1) hue-rotate(180deg)}
+#dkT{position:fixed;right:14px;bottom:14px;z-index:90;min-height:40px;padding:8px 16px;border-radius:999px!important;border:1px solid #141414!important;font:500 12px "Geist Mono",ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;box-shadow:0 2px 10px rgba(20,20,20,.18)}
+@media print{#dkT{display:none!important}html.dkv{filter:none!important}}
+</style>
+</head>
+<body>
+<section class="band noprint"><div class="wrap">
+<div class="kicker"><span>Netting · Net embroidery</span><b>Filet</b><span>Pattern №_02</span></div>
+<h1>Filet lace designer</h1>
+<p class="lead">Design filet lace: a square knotted net darned with linen stitch, darning, loop stitch, wheels and stars. Load a pattern from the library, turn a picture into a chart, or draw your own. You can see it thread by thread or as a printable chart, with steps for netting the ground and working every stitch.</p>
+<div class="grid">
+<div class="stage">
+<svg id="netB" role="img" aria-label="Filet lace design on square netting"></svg>
+<div class="stagebar"><button data-v="real">Realistic</button><button data-v="chart">Chart</button><span style="flex:1"></span><span id="roB"></span></div>
+</div>
+<div class="panel">
+<div class="step">
+<h3>Pattern library</h3>
+<div class="chips" id="presetsB"></div>
+<div class="row"><label for="txtB">Initials<input id="txtB" type="text" maxlength="3" style="width:6em;text-transform:uppercase" placeholder="ABC"></label><select id="txtSt" aria-label="Stitch for initials"></select><button id="txtGo">Darn them in</button></div>
+</div>
+<div class="step">
+<h3>Draw</h3>
+<p class="sub">Pick a stitch and a tool, then tap or drag on the net. Wheels and stars sit on a knot and cover the squares around it.</p>
+<div class="stitches" id="toolsB"></div>
+<div class="chips" id="modesB"><button data-dm="brush">Brush</button><button data-dm="line">Line</button><button data-dm="box">Outline box</button><button data-dm="fbox">Filled box</button><button data-dm="fill">Fill area</button></div>
+<div class="row">
+<label for="bsz">Brush<select id="bsz"><option value="1">1 square</option><option value="2">2 × 2</option><option value="3">3 × 3</option></select></label>
+<label for="mir">Mirror<select id="mir"><option value="none">Off</option><option value="h">Left ↔ right</option><option value="v">Top ↕ bottom</option><option value="4">Four ways</option><option value="8">Eight ways</option></select></label>
+<button id="undoB">Undo</button><button id="clrB">Clear</button>
+</div>
+<div class="row"><label for="swFrom">Change every<select id="swFrom"></select></label><button id="swGo">to the selected stitch</button></div>
+<p class="sub">Picking a stitch sets what you draw next. To restitch what's already there, use <b>Change every</b>, or choose <b>Fill area</b> and tap a patch.</p>
+</div>
+<div class="step">
+<h3>From a picture</h3>
+<p class="sub">A drawing, silhouette or clear photo works best. It's cropped to the net's shape and turned into stitches.</p>
+<div class="row"><label for="pic">Picture<input id="pic" type="file" accept="image/*"></label></div>
+<div class="row">
+<label for="thr">Darkness cut-off<input id="thr" type="range" min="5" max="95" value="50"></label>
+<label for="lv">Tones<select id="lv"><option value="1">One stitch</option><option value="2">Two stitches</option></select></label>
+<label class="inl" for="inv"><input id="inv" type="checkbox"> Invert</label>
+</div>
+<div class="row"><label for="pst1">Darkest areas<select id="pst1"></select></label><label for="pst2">Mid tones<select id="pst2"></select></label></div>
+</div>
+<div class="step">
+<h3>Net</h3>
+<div class="row">
+<label for="bw">Squares across<input id="bw" type="number" min="6" max="70"></label>
+<label for="bh">Squares down<input id="bh" type="number" min="6" max="70"></label>
+<label for="bm">Square size, mm<input id="bm" type="number" min="2" max="40" step="0.5"></label>
+</div>
+</div>
+<div class="step">
+<h3>My designs</h3>
+<div class="row"><label for="myName">Name<input id="myName" type="text" maxlength="30" placeholder="My design" style="width:12em"></label><button id="mySave">Save</button></div>
+<div class="chips" id="myList"></div>
+<p class="sub">To share or keep a design anywhere, copy its code. Paste a code in to load it.</p>
+<textarea id="code" aria-label="Design code"></textarea>
+<div class="row" style="margin-top:8px"><button id="codeOut">Show this design's code</button><button id="codeIn">Load from code</button><span class="note" id="codeMsg"></span></div>
+<p class="warn" id="warnB"></p>
+</div>
+</div>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap out">
+<div>
+<h2 class="noprint">How to work it</h2>
+<div class="noprint"><ol class="how" id="stepsB"></ol></div>
+<div id="chartPrint"></div>
+</div>
+<div class="noprint">
+<h2>Numbers</h2>
+<div class="figs" id="figs"></div>
+<div class="card"><table><thead><tr id="thr2"></tr></thead><tbody id="tbl"></tbody></table></div>
+<div class="row" style="margin-top:10px"><button id="printB">Print the chart</button></div>
+<p class="note">Stitches, the square ground netted from a corner and the buttonhole edge follow Thérèse de Dillmont's <a href="https://gutenberg.org/files/20776/old/20776-h/chapter_12.html"><i>Encyclopedia of Needlework</i>, chapter on netting and net embroidery</a> (public domain, Project Gutenberg). Library designs are original; "Squares and wheels" and "Darning and cord" follow grounds described there.</p>
+</div>
+</div></section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const f1=n=>(Math.round(n*10)/10).toLocaleString();
+/* ===================================================== B: FILET */
+const ST={
+L:{name:"Linen stitch",sym:"■",how:"Linen stitch (point de toile): carry the thread twice to and fro through the squares, over and under the netting threads; then work a second layer across the first, taking up and missing threads alternately as in darning."},
+D:{name:"Darning stitch",sym:"≡",how:"Ordinary darning stitch: pass the thread in and out of the squares, back and forth until they are filled. Quick, and good for large areas."},
+E:{name:"Loop stitch",sym:"∩",how:"Loop stitch (point d'esprit): fasten the thread at the middle of a bar and make a loose loop to the middle of the bar above, passing the needle down under it. The next row works upward from below, joining through the loops of the row before."},
+C:{name:"Cross stitch",sym:"×",how:"Cross stitch: work the diagonals in one direction first, then cross them on the way back."},
+V:{name:"Veined square",sym:"◇",how:"Veined: stretch a thread across the middle of the square, then work the needle under and over it and the bars, so the stitches make cord-like veins."},
+W:{name:"Wheel",sym:"✱",knot:true,how:"Wheel (spider): from the centre knot of four squares, carry the thread diagonally across and back, overcasting it into a cord. Then wind round the centre, under and over the corded threads and under the bars, until half the bars are covered."},
+S:{name:"Star",sym:"★",knot:true,how:"Star over 16 squares: from the middle knot, carry the thread diagonally over 4 squares, three times each way; then lay 3 horizontal and 3 vertical threads, each over 4 squares; finally slip the needle 4 or 5 times round in a circle, under the diagonal and over the straight threads."},
+X:{name:"Eraser",sym:"",erase:true}
+};
+let B={w:29,h:29,m:8,grid:[],knots:{},view:"real"};let tool="L";let mir="none";const histB=[];
+const saveB=()=>{histB.push(clone(B));if(histB.length>60)histB.shift()};
+const blank=(w,h)=>[...Array(h)].map(()=>".".repeat(w));
+function setCell(x,y,v){if(x<0||y<0||x>=B.w||y>=B.h)return;const r=B.grid[y];B.grid[y]=r.slice(0,x)+v+r.slice(x+1)}
+const getCell=(x,y)=>B.grid[y]?.[x]||".";
+function mirrors(x,y,knot){const W=knot?B.w:B.w-1,H=knot?B.h:B.h-1;const out=[[x,y]];
+  if(mir==="h"||mir==="4"||mir==="8")out.push([W-x,y]);if(mir==="v"||mir==="4"||mir==="8")out.push([x,H-y]);if(mir==="4"||mir==="8")out.push([W-x,H-y]);
+  if(mir==="8"&&B.w===B.h)out.slice().forEach(([a,b])=>out.push([b,a]));return out}
+function apply(x,y,knot){
+  if(ST[tool].knot){if(!knot)return;mirrors(x,y,true).forEach(([a,b])=>{if(a>0&&b>0&&a<B.w&&b<B.h)B.knots[`${a},${b}`]=tool})}
+  else if(ST[tool].erase){mirrors(x,y,false).forEach(([a,b])=>setCell(a,b,"."));if(knot)mirrors(x,y,true).forEach(([a,b])=>delete B.knots[`${a},${b}`])}
+  else mirrors(x,y,false).forEach(([a,b])=>setCell(a,b,tool))}
+
+function presetB(k){const w=B.w,h=B.h;B.grid=blank(w,h);B.knots={};if(k==="Blank")return;const cx=(w-1)/2,cy=(h-1)/2;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const dx=x-cx,dy=y-cy,ad=Math.abs(dx)+Math.abs(dy),r=Math.hypot(dx,dy),t=Math.atan2(dy,dx);let v=".";
+    if(k==="Border"){const e=Math.min(x,y,w-1-x,h-1-y);v=e<2?"L":e===3?"E":e===4&&(x+y)%2?"C":"."}
+    if(k==="Diamond"){const R=Math.min(w,h)/2;v=ad<R*0.18?"L":ad<R*0.32?".":ad<R*0.5?"D":ad<R*0.62?".":ad<R*0.8?"L":"."}
+    if(k==="Flower"){const R=Math.min(w,h)/2-1;const pet=R*(0.45+0.5*Math.abs(Math.cos(4*t)));v=r<R*0.16?".":r<pet&&r>R*0.22?"L":r<R*0.95&&r>R*0.85?"D":"."}
+    if(k==="Squares and wheels"){v=((x+y)%4===0)?"D":"."}
+    if(k==="Lattice"){v=(x%6===0||y%6===0)?"L":((x%6===3&&y%6===3)?".":".")}
+    if(k==="Snowflake"){const a=Math.abs(dx),b=Math.abs(dy);v=(a<1||b<1||Math.abs(a-b)<1)&&r<Math.min(w,h)/2-1?"L":(r>Math.min(w,h)/2-3&&r<Math.min(w,h)/2-1.6)?"E":"."}
+    setCell(x,y,v)}
+  if(k==="Flower"){B.knots[`${Math.round(cx+.5)},${Math.round(cy+.5)}`]="S"}
+  if(k==="Squares and wheels"){for(let y=2;y<h;y+=4)for(let x=(y%8===2?2:4);x<w;x+=4)B.knots[`${x},${y}`]="W"}
+  if(k==="Lattice"){for(let y=3;y<h;y+=6)for(let x=3;x<w;x+=6)B.knots[`${x},${y}`]="W"}
+  if(k==="Diamond"){B.knots[`${Math.round(cx+.5)},${Math.round(cy+.5)}`]="W"}}
+const FONT={A:"25755",B:"65656",C:"34443",D:"65556",E:"74647",F:"74644",G:"34553",H:"55755",I:"72227",J:"11152",K:"55655",L:"44447",M:"57755",N:"65555",O:"25552",P:"65644",Q:"25573",R:"65655",S:"34216",T:"72222",U:"55557",V:"55552",W:"55775",X:"55255",Y:"55222",Z:"71247",0:"75557",1:"26227",2:"61247",3:"61216",4:"55711",5:"74616",6:"34652",7:"71122",8:"25252",9:"25316","&":"25257"};
+function initials(t,st){const ch=[...t.toUpperCase()].filter(c=>FONT[c]);if(!ch.length)return;const rows=[0,1,2,3,4].map(r=>ch.map(c=>{const v=+FONT[c][r];return[4,2,1].map(b=>v&b?"X":".").join("")}).join("."));
+  const bw=rows[0].length,bh=5;const sc=Math.max(1,Math.floor(Math.min((B.w-4)/bw,(B.h-4)/bh)));const ox=Math.floor((B.w-bw*sc)/2),oy=Math.floor((B.h-bh*sc)/2);
+  for(let y=0;y<bh*sc;y++)for(let x=0;x<bw*sc;x++)if(rows[Math.floor(y/sc)][Math.floor(x/sc)]==="X")setCell(ox+x,oy+y,st)}
+
+/* drawing helpers, unit = one square */
+function stitchSVG(x,y,v,col){const s=1;let h="";const t=0.05;
+  if(v==="L"){for(let i=1;i<=4;i++){const yy=y+i*0.2;h+=`<line x1="${x}" y1="${yy}" x2="${x+s}" y2="${yy}"/>`}
+    for(let i=1;i<=4;i++){const xx=x+i*0.2;for(let j=0;j<5;j++){const over=(i+j)%2===0;const y1=y+j*0.2,y2=y1+0.2;h+=over?`<line x1="${xx}" y1="${y1}" x2="${xx}" y2="${y2}"/>`:`<line x1="${xx}" y1="${y1}" x2="${xx}" y2="${y1+0.05}"/><line x1="${xx}" y1="${y2-0.05}" x2="${xx}" y2="${y2}"/>`}}}
+  if(v==="D"){for(let i=1;i<=5;i++){const yy=y+i/6;h+=`<path d="M${x} ${yy}Q${x+.5} ${yy+(i%2?0.04:-0.04)} ${x+1} ${yy}"/>`}}
+  if(v==="E"){h+=`<path d="M${x} ${y+.5}C${x+.15} ${y+.05} ${x+.55} ${y-.05} ${x+.5} ${y}" fill="none"/><path d="M${x+.5} ${y+1}C${x+.9} ${y+1.05} ${x+1.05} ${y+.6} ${x+1} ${y+.5}" fill="none"/>`}
+  if(v==="C"){h+=`<line x1="${x+.06}" y1="${y+.06}" x2="${x+.94}" y2="${y+.94}"/><line x1="${x+.94}" y1="${y+.06}" x2="${x+.06}" y2="${y+.94}"/>`}
+  if(v==="V"){h+=`<path d="M${x} ${y+.5}L${x+.5} ${y+.08}L${x+1} ${y+.5}L${x+.5} ${y+.92}Z" fill="${col}" fill-opacity=".35"/><line x1="${x}" y1="${y+.5}" x2="${x+1}" y2="${y+.5}"/><line x1="${x+.5}" y1="${y+.08}" x2="${x+.5}" y2="${y+.92}"/>`}
+  return h}
+function knotSVG(x,y,v,col){let h="";
+  if(v==="W"){h+=`<line x1="${x-1}" y1="${y-1}" x2="${x+1}" y2="${y+1}" stroke-width=".1"/><line x1="${x+1}" y1="${y-1}" x2="${x-1}" y2="${y+1}" stroke-width=".1"/>`;
+    for(let r=0.12;r<=0.5;r+=0.075)h+=`<circle cx="${x}" cy="${y}" r="${r.toFixed(3)}" fill="none"/>`}
+  if(v==="S"){for(let k=-1;k<=1;k++){const o=k*0.25;h+=`<line x1="${x-2+o}" y1="${y-2-o}" x2="${x+2+o}" y2="${y+2-o}" stroke-width=".05"/><line x1="${x+2+o}" y1="${y-2+o}" x2="${x-2+o}" y2="${y+2+o}" stroke-width=".05"/><line x1="${x-2}" y1="${y+o}" x2="${x+2}" y2="${y+o}" stroke-width=".05"/><line x1="${x+o}" y1="${y-2}" x2="${x+o}" y2="${y+2}" stroke-width=".05"/>`}
+    for(let r=0.15;r<=0.8;r+=0.09)h+=`<circle cx="${x}" cy="${y}" r="${r.toFixed(3)}" fill="none"/>`}
+  return h}
+function drawB(){
+  const{w,h}=B;const pad=1.2;const svg=$("netB");svg.setAttribute("viewBox",`${-pad} ${-pad} ${w+2*pad} ${h+2*pad}`);let out="";
+  const real=B.view==="real";const thread="#141414";
+  if(real){
+    let g="";for(let i=0;i<=w;i++)g+=`M${i} 0V${h}`;for(let j=0;j<=h;j++)g+=`M0 ${j}H${w}`;
+    out+=`<path d="${g}" stroke="${thread}" stroke-opacity=".75" stroke-width=".045" fill="none"/>`;
+    let kn="";for(let j=0;j<=h;j++)for(let i=0;i<=w;i++)kn+=`<circle cx="${i}" cy="${j}" r=".07"/>`;out+=`<g fill="${thread}" opacity=".9">${kn}</g>`;
+    let st="";for(let y=0;y<h;y++)for(let x=0;x<w;x++){const v=getCell(x,y);if(v!==".")st+=stitchSVG(x,y,v,"#fff")}
+    out+=`<g stroke="#141414" stroke-width=".055" fill="none" stroke-linecap="round">${st}</g>`;
+    let ks="";Object.entries(B.knots).forEach(([k,v])=>{const[x,y]=k.split(",").map(Number);ks+=knotSVG(x,y,v)});
+    out+=`<g stroke="#141414" stroke-width=".045" fill="none">${ks}</g>`;
+  } else {
+    out+=`<rect x="0" y="0" width="${w}" height="${h}" fill="#FFFFFF"/>`;let g="";for(let i=0;i<=w;i++)g+=`M${i} 0V${h}`;for(let j=0;j<=h;j++)g+=`M0 ${j}H${w}`;
+    out+=`<path d="${g}" stroke="#141414" stroke-opacity=".25" stroke-width=".03"/>`;
+    for(let i=0;i<=w;i+=10)out+=`<line x1="${i}" y1="0" x2="${i}" y2="${h}" stroke="#141414" stroke-opacity=".55" stroke-width=".06"/>`;for(let j=0;j<=h;j+=10)out+=`<line x1="0" y1="${j}" x2="${w}" y2="${j}" stroke="#141414" stroke-opacity=".55" stroke-width=".06"/>`;
+    let t="";for(let y=0;y<h;y++)for(let x=0;x<w;x++){const v=getCell(x,y);if(v!==".")t+=v==="L"?`<rect x="${x+.08}" y="${y+.08}" width=".84" height=".84" fill="#141414"/>`:`<text x="${x+.5}" y="${y+.56}">${ST[v].sym}</text>`}
+    out+=`<g font-size=".78" text-anchor="middle" dominant-baseline="middle" fill="#141414" font-family="Geist Mono,sans-serif">${t}</g>`;
+    let k="";Object.entries(B.knots).forEach(([kk,v])=>{const[x,y]=kk.split(",").map(Number);k+=`<circle cx="${x}" cy="${y}" r="${v==="S"?.75:.48}" fill="#FF4F1F" fill-opacity=".9"/><text x="${x}" y="${y+.05}" fill="#fff">${ST[v].sym}</text>`});
+    out+=`<g font-size=".7" text-anchor="middle" dominant-baseline="middle" font-family="Geist Mono,sans-serif">${k}</g>`;
+    for(let i=0;i<=w;i+=10)out+=`<text x="${i}" y="${-0.45}" font-size=".6" text-anchor="middle" fill="#55554F">${i}</text>`;for(let j=0;j<=h;j+=10)out+=`<text x="${-0.45}" y="${j+.2}" font-size=".6" text-anchor="end" fill="#55554F">${j}</text>`;
+  }
+  svg.innerHTML=out;
+  document.querySelectorAll(".stagebar [data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===B.view));
+  $("roB").textContent=`${w} × ${h} squares · ${f1(w*B.m/10)} × ${f1(h*B.m/10)} cm`}
+function toolsUI(){
+  $("toolsB").innerHTML=Object.entries(ST).map(([k,s])=>`<button class="${tool===k?"on":""}" data-tool="${k}"><svg viewBox="${s.knot?(k==="S"?"-2.2 -2.2 4.4 4.4":"-1.1 -1.1 2.2 2.2"):"-0.1 -0.1 1.2 1.2"}"><g stroke="#141414" stroke-width="${s.knot?(k==="S"?.12:.06):.06}" fill="none">${s.knot?knotSVG(0,0,k):s.erase?`<path d="M.2 .2L.8 .8M.8 .2L.2 .8" stroke="#FF4F1F" stroke-width=".12"/>`:stitchSVG(0,0,k,"#fff")}</g></svg>${esc(s.name)}</button>`).join("");
+  $("presetsB").innerHTML=`<span class="grp">Start</span><button data-pb="Blank">Blank net</button>`+Object.entries(LIB).map(([g,o])=>`<span class="grp">${g}</span>`+Object.keys(o).map(k=>`<button data-lib="${esc(k)}">${esc(k)}</button>`).join("")).join("");myUI();
+  $("txtSt").innerHTML=["L","D","C","E"].map(k=>`<option value="${k}">${ST[k].name}</option>`).join("");
+  $("bw").value=B.w;$("bh").value=B.h;$("bm").value=B.m;$("mir").value=mir;$("bsz").value=String(bsz);
+  const have=new Set();B.grid.forEach(row=>[...row].forEach(v=>{if(v!==".")have.add(v)}));Object.values(B.knots).forEach(v=>have.add(v));
+  $("swFrom").innerHTML=[...have].map(k=>`<option value="${k}">${ST[k].name}</option>`).join("")||`<option value="">(nothing yet)</option>`;
+  $("swGo").textContent=`to ${ST[tool].erase?"nothing (erase)":ST[tool].name.toLowerCase()}`;
+  document.querySelectorAll("#modesB button").forEach(b=>b.classList.toggle("on",b.dataset.dm===dm))}
+function stepsB(){
+  const cnt={};for(let y=0;y<B.h;y++)for(let x=0;x<B.w;x++){const v=getCell(x,y);if(v!==".")cnt[v]=(cnt[v]||0)+1}
+  Object.values(B.knots).forEach(v=>cnt[v]=(cnt[v]||0)+1);
+  const lo=Math.min(B.w,B.h),hi=Math.max(B.w,B.h);
+  let s=[`<b>Net the ground</b>, ${B.w} × ${B.h} squares over a ${B.m} mm mesh, starting from a corner. Begin with two loops (three knots). Each row adds one loop by making two knots in the last loop, until you have one loop more than ${lo}.${hi>lo?` For the longer side, keep increasing at one edge and decreasing at the other for ${hi-lo} rows, in the same order every time, or the squares will break.`:""} Then net one row with no change, and begin decreasing: join the last two loops with a knot in each row. Finish the last two loops over the thumb.`,
+    `<b>Stretch the net</b> evenly in a frame, so the squares stay square while you darn.`];
+  ["L","D","V","C","E","W","S"].forEach(k=>{if(cnt[k])s.push(`<b>${ST[k].name}</b>, ${cnt[k]} ${ST[k].knot?(cnt[k]>1?"places":"place"):(cnt[k]>1?"squares":"square")}. ${ST[k].how}`)});
+  s.push(`<b>Edge</b>: run two or three padding threads along the outer bars and cover them with buttonhole stitch before cutting the net from the frame. Don't cut the bars until the edge is finished.`);
+  $("stepsB").innerHTML=s.map(t=>`<li>${t}</li>`).join("");
+  const fg=(v,l)=>`<div><b>${v}</b><span>${l}</span></div>`;const filled=Object.entries(cnt).filter(([k])=>!ST[k].knot).reduce((a,[,v])=>a+v,0);
+  $("figs").innerHTML=fg(`${B.w}×${B.h}`,"squares")+fg(`${f1(B.w*B.m/10)}×${f1(B.h*B.m/10)}`,"cm finished")+fg(`${Math.round(100*filled/(B.w*B.h))}%`,"of squares darned")+fg(((B.w+1)*(B.h+1)).toLocaleString(),"knots in the ground");
+  $("thr2").innerHTML="<th>Stitch</th><th>Symbol</th><th>Count</th>";
+  $("tbl").innerHTML=Object.entries(cnt).map(([k,v])=>`<tr><td>${esc(ST[k].name)}</td><td>${ST[k].sym}</td><td>${v}</td></tr>`).join("")||`<tr><td colspan="3">Nothing darned yet.</td></tr>`;
+  const w=[];if(mir==="8"&&B.w!==B.h)w.push("Eight-way mirror needs a square net; it works as four-way here.");
+  if(Object.keys(B.knots).some(k=>{const[x,y]=k.split(",").map(Number);return B.knots[k]==="S"&&(x<2||y<2||x>B.w-2||y>B.h-2)}))w.push("A star needs two squares of room on every side of its knot.");
+  $("warnB").textContent=w.join(" ")}
+function renderB(){toolsUI();drawB();stepsB();const old=B.view;B.view="chart";const tmp=$("netB").outerHTML;B.view=old;
+  $("chartPrint").innerHTML="";}
+function printChart(){const old=B.view;B.view="chart";drawB();const svg=$("netB").cloneNode(true);svg.removeAttribute("id");svg.style.width="100%";svg.style.maxHeight="none";B.view=old;drawB();
+  $("chartPrint").innerHTML="";const h=document.createElement("h2");h.textContent=`Filet chart, ${B.w} × ${B.h}`;$("chartPrint").append(h,svg);
+  const leg=document.createElement("p");leg.textContent=Object.entries(ST).filter(([k])=>k!=="X").map(([,s])=>`${s.sym} ${s.name}`).join("   ");$("chartPrint").append(leg);window.print()}
+
+let painting=false,dm="brush",bsz=1,startC=null,baseB=null,lastC=null;
+function ptB(e){const svg=$("netB");const m=svg.getScreenCTM&&svg.getScreenCTM();if(!m)return null;const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const r=p.matrixTransform(m.inverse());return r}
+function paintAt(e){const r=ptB(e);if(!r)return;if(ST[tool].knot||ST[tool].erase){const kx=Math.round(r.x),ky=Math.round(r.y);if(ST[tool].knot){apply(kx,ky,true);return}}
+  const x=Math.floor(r.x),y=Math.floor(r.y);if(ST[tool].erase){apply(x,y,false);const kx=Math.round(r.x),ky=Math.round(r.y);if(Math.hypot(r.x-kx,r.y-ky)<.3)mirrors(kx,ky,true).forEach(([a,b])=>delete B.knots[`${a},${b}`]);return}apply(x,y,false)}
+function cellOf(e){const r=ptB(e);if(!r)return null;return{x:Math.floor(r.x),y:Math.floor(r.y),kx:Math.round(r.x),ky:Math.round(r.y),near:Math.hypot(r.x-Math.round(r.x),r.y-Math.round(r.y))}}
+function brushAt(x,y){for(let j=0;j<bsz;j++)for(let i=0;i<bsz;i++)apply(x+i,y+j,false)}
+function lineCells(a,b){const out=[];const n=Math.max(Math.abs(b.x-a.x),Math.abs(b.y-a.y));for(let t=0;t<=n;t++)out.push([Math.round(a.x+(b.x-a.x)*t/(n||1)),Math.round(a.y+(b.y-a.y)*t/(n||1))]);return out}
+function shapeTo(c){B.grid=[...baseB.grid];B.knots={...baseB.knots};const a=startC;
+  if(dm==="line")lineCells(a,c).forEach(([x,y])=>brushAt(x,y));
+  else{const x0=Math.min(a.x,c.x),x1=Math.max(a.x,c.x),y0=Math.min(a.y,c.y),y1=Math.max(a.y,c.y);
+    for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)if(dm==="fbox"||x===x0||x===x1||y===y0||y===y1)apply(x,y,false)}}
+function floodFill(x,y){if(x<0||y<0||x>=B.w||y>=B.h)return;const from=getCell(x,y);const to=ST[tool].erase?".":tool;if(from===to)return;
+  const st=[[x,y]];const seen=new Set();const cells=[];while(st.length){const[a,b]=st.pop();const k=a+","+b;if(seen.has(k)||a<0||b<0||a>=B.w||b>=B.h||getCell(a,b)!==from)continue;seen.add(k);cells.push([a,b]);st.push([a+1,b],[a-1,b],[a,b+1],[a,b-1])}
+  cells.forEach(([a,b])=>apply(a,b,false))}
+function downAt(e){const c=cellOf(e);if(!c)return;
+  saveB();
+  if(ST[tool].knot){apply(c.kx,c.ky,true);renderB();return}
+  if(ST[tool].erase&&c.near<0.3&&B.knots[`${c.kx},${c.ky}`]){mirrors(c.kx,c.ky,true).forEach(([a,b])=>delete B.knots[`${a},${b}`]);renderB();return}
+  if(dm==="fill"){floodFill(c.x,c.y);renderB();return}
+  painting=true;startC=c;lastC=c;baseB={grid:[...B.grid],knots:{...B.knots}};
+  if(dm==="brush")brushAt(c.x,c.y);else shapeTo(c);drawB()}
+function moveAt(e){if(!painting)return;const c=cellOf(e);if(!c)return;
+  if(dm==="brush"){lineCells(lastC,c).forEach(([x,y])=>brushAt(x,y));lastC=c}else shapeTo(c);drawB()}
+$("netB").addEventListener("pointerdown",e=>{if(e.pointerType==="touch")return;e.preventDefault();try{$("netB").setPointerCapture(e.pointerId)}catch(err){}downAt(e)});
+$("netB").addEventListener("pointermove",e=>{if(e.pointerType==="touch")return;moveAt(e)});
+const tp=e=>{const t=e.touches[0]||e.changedTouches[0];return{clientX:t.clientX,clientY:t.clientY}};
+$("netB").addEventListener("touchstart",e=>{e.preventDefault();downAt(tp(e))},{passive:false});
+$("netB").addEventListener("touchmove",e=>{e.preventDefault();moveAt(tp(e))},{passive:false});
+$("netB").addEventListener("touchend",e=>{e.preventDefault();endPaint()},{passive:false});
+const endPaint=()=>{if(painting){painting=false;startC=null;baseB=null;lastC=null;renderB()}};
+$("netB").addEventListener("pointerup",endPaint);$("netB").addEventListener("pointercancel",endPaint);addEventListener("pointerup",endPaint);
+$("modesB").addEventListener("click",e=>{const m=e.target.dataset.dm;if(!m)return;dm=m;toolsUI()});
+$("swGo").addEventListener("click",()=>{const f=$("swFrom").value;if(!f)return;const to=ST[tool].erase?".":tool;saveB();
+  if(ST[f].knot){if(ST[tool].knot||to==="."){Object.keys(B.knots).forEach(k=>{if(B.knots[k]===f){if(to===".")delete B.knots[k];else B.knots[k]=to}})}else{$("warnB").textContent="Wheels and stars sit on knots, so they can only change into each other.";return}}
+  else{if(ST[tool].knot){$("warnB").textContent="Squares can't turn into wheels or stars, which sit on knots. Pick a square stitch.";return}B.grid=B.grid.map(row=>row.split(f).join(to))}
+  renderB()});
+$("bsz").addEventListener("change",e=>{bsz=+e.target.value});
+$("toolsB").addEventListener("click",e=>{const b=e.target.closest("[data-tool]");if(!b)return;tool=b.dataset.tool;toolsUI()});
+$("presetsB").addEventListener("click",e=>{const k=e.target.dataset.pb,l=e.target.dataset.lib;if(!k&&!l)return;saveB();if(k)presetB(k);else loadLib(l);renderB()});
+$("mir").addEventListener("change",e=>{mir=e.target.value;stepsB()});
+$("undoB").addEventListener("click",()=>{if(histB.length){B=histB.pop();renderB()}});
+$("clrB").addEventListener("click",()=>{saveB();B.grid=blank(B.w,B.h);B.knots={};renderB()});
+$("txtGo").addEventListener("click",()=>{saveB();initials($("txtB").value,$("txtSt").value);renderB()});
+$("printB").addEventListener("click",printChart);
+document.querySelector(".stagebar").addEventListener("click",e=>{const v=e.target.dataset.v;if(!v)return;B.view=v;drawB()});
+const resizeB=()=>{const g=B.grid;B.grid=[...Array(B.h)].map((_,y)=>[...Array(B.w)].map((_,x)=>g[y]?.[x]||".").join(""));Object.keys(B.knots).forEach(k=>{const[x,y]=k.split(",").map(Number);if(x>=B.w||y>=B.h)delete B.knots[k]})};
+const numB=(id,key,lo,hi)=>$(id).addEventListener("change",e=>{const v=+e.target.value;if(v>=lo&&v<=hi){saveB();B[key]=v;resizeB();renderB()}else e.target.value=B[key]});
+numB("bw","w",6,70);numB("bh","h",6,70);numB("bm","m",2,40);
+
+
+/* ===================================================== LIBRARY */
+const BMP={
+Tulip:{rows:[".......L.......","......LLL......",".....LLLLL.....","..L..LLLLL..L..","..LL.LLLLL.LL..","..LLLLLLLLLLL..","...LLLLLLLLL...","....LLLLLLL....",".....LLLLL.....",".......D.......",".......D.......","..DD...D...DD..","...DDD.D.DDD...",".....DDDDD.....",".......D......."]},
+Butterfly:{rows:[".DD.............DD.","DDDD...........DDDD","DDDDD...L.L...DDDDD","DDDDDD...L...DDDDDD","DDDDDDD.LLL.DDDDDDD",".DDDDDD.LLL.DDDDDD.","..DDDDD.LLL.DDDDD..","...DDDD.LLL.DDDD...","..DDDDD.LLL.DDDDD..",".DDDDDD.LLL.DDDDDD.",".DDDDD..LLL..DDDDD.","..DDD...LLL...DDD..",".........L........."]},
+Bird:{rows:[".....LL..........","....LLLL.........","...LL.LLL........",".LLLLLLL.........","..LLLLLLLL.......","....DDDDDDDDD....",".....DDDDDDDDDD..","......DDDDDDDDD.L",".......LLLLLL..LL","........LLLL.....",".........L.L.....","........LL.LL...."]},
+Heart:{rows:[".LL.LL.","LLLLLLL","LLLLLLL",".LLLLL.","..LLL..","...L..."]}
+};
+function stamp(rows,ox,oy,flip){rows.forEach((row,y)=>[...row].forEach((c,x)=>{if(c!==".")setCell(ox+(flip?row.length-1-x:x),oy+y,c)}))}
+const LIB={
+Medallions:{
+ "Rose medallion":(w,h,cx,cy,R)=>{for(let y=0;y<h;y++)for(let x=0;x<w;x++){const dx=x-cx,dy=y-cy,r=Math.hypot(dx,dy),t=Math.atan2(dy,dx);const pet=R*(0.5+0.42*Math.abs(Math.cos(2.5*t)));
+   setCell(x,y,r<R*0.14?".":r<pet&&r>R*0.2?"L":r>R*0.86&&r<R*0.98?"D":r>R*0.62&&r<R*0.72&&Math.abs(Math.cos(2.5*t))<0.35?"E":".")}B.knots[`${Math.round(cx+.5)},${Math.round(cy+.5)}`]="W"},
+ "Flower":null,"Snowflake":null,"Diamond":null,
+ "Star medallion":(w,h,cx,cy,R)=>{for(let y=0;y<h;y++)for(let x=0;x<w;x++){const dx=x-cx,dy=y-cy,r=Math.hypot(dx,dy),t=Math.atan2(dy,dx);const st=R*(0.42+0.5*Math.pow(Math.abs(Math.cos(4*t)),3));
+   setCell(x,y,r<R*0.22?".":r<st?"L":r<st+1.2&&r<R*0.98?"C":".")}B.knots[`${Math.round(cx+.5)},${Math.round(cy+.5)}`]="S"},
+ "Heart wreath":(w,h,cx,cy,R)=>{for(let y=0;y<h;y++)for(let x=0;x<w;x++){const r=Math.hypot(x-cx,y-cy);if(r>R*0.95&&r<R*1.05)setCell(x,y,"D")}
+   for(let i=0;i<8;i++){const a=i*Math.PI/4;stamp(BMP.Heart.rows,Math.round(cx+Math.cos(a)*R*0.62-3),Math.round(cy+Math.sin(a)*R*0.62-3))}B.knots[`${Math.round(cx+.5)},${Math.round(cy+.5)}`]="S"},
+ "Ring of wheels":(w,h,cx,cy,R)=>{for(let y=0;y<h;y++)for(let x=0;x<w;x++){const r=Math.hypot(x-cx,y-cy);setCell(x,y,(r>R*0.82&&r<R*0.95)||(r<R*0.3&&r>R*0.18)?"L":r<R*0.18?"E":".")}
+   for(let i=0;i<12;i++){const a=i*Math.PI/6;B.knots[`${Math.round(cx+.5+Math.cos(a)*R*0.58)},${Math.round(cy+.5+Math.sin(a)*R*0.58)}`]="W"}}
+},
+Borders:{
+ "Border":null,
+ "Zigzag border":(w,h)=>{for(let y=0;y<h;y++)for(let x=0;x<w;x++){const e=Math.min(x,y,w-1-x,h-1-y);const along=(y<=4||y>=h-5)?x:y;const tri=Math.abs((along%8)-4);
+   setCell(x,y,e===0?"L":e>=1&&e<=4&&(e-1)===Math.min(3,tri)?"L":e>=1&&e<=4&&(e-1)<Math.min(3,tri)?"D":e===6?"E":".")}},
+ "Wave border":(w,h)=>{for(let y=0;y<h;y++)for(let x=0;x<w;x++){const e=Math.min(x,y,w-1-x,h-1-y);const along=(y<=5||y>=h-6)?x:y;const wv=Math.round(2.5+2*Math.sin(along*Math.PI/5));
+   setCell(x,y,e===0||e===6?"L":e>=1&&e<=5&&e===wv?"L":e>=1&&e<=5&&e<wv?"E":".")}},
+ "Corner fans":(w,h)=>{const R=Math.min(w,h)*0.42;[[0,0],[w-1,0],[0,h-1],[w-1,h-1]].forEach(([ox,oy])=>{for(let y=0;y<h;y++)for(let x=0;x<w;x++){const dx=Math.abs(x-ox),dy=Math.abs(y-oy),r=Math.hypot(dx,dy),t=Math.atan2(dy,dx);if(r<R){const ray=Math.floor(t/(Math.PI/2)*6)%2;
+   setCell(x,y,r>R*0.85?"D":r<R*0.25?"L":ray?"L":r>R*0.45?"E":".")}}})},
+ "Tulip border":(w,h)=>{for(let x=0;x<w;x++){setCell(x,0,"L");setCell(x,h-1,"L")}for(let y=0;y<h;y++){setCell(0,y,"L");setCell(w-1,y,"L")}
+   const n=Math.max(1,Math.floor((w-2)/16));const gap=(w-2-n*15)/(n+1);for(let i=0;i<n;i++){const ox=Math.round(1+gap+i*(15+gap));stamp(BMP.Tulip.rows,ox,1);stamp(BMP.Tulip.rows,ox,h-16)}}
+},
+Grounds:{
+ "Squares and wheels":null,"Lattice":null,
+ "Checker":(w,h)=>{for(let y=0;y<h;y++)for(let x=0;x<w;x++){const b=(Math.floor(x/3)+Math.floor(y/3))%2;setCell(x,y,b?"L":"E")}},
+ "Darning and cord":(w,h)=>{for(let y=0;y<h;y++)for(let x=0;x<w;x++)setCell(x,y,(x+y)%2?"D":"C")},
+ "Diagonal bands":(w,h)=>{for(let y=0;y<h;y++)for(let x=0;x<w;x++){const d=((x+y)%8+8)%8;setCell(x,y,d<2?"L":d===3?"V":d<6?".":"D")}}
+},
+Motifs:{
+ "Tulip":(w,h,cx,cy)=>stamp(BMP.Tulip.rows,Math.round(cx-7),Math.round(cy-7.5)),
+ "Butterfly":(w,h,cx,cy)=>stamp(BMP.Butterfly.rows,Math.round(cx-9),Math.round(cy-6)),
+ "Bird pair":(w,h,cx,cy)=>{stamp(BMP.Bird.rows,Math.round(cx-18),Math.round(cy-6));stamp(BMP.Bird.rows,Math.round(cx+1),Math.round(cy-6),true)},
+ "Hearts":(w,h)=>{for(let y=1;y+6<h;y+=8)for(let x=1+((y/8|0)%2)*4;x+7<w;x+=9)stamp(BMP.Heart.rows,x,y)}
+}};
+const MINSIZE={"Tulip":17,"Butterfly":21,"Bird pair":40,"Tulip border":19};
+function loadLib(name){
+  const min=MINSIZE[name]||0;if(name==="Bird pair"&&B.w<40){B.w=40;B.h=Math.max(B.h,16)}else if(min&&(B.w<min||B.h<min)){B.w=Math.max(B.w,min);B.h=Math.max(B.h,min)}
+  if(name==="Tulip border"&&B.h<34)B.h=34;
+  const fn=Object.values(LIB).map(g=>g[name]).find(f=>f!==undefined);
+  if(fn===null){presetB(name);return}
+  B.grid=blank(B.w,B.h);B.knots={};const cx=(B.w-1)/2,cy=(B.h-1)/2,R=Math.min(B.w,B.h)/2-0.5;fn(B.w,B.h,cx,cy,R)}
+
+/* ===================================================== PICTURE IMPORT */
+let IMG=null;
+function fromPicture(){if(!IMG)return;const c=document.createElement("canvas");c.width=B.w;c.height=B.h;const g=c.getContext("2d");
+  const ar=IMG.width/IMG.height,tar=B.w/B.h;let sw=IMG.width,sh=IMG.height,sx=0,sy=0;if(ar>tar){sw=IMG.height*tar;sx=(IMG.width-sw)/2}else{sh=IMG.width/tar;sy=(IMG.height-sh)/2}
+  g.fillStyle="#fff";g.fillRect(0,0,B.w,B.h);g.drawImage(IMG,sx,sy,sw,sh,0,0,B.w,B.h);let d;try{d=g.getImageData(0,0,B.w,B.h).data}catch(err){$("warnB").textContent="This picture can't be read here.";return}
+  const t=+$("thr").value/100,two=$("lv").value==="2",inv=$("inv").checked;B.grid=blank(B.w,B.h);B.knots={};
+  for(let y=0;y<B.h;y++)for(let x=0;x<B.w;x++){const i=(y*B.w+x)*4;let L=(0.299*d[i]+0.587*d[i+1]+0.114*d[i+2])/255;if(inv)L=1-L;
+    if(L<t*(two?0.6:1))setCell(x,y,$("pst1").value);else if(two&&L<t)setCell(x,y,$("pst2").value)}}
+
+/* ===================================================== MY DESIGNS */
+const LSK="filet.designs.v1";let MY={};try{MY=JSON.parse(localStorage.getItem(LSK)||"{}")||{}}catch(err){MY={}}
+const storeMy=()=>{try{localStorage.setItem(LSK,JSON.stringify(MY));return true}catch(err){return false}};
+const pack=()=>btoa(unescape(encodeURIComponent(JSON.stringify({v:1,w:B.w,h:B.h,m:B.m,grid:B.grid,knots:B.knots}))));
+function unpack(code){const o=JSON.parse(decodeURIComponent(escape(atob(code.trim()))));if(!o||!Array.isArray(o.grid)||!o.w||!o.h)throw new Error("bad");
+  const ok=new Set(Object.keys(ST).concat(["."]));const w=Math.min(70,Math.max(6,o.w|0)),h=Math.min(70,Math.max(6,o.h|0));
+  B.w=w;B.h=h;B.m=Math.min(40,Math.max(2,+o.m||8));B.grid=[...Array(h)].map((_,y)=>[...Array(w)].map((_,x)=>{const c=String(o.grid[y]||"")[x]||".";return ok.has(c)&&c!=="X"?c:"."}).join(""));
+  B.knots={};Object.entries(o.knots||{}).forEach(([k,v])=>{if((v==="W"||v==="S")&&/^\d+,\d+$/.test(k))B.knots[k]=v})}
+function myUI(){const ks=Object.keys(MY);$("myList").innerHTML=ks.length?ks.map(k=>`<button data-my="${esc(k)}">${esc(k)}</button><button data-mydel="${esc(k)}" aria-label="Delete ${esc(k)}">×</button>`).join(""):`<span class="note">No saved designs yet.</span>`}
+
+/* ===================================================== wiring */
+const stOpts=v=>["L","D","E","C","V"].map(k=>`<option value="${k}"${k===v?" selected":""}>${ST[k].name}</option>`).join("");
+$("pst1").innerHTML=stOpts("L");$("pst2").innerHTML=stOpts("D");
+$("pic").addEventListener("change",e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{IMG=im;saveB();fromPicture();renderB()};im.src=URL.createObjectURL(f)});
+["thr","lv","inv","pst1","pst2"].forEach(id=>$(id).addEventListener(id==="thr"?"input":"change",()=>{if(IMG){fromPicture();renderB()}}));
+$("mySave").addEventListener("click",()=>{const n=($("myName").value||"").trim()||`Design ${Object.keys(MY).length+1}`;MY[n]={w:B.w,h:B.h,m:B.m,grid:[...B.grid],knots:{...B.knots}};const ok=storeMy();$("codeMsg").textContent=ok?`Saved "${n}".`:`Saved "${n}" for this visit only. Copy its code to keep it.`;$("myName").value="";myUI()});
+$("myList").addEventListener("click",e=>{const k=e.target.dataset.my,d=e.target.dataset.mydel;if(k&&MY[k]){saveB();const o=MY[k];B.w=o.w;B.h=o.h;B.m=o.m;B.grid=[...o.grid];B.knots={...o.knots};renderB()}if(d){delete MY[d];storeMy();myUI()}});
+$("codeOut").addEventListener("click",()=>{$("code").value=pack();$("code").select();$("codeMsg").textContent="Code shown. Copy it to keep or share."});
+$("codeIn").addEventListener("click",()=>{try{saveB();unpack($("code").value);$("codeMsg").textContent="Design loaded.";renderB()}catch(err){histB.pop();$("codeMsg").textContent="That code couldn't be read."}});
+B.grid=blank(B.w,B.h);loadLib("Rose medallion");
+renderB();
+}
+</script>
+<button id="dkT" type="button" style="background:#FFFFFF;color:#141414" aria-pressed="false">Dark view</button>
+<script>(function(){var b=document.getElementById("dkT"),K="dsgn.darkview",on=false;try{on=localStorage.getItem(K)==="1"}catch(e){}function set(v){on=v;document.documentElement.classList.toggle("dkv",v);b.textContent=v?"Light view":"Dark view";b.setAttribute("aria-pressed",v?"true":"false");try{localStorage.setItem(K,v?"1":"0")}catch(e){}}set(on);b.addEventListener("click",function(){set(!on)})})();</script>
+</body>
+</html>

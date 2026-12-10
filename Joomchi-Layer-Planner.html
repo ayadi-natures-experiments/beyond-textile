@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Joomchi Layer Planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jura:wght@300;400;700&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{font:16px/1.55 Geist,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.05}
+h2{margin-bottom:12px}h3{margin:0 0 10px}
+.band{padding:clamp(20px,3vw,44px) max(5vw,16px)}
+.wrap{max-width:1360px;margin:0 auto}
+.lead{margin:10px 0 18px;color:var(--soft);max-width:76ch}
+.kicker{font-family:"Geist Mono",monospace;font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--soft);display:flex;justify-content:space-between;border-bottom:1px solid var(--ink);padding-bottom:6px;margin-bottom:18px}
+.kicker b{color:var(--accent);font-weight:500}
+.grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:start}
+.stage{padding:12px;position:sticky;top:12px}
+.stage svg#stage{display:block;width:100%;height:auto;max-height:80vh;touch-action:none;user-select:none}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 16px}
+.stage .bar{gap:4px 14px;margin:10px 0 0}
+.stage label.inl{color:#c9c9c4;font-family:"Geist Mono",monospace;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:8px 0 0;font-family:"Geist Mono",monospace;font-size:11px;text-transform:uppercase;color:#55554F}
+.legend i{display:inline-block;width:12px;height:12px;vertical-align:-1px;margin-right:6px}
+#spin{font-family:Jura,sans-serif!important;font-weight:700;font-size:18px!important;padding:12px 24px;border-radius:999px!important;background:var(--ds-signal)!important;color:#fff!important;border-color:var(--ds-signal)!important}
+#spin:hover{background:var(--ink)!important;border-color:var(--ink)!important;color:var(--bg)!important}
+.seedT{font-family:"Geist Mono",monospace;font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+.sec{padding:0 0 16px;margin:0 0 16px;border-bottom:1px solid var(--line)}
+.sec>h3{display:flex;justify-content:space-between;align-items:baseline}
+label{display:flex;flex-direction:column;gap:4px;margin:0 0 14px}
+label.inl{flex-direction:row;align-items:center;gap:8px;margin:0;min-height:40px}
+.row2{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+select,input,button{font-size:15px}
+select,input[type=number]{padding:8px 10px;min-height:44px;width:100%}
+input[type=range]{accent-color:var(--ds-signal);min-height:36px;width:100%}
+button{min-height:44px;padding:8px 14px;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px;align-items:center}
+.kv{font-family:"Geist Mono",monospace;font-size:13px;text-transform:uppercase;padding:0 8px}
+.lbl{font-family:"Geist Mono",monospace;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--soft);margin:0 0 6px}
+.types{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tcol{display:flex;flex-direction:column;gap:6px}
+.tcol .lbl{margin:0 0 2px;color:var(--ink)}
+label.tk{flex-direction:row;align-items:center;gap:6px;margin:0;padding:5px 6px;border:1px solid var(--line);font-size:12px;line-height:1.2;cursor:pointer}
+label.tk svg{width:30px;height:30px;background:#FFFFFF;flex:none;padding:2px}
+#pals{display:flex;flex-direction:column;gap:6px}
+#pals .pb{display:flex;gap:10px;align-items:center;justify-content:flex-start;text-align:left;border-radius:0!important}
+#pals .pb span{display:flex}#pals .pb i{width:18px;height:18px;display:block}
+.pal{display:flex;gap:6px;margin:0 0 14px;flex-wrap:wrap}
+.pal button{width:34px;height:34px;min-height:0;padding:0}
+.pal input[type=color]{width:44px;height:40px;padding:2px;border:1px solid var(--line);background:none;cursor:pointer}
+.pal button.on{outline:2px solid var(--ds-signal);outline-offset:2px}
+.selT{font-family:"Geist Mono",monospace;font-size:13px;text-transform:uppercase;letter-spacing:.05em;margin:0 0 12px}
+.selGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin:0 0 10px}
+.chartWrap{background:#FFFFFF;padding:8px;aspect-ratio:1;display:flex;align-items:center;justify-content:center}
+.chartWrap svg{width:100%;height:100%}
+ol.rnds{padding:0;margin:0 0 10px;list-style:none;border-top:1px solid var(--ink)}
+ol.rnds li{padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+ol.rnds li b{font-family:"Geist Mono",monospace;font-size:12px;text-transform:uppercase;font-weight:500;margin-right:6px}
+ol.rnds li.last>b{color:var(--ds-signal-ink)}
+.ct{font-family:"Geist Mono",monospace;font-size:12px;color:var(--soft)}
+.jn{margin:8px 0 0 12px;padding:8px 12px;border-left:3px solid var(--ds-signal)}
+.jn p{margin:0 0 6px}.jn ul{margin:0;padding-left:1.1em}.jn li{margin:0 0 6px;border:0!important;padding:0!important}
+.jn li b{font-family:Geist,sans-serif!important;text-transform:none!important;font-size:14px!important;font-weight:600!important}
+.tip,.note{font-size:14px;color:var(--soft);margin:6px 0}
+.warn{font-size:14px;color:light-dark(#b3261e,#ff8a7a);font-weight:500;margin:6px 0}
+.out{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:32px;align-items:start}
+ol.steps{list-style:none;padding:0;margin:0;border-top:1px solid var(--ink)}
+ol.steps>li{border-bottom:1px solid var(--line)}
+ol.steps>li.on{background:var(--hl)}
+ol.steps>li.bad summary{color:light-dark(#b3261e,#ff8a7a)}
+ol.steps summary{display:flex;gap:10px;align-items:center;padding:9px 4px;cursor:pointer;font-size:14px;list-style:none}
+ol.steps summary::-webkit-details-marker{display:none}
+ol.steps summary::after{content:"+";margin-left:auto;font-family:"Geist Mono",monospace;color:var(--soft)}
+ol.steps details[open] summary::after{content:"−"}
+ol.steps details>*:not(summary){margin-left:44px;margin-right:8px}
+ol.steps details>p{font-size:14px}
+ol.steps .n{font-family:"Geist Mono",monospace;width:2.6em;text-align:right;color:var(--soft);flex:none}
+.dot{display:inline-block;width:13px;height:13px;border-radius:50%;border:1px solid rgba(0,0,0,.25);flex:none;margin-right:6px;vertical-align:-2px}
+.sq{display:inline-block;width:13px;height:13px;border:1px solid rgba(0,0,0,.35);flex:none;margin-right:6px}
+.sum{font-size:14px;margin:4px 0 10px}
+.dot.hatch{background:repeating-linear-gradient(45deg,#141414 0 2px,#141414 2px 4px)}
+.figs{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:0 0 16px}
+.figs div{padding-top:6px}.figs b{display:block;font-size:28px}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:7px 10px;border-bottom:1px solid;text-align:left}td.n,th.n{font-family:"Geist Mono",monospace;text-align:right}
+.keyBox{background:#FFFFFF;color:#141414;padding:14px;margin-top:18px}
+.ky{display:flex;gap:10px;align-items:center;font-size:13px;margin:0 0 8px}
+.ky svg{width:30px;height:36px;flex:none}
+.ky b{font-family:"Geist Mono",monospace;font-weight:500;margin-right:4px;color:#FF4F1F}
+
+.zw{overflow:auto;max-height:80vh}
+.stage svg#stage{max-height:none}
+#stage.nosy .sy{display:none}
+.cap{font-family:"Geist Mono",monospace;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:#55554F;margin:8px 0 0}
+.selHead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 10px}.selHead .selT{margin:0}
+#selSec.has{border:1px solid var(--ink);padding:14px}
+.chartWrap{aspect-ratio:auto;max-height:420px;margin:0 0 6px}.chartWrap svg{max-height:400px}
+.selGrid{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:end;margin-top:10px}
+.fh{margin:14px 0 6px!important;font-size:14px!important}
+.saveRow{display:flex;gap:8px;margin:0 0 8px}.saveRow input{flex:1;min-height:44px;padding:8px 10px;font-size:15px}
+#svList{list-style:none;padding:0;margin:0 0 10px}#svList li{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}#svList li span{flex:1}
+.mv summary{cursor:pointer;font-size:14px;padding:8px 0}.mv textarea{width:100%;font:12px "Geist Mono",monospace;margin:0 0 8px}
+label.tk svg{width:34px;height:34px}
+
+.app{padding-top:14px!important;padding-bottom:20px!important}
+.head{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin:0 0 8px}
+.head h1{font-size:clamp(24px,3vw,38px)!important}
+.acts{display:flex;gap:8px}
+#spin{font-size:15px!important;padding:8px 18px!important}
+.about{margin:0 0 12px}.about summary{cursor:pointer;font-size:14px;color:var(--soft);padding:4px 0}.about .lead{margin:6px 0 0}
+.grid{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:22px}
+.stage{top:8px}
+.zw{max-height:calc(100vh - 250px);min-height:300px}
+.tools{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 0 8px}
+.tg{display:flex;gap:6px;align-items:center}
+.stage .tools select{background:#141414!important;color:#141414!important;border:1px solid #141414!important}
+.tools select{width:11em;min-height:40px;padding:6px 8px}
+.tools button{min-height:40px;min-width:44px}#addP{min-width:5.5em}
+.cap{min-height:1.5em;margin:6px 0 0}
+.stage .bar{margin:4px 0 0}
+.side{position:sticky;top:8px}
+.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;border-bottom:1px solid var(--ink)}
+.tabs button{border-radius:0!important;border-bottom:0!important;padding:8px 4px;font-size:13px;min-height:44px}
+.side .tabs button.on,.side .tabs button:hover{background:var(--ink)!important;color:var(--bg)!important}
+.tabBody{max-height:calc(100vh - 150px);overflow:auto;padding:16px 4px 16px 0}
+#selSec.has{border:0;padding:0}
+@media(max-width:1050px){.side,.stage{position:static}.tabBody{max-height:none}.zw{max-height:70vh}}
+@media(max-width:560px){.tabs button{font-size:11px;padding:6px 2px}}
+[hidden]{display:none!important}
+@media(max-width:1050px){.grid,.out{grid-template-columns:minmax(0,1fr)}.stage{position:static}}
+@media(max-width:700px){.types{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.selGrid,.row2{grid-template-columns:minmax(0,1fr)}.figs{grid-template-columns:repeat(2,1fr)}}
+@media print{.noprint{display:none!important}.stage{position:static}.grid,.out{grid-template-columns:minmax(0,1fr)}}
+/* DSGN design system: paper/ink and night/chalk grounds, one Signal-orange accent,
+   Jura display, Geist Mono labels, Geist body; 0 corners, hairlines, no cards or shadows */
+:root{--ds-paper:#FFFFFF;--ds-ink:#141414;--ds-night:#FFFFFF;--ds-chalk:#141414;--ds-signal:#FF4F1F;--ds-signal-ink:#E0461A;--ds-marker:#C8C8C5;
+  --bg:light-dark(var(--ds-paper),var(--ds-night));--ink:light-dark(var(--ds-ink),var(--ds-chalk));--soft:light-dark(#55554f,#55554F);
+  --line:light-dark(rgba(20,20,20,.28),rgba(237,237,234,.24));--panel:transparent;--accent:var(--ds-signal);--warn:var(--ds-signal-ink)}
+body{background:var(--bg);color:var(--ink);font-family:Geist,system-ui,sans-serif}
+h1,h2,h3{font-family:Jura,"Geist Mono",sans-serif!important;font-weight:700!important;text-transform:uppercase;letter-spacing:.02em}
+h1{font-size:clamp(34px,4.6vw,52px)!important;line-height:1}
+h2{font-size:22px!important}
+h3{font-size:16px!important;letter-spacing:.06em}
+.lead,.note,.sub{font-family:Geist,system-ui,sans-serif}
+label{font-family:"Geist Mono",monospace;font-size:12px!important;text-transform:uppercase;letter-spacing:.06em;color:var(--soft)}
+button{font-family:"Geist Mono",monospace!important;font-size:13px!important;text-transform:uppercase;letter-spacing:.04em;border-radius:0!important;border:1px solid var(--ink)!important;transition:none}
+button:not([style*="background"]){background:transparent!important;color:var(--ink)!important}
+button:not([style*="background"]):hover,button.on:not([style*="background"]){background:var(--ink)!important;color:var(--bg)!important}
+.rep button.up{background:var(--ink)!important}
+button[style*="background"]{border-color:var(--line)!important}
+button[style*="background"].sel,button[style*="background"].on{outline:2px solid var(--ds-signal)!important;outline-offset:1px}
+.rr,.r,.ed{border-radius:0!important}
+.rr.sel,.r.sel{border-color:var(--ds-signal)!important;box-shadow:none!important}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:1px solid var(--ink)!important;outline-offset:2px!important}
+.chips button,.presets button,.tabs button{border-radius:999px!important}
+select,input[type=number],input[type=text],textarea{border-radius:0!important;border:1px solid var(--ink)!important;background:transparent!important;color:var(--ink)!important;font-family:"Geist Mono",monospace!important}
+select option{background:var(--bg);color:var(--ink)}
+.panel,.ed,.card,.gauge,.tplbox{border-radius:0!important;box-shadow:none!important}
+.panel{background:transparent!important;border:0!important;border-top:1px solid var(--ink)!important;padding:16px 0 0!important}
+.ed{background:transparent!important;border:1px solid var(--line)!important}
+.step{border-color:var(--line)!important}
+.card{background:transparent!important;border:1px solid var(--line)!important}
+th{font-family:"Geist Mono",monospace;font-size:11px;text-transform:uppercase;letter-spacing:.08em;background:var(--bg)!important;color:var(--soft)}
+th,td{border-color:var(--line)!important}
+tr.hi td{background:var(--hl)!important;color:var(--ds-ink)}
+.figs div{border-top:1px solid var(--ink)!important}
+.figs b{font-family:Jura,sans-serif!important;font-weight:700!important}
+.figs span{font-family:"Geist Mono",monospace;font-size:11px!important;text-transform:uppercase;letter-spacing:.06em}
+.warn{font-family:"Geist Mono",monospace;font-size:12px!important;text-transform:uppercase;letter-spacing:.03em;color:var(--warn)!important}
+.band+.band{border-top:1px solid var(--line)!important}
+/* stages: always on night */
+.stage,.board,.cloth,.zoom{background:var(--ds-night)!important;border-radius:0!important;background-image:none!important;color:var(--ds-chalk)}
+.stage button:not([style*="background"]),.board button,.cloth button,.tools button,.stagebar button{border-color:var(--ds-chalk)!important;color:var(--ds-chalk)!important;background:transparent!important}
+.stage button:hover,.stage button.on,.tools button.on,.tools button:hover,.stagebar button.on,.stagebar button:hover{background:var(--ds-chalk)!important;color:var(--ds-night)!important}
+.readout,.status,.scrub{font-family:"Geist Mono",monospace;font-size:12px!important;text-transform:uppercase;letter-spacing:.05em;color:#55554F!important}
+.readout b,.status b{color:var(--ds-chalk)!important}
+.stage svg,.zoom svg,.board svg,.cloth svg{border-radius:0!important}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:2px}
+code{border-radius:0!important}
+.dot{border-radius:50%}
+
+
+table tr.cur td{background:var(--hl)}
+#cmp button{min-height:36px;padding:4px 10px;text-align:left;border-radius:0!important;font-size:13px}
+ol.work{padding-left:1.3em;margin:0}ol.work li{margin:0 0 10px;font-size:15px;max-width:75ch}
+.row2b{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media print{body{background:#fff}.stage{background:#fff!important;padding:0}#stage{width:var(--mm)!important;max-height:none!important}.zw{max-height:none;overflow:visible}}
+:root{--hl:light-dark(#C8C8C5,#D5D5D0)}
+
+.stage .tg button.on{background:#141414!important;color:#FFFFFF!important}
+.cvw{display:flex;justify-content:center}
+#cv{display:block;max-width:100%;max-height:calc(100vh - 290px);touch-action:none;cursor:crosshair;image-rendering:auto}
+.tools{row-gap:8px}
+#lay{list-style:none;padding:0;margin:0 0 12px}
+#lay li{border:1px solid var(--line);padding:8px;margin:0 0 8px;cursor:pointer}#lay li.on{border:2px solid var(--ds-signal)}
+.lr{display:flex;gap:6px;align-items:center;margin:0 0 6px}.lr b{font-family:"Geist Mono",monospace;width:1.4em}.lr select{flex:1;min-height:40px;padding:4px 6px;font-size:13px}
+.lr input[type=color]{width:44px;height:40px;flex:none}.lr button{min-height:40px;min-width:40px;padding:4px 8px}
+.shs{display:flex;flex-wrap:wrap;gap:6px}.shs button{min-height:36px;padding:4px 10px;font-size:12px}
+.tabs{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+ul.watch{padding-left:1.2em;margin:0}ul.watch li{margin:0 0 10px;font-size:15px;max-width:75ch}
+.timer{border:1px solid var(--ink);padding:16px;margin-top:8px}#tBig{font-family:Jura,sans-serif;font-weight:700;font-size:26px;margin:8px 0 4px}#tSub{font-family:"Geist Mono",monospace;font-size:12px;text-transform:uppercase;color:var(--soft);margin:0 0 12px}
+#cut td{vertical-align:top;font-size:13px}
+
+/* ---- light theme and polish (v2) ---- */
+:root{color-scheme:only light;--rad:12px;--lift:0 1px 2px rgba(20,20,20,.05),0 8px 24px rgba(20,20,20,.07);--tint:#F5F5F2}
+html,body{background:#FFFFFF!important}
+.stage,.board,.cloth,.zoom{border:1px solid var(--line)!important;border-radius:var(--rad)!important;box-shadow:var(--lift);overflow:hidden}
+button{transition:background-color .15s,color .15s,box-shadow .15s,transform .08s;font-weight:500}
+button:not(.gt):active{transform:translateY(1px)}
+button:not([style*="background"]):not(.gt){border-radius:999px!important}
+button.go:not([style*="background"]),#genB:not([style*="background"]),#svBtn:not([style*="background"]),#buildB:not([style*="background"]){background:var(--ds-signal)!important;color:#FFFFFF!important;border-color:var(--ds-signal)!important;box-shadow:0 2px 10px rgba(255,79,31,.28)}
+button.go:not([style*="background"]):hover,#genB:not([style*="background"]):hover,#svBtn:not([style*="background"]):hover,#buildB:not([style*="background"]):hover{background:#C93A12!important;color:#FFFFFF!important;border-color:#C93A12!important}
+button:disabled{opacity:.45;box-shadow:none!important}
+select,input[type=number],input[type=text],textarea{border-radius:10px!important;background-color:#FFFFFF!important;border:1px solid rgba(20,20,20,.3)!important;color:var(--ds-ink)!important}
+select{appearance:none;-webkit-appearance:none;padding-right:38px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23141414' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 13px center!important}
+select:hover,input:hover{border-color:rgba(20,20,20,.55)!important}
+:focus-visible{outline:2px solid var(--ds-signal)!important;outline-offset:2px}
+.tabs,#tabs{background:var(--tint);border-radius:999px;padding:4px;gap:2px!important;border:0!important;display:flex;flex-wrap:wrap}
+.tabs button:not([style*="background"]),#tabs button:not([style*="background"]){border:0!important;flex:1 1 auto}
+.gt{border-radius:var(--rad)!important;overflow:hidden;transition:transform .12s,box-shadow .15s,border-color .15s!important;box-shadow:0 1px 2px rgba(20,20,20,.05)}
+.gt:hover{transform:translateY(-2px);box-shadow:var(--lift);border-color:#141414!important}
+.gt.on{border-color:var(--ds-signal)!important;box-shadow:0 0 0 2px var(--ds-signal)!important}
+.tw{border:1px solid var(--line);border-radius:var(--rad);overflow:auto;background:#FFFFFF}
+.tw table{margin:0}.tw tr:last-child td{border-bottom:0}.tw tbody tr:hover td,.tw tr:hover td{background:var(--tint)}
+details.about{border:1px solid var(--line);border-radius:var(--rad);padding:6px 14px;background:#FFFFFF}details.about[open]{padding-bottom:12px}
+details.about summary{font-weight:500;color:var(--ds-ink)!important}
+.band{background:#FFFFFF}
+h3.st{letter-spacing:.08em}
+.legend{color:#55554F!important}.legend .ki b{color:#141414!important}
+ol.rnds li{border-radius:8px}
+.note a,.sgh a,ul.src a{text-decoration-color:var(--ds-signal);text-underline-offset:3px}
+@media print{.stage,.board{box-shadow:none}}
+
+/* light v2b */
+.stage select,.stage .tools select,.tools select,.board select,.stagebar select{background-color:#FFFFFF!important;color:#141414!important;border:1px solid rgba(20,20,20,.3)!important}
+.stage input[type=number],.stage input[type=text]{background-color:#FFFFFF!important;color:#141414!important}
+
+/* dark view switch */
+html{background:#FFFFFF}
+html.dkv{filter:invert(1) hue-rotate(180deg)}
+html.dkv img,html.dkv canvas,html.dkv video,html.dkv input[type=color]{filter:invert(1) hue-rotate(180deg)}
+#dkT{position:fixed;right:14px;bottom:14px;z-index:90;min-height:40px;padding:8px 16px;border-radius:999px!important;border:1px solid #141414!important;font:500 12px "Geist Mono",ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;box-shadow:0 2px 10px rgba(20,20,20,.18)}
+@media print{#dkT{display:none!important}html.dkv{filter:none!important}}
+</style>
+</head>
+<body>
+<section class="band app"><div class="wrap">
+<div class="kicker"><span>Paper · Felted</span><b>Joomchi</b><span>Pattern №_12</span></div>
+<div class="head"><h1>Joomchi layer planner</h1><div class="acts noprint"><button id="print">Print</button></div></div>
+<details class="about noprint"><summary>What this tool does</summary><p class="lead">Joomchi is made by wetting layers of mulberry paper and working them until the fibres lock into one leathery sheet. What you get depends on the stack: which colours lie over which, how thin each paper is, and where you cut openings. Build the stack here, draw openings and loose pieces on any layer, and see it four ways: as designed, after working, held to the light, and as a thickness map. The tool then gives the cutting list at the oversize you need for shrinkage, a working order, and a timer that tells you when to turn and flip.</p></details>
+<div class="grid">
+<div class="stage">
+<div class="tools noprint"><span class="tg" id="views"><button data-v="design">Design</button><button data-v="after">After joomchi</button><button data-v="light">Held to light</button><button data-v="thick">Thickness</button></span><span class="tg" id="tools"><button data-t="circle">Circle</button><button data-t="rect">Rectangle</button><button data-t="slit">Slit</button><button data-t="torn">Torn shape</button></span></div>
+<div class="zw cvw"><canvas id="cv" role="img" aria-label="Preview of the layered sheet"></canvas></div>
+<p class="cap"><span id="cap"></span></p></div>
+<div class="side noprint">
+<div class="tabs" id="tabs" role="tablist"><button data-tab="layers" class="on">Layers</button><button data-tab="size">Size</button><button data-tab="make">Making</button><button data-tab="saved">Saved</button></div>
+<div class="tabBody">
+<div data-pane="layers"><div class="addRow" style="display:flex;gap:8px;margin:0 0 12px"><select id="preset" aria-label="Example stacks" style="flex:1"></select><button id="addL">+ Layer on top</button></div><p class="note">Layer 1 is the top. Tap a layer to select it, pick a shape above the sheet, then drag on the sheet to draw it.</p><ul id="lay"></ul></div>
+<div data-pane="size" hidden><div class="row2b"><label for="W">Finished width, cm<input id="W" type="number" step="0.5"></label><label for="H">Finished height, cm<input id="H" type="number" step="0.5"></label></div><label for="shrink">Shrinkage, %<input id="shrink" type="number" step="0.5"></label><p class="note">Shrinkage depends on your paper and how hard you work it. 10% is only a starting guess. Measure it once:</p><div class="row2b"><label for="calA">Test piece before, cm<input id="calA" type="number" step="0.1"></label><label for="calZ">The same side after, cm<input id="calZ" type="number" step="0.1"></label></div><div class="chips"><button id="calB">Use my test</button></div><p class="note" id="calMsg"></p>
+<label for="back">Shown against<input id="back" type="color"></label></div>
+<div data-pane="make" hidden><label for="lace">Work thin places through to holes<select id="lace"><option value="0">No, keep the sheet whole</option><option value="10">Where 10 g/m² or less is stacked</option><option value="18">Where 18 g/m² or less</option><option value="25">Where 25 g/m² or less</option><option value="36">Where 36 g/m² or less</option></select></label>
+<div class="row2b"><label for="turn">Turn the stack every, minutes<input id="turn" type="number" step="1"></label><label for="pace">Your pace<select id="pace"><option value="0.7">Gentle</option><option value="1">Steady</option><option value="1.4">Vigorous</option></select></label></div>
+<div class="timer"><p class="lbl">Rolling timer</p><p id="tBig">Ready</p><p id="tSub">It beeps at each change: three quarter-turns, then a flip.</p><button id="tStart">Start the timer</button></div></div>
+<div data-pane="saved" hidden><div class="saveRow"><input id="svName" type="text" placeholder="Name this stack" aria-label="Name this stack"><button id="svBtn">Save</button></div><p class="note" id="svMsg">Saves every layer, shape and setting.</p><ul id="svList"></ul></div>
+</div></div>
+</div>
+</div></section>
+<section class="band"><div class="wrap">
+<h2>Numbers</h2><div class="figs" id="figs"></div>
+<h2 style="margin-top:20px">Cutting list</h2><p class="note" style="margin-top:0">Sizes are before working, already enlarged for shrinkage. Positions are measured on the full-size sheet.</p><div style="overflow-x:auto"><table><tbody id="cut"></tbody></table></div>
+</div></section>
+<section class="band"><div class="wrap out">
+<div><h2>Working order</h2><ol class="work" id="steps"></ol></div>
+<div><h2>What to watch</h2><ul class="watch" id="watch"></ul></div>
+</div></section>
+<section class="band"><div class="wrap">
+<h2>Notes</h2>
+<p class="note" style="max-width:82ch">The previews are a model. How much a colour shows through is estimated from the paper weight alone, and real papers of the same weight differ; the crinkle, the soft edges and the holes are drawn, not simulated. Shrinkage, thickness and working time are estimates until you measure your own paper. Method, from makers: joomchi is sheets of mulberry paper brushed with water, layered, then rubbed, squeezed, crumpled and kneaded, and evenly spread pinprick holes against the light show the layers are combining (<a href="https://www.handpapermaking.org/magazine-articles/joomchi-and-beyond">Hand Papermaking on Jiyoung Chung</a>); layers can carry cut-outs that expose the ones below, and a three-layer piece is agitated for two to three hours by hand or rolled in bubble wrap (<a href="https://cathyabbott.com/about-joomchi">Cathy Abbott</a>); rolling round a pipe, turning at right angles and flipping (<a href="https://feltingandfiberstudio.com/2023/04/21/experimenting-with-paper-felting-and-joomchi/">Felting and Fiber Studio</a>); paper of 70 g/m² and over needs more water and longer agitation (<a href="https://kozo.studio/blogs/guides-resources/joomchi-art-guide-how-to-craft-with-hanji-mulberry-paper">Kozo Studio</a>).</p>
+</div></section>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const f1=n=>(Math.round(n*10)/10).toLocaleString(),pl=(s,n)=>n===1?s:s+"s";
+const GSM={10:"10 g/m², tissue-thin",18:"18 g/m², thin",25:"25 g/m², light",35:"35 g/m², medium",50:"50 g/m², heavy",70:"70 g/m², very heavy"};
+const KIND={circle:"Circle",rect:"Rectangle",slit:"Slit",torn:"Torn shape"};
+const PRE={
+"Windows":[{col:"#f1e7d0",gsm:25,type:"sheet",sh:[{k:"circle",x:.3,y:.3,w:.3,h:.3},{k:"circle",x:.68,y:.62,w:.36,h:.36},{k:"circle",x:.25,y:.78,w:.2,h:.2}]},{col:"#c0392b",gsm:18,type:"sheet",sh:[{k:"circle",x:.68,y:.62,w:.18,h:.18},{k:"circle",x:.3,y:.3,w:.14,h:.14}]},{col:"#1f3b63",gsm:25,type:"sheet",sh:[]}],
+"Strata":[{col:"#e2b93b",gsm:18,type:"pieces",sh:[{k:"torn",x:.5,y:.2,w:1.1,h:.22},{k:"torn",x:.5,y:.72,w:1.1,h:.16}]},{col:"#2f7a6b",gsm:18,type:"pieces",sh:[{k:"torn",x:.5,y:.45,w:1.1,h:.3}]},{col:"#f1e7d0",gsm:35,type:"sheet",sh:[]},{col:"#5a3b2a",gsm:25,type:"sheet",sh:[]}],
+"Lace":[{col:"#f4efe3",gsm:10,type:"sheet",sh:[{k:"slit",x:.3,y:.5,w:.03,h:.7},{k:"slit",x:.5,y:.5,w:.03,h:.8},{k:"slit",x:.7,y:.5,w:.03,h:.7}]},{col:"#8a3f8f",gsm:10,type:"pieces",sh:[{k:"torn",x:.4,y:.4,w:.5,h:.45}]},{col:"#f4efe3",gsm:10,type:"sheet",sh:[]}]
+};
+let S={W:30,H:40,shrink:10,lace:0,back:"#ffffff",pace:1,turn:5,layers:JSON.parse(JSON.stringify(PRE.Windows))},act=0,view="after",tool="circle";
+/* ---------- noise ---------- */
+const hash=(x,y)=>{const s=Math.sin(x*127.1+y*311.7)*43758.5453;return s-Math.floor(s)};
+function noise(x,y){const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf);return(hash(xi,yi)*(1-u)+hash(xi+1,yi)*u)*(1-v)+(hash(xi,yi+1)*(1-u)+hash(xi+1,yi+1)*u)*v}
+const fbm=(x,y)=>noise(x,y)*.5+noise(x*2.1,y*2.1)*.3+noise(x*4.3,y*4.3)*.2;
+const rgb=h=>{const n=parseInt(h.slice(1),16);return[n>>16,n>>8&255,n&255]};
+const alpha=g=>1-Math.exp(-g/26);
+function inShape(s,x,y,asp){const dx=(x-s.x)/(s.w/2),dy=(y-s.y)*asp/(s.h/2*asp);if(s.k==="circle")return dx*dx+dy*dy<1;if(s.k==="torn"){const a=Math.atan2(dy,dx),r=1+.16*Math.sin(a*5+s.x*20)+.1*Math.sin(a*11+s.y*30);return Math.abs(dx)<1.02&&dx*dx*(s.w>s.h*2?.0:1)+dy*dy<r*r&&(s.w>s.h*2?Math.abs(dy)<r:true)}return Math.abs(dx)<1&&Math.abs(dy)<1}
+const covers=(L,x,y,asp)=>{const hit=L.sh.some(s=>inShape(s,x,y,asp));return L.type==="sheet"?!hit:hit};
+/* ---------- render ---------- */
+function draw(){const cv=$("cv"),asp=S.H/S.W,w=cv.width=380,h=cv.height=Math.round(380*asp),ctx=cv.getContext("2d"),img=ctx.createImageData(w,h),d=img.data,after=view!=="design",bk=rgb(S.back),Ls=S.layers.map(L=>({L,c:rgb(L.col),a:alpha(L.gsm)}));let thin=0;
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++){let x=i/w,y=j/h;if(after){x+=(fbm(i*.11,j*.11)-.5)*.022;y+=(fbm(i*.11+40,j*.11+7)-.5)*.022/asp}
+    let r=bk[0],g=bk[1],b=bk[2],tot=0,n=0,lt=[255,246,225];
+    for(let k=Ls.length-1;k>=0;k--){const o=Ls[k];if(!covers(o.L,x,y,asp))continue;tot+=o.L.gsm;n++;if(view==="light"){const t=1-o.a*.28;lt=[lt[0]*t*(1-o.a+o.a*o.c[0]/255),lt[1]*t*(1-o.a+o.a*o.c[1]/255),lt[2]*t*(1-o.a+o.a*o.c[2]/255)]}else{r=r*(1-o.a)+o.c[0]*o.a;g=g*(1-o.a)+o.c[1]*o.a;b=b*(1-o.a)+o.c[2]*o.a}}
+    if(view==="light"){r=lt[0];g=lt[1];b=lt[2]}
+    if(view==="thick"){const t=Math.min(1,tot/140);r=20+235*t;g=20+150*t;b=20+40*t*t;if(!n){r=g=b=8}}
+    else if(after){const hole=S.lace>0&&tot>0&&tot<=S.lace&&fbm(i*.07+9,j*.07+3)>.56;if(hole||!n){if(view==="light"){r=255;g=246;b=225}else{r=bk[0];g=bk[1];b=bk[2]}if(hole)thin++}
+      else{const cr=fbm(i*.045,j*.045),rd=Math.abs(noise(i*.09,j*.09)-.5)<.035?-.1:0,pin=view==="light"&&hash(i*3.1,j*1.7)>.9965?1.6:1,m=(.9+cr*.2+rd)*pin;r*=m;g*=m;b*=m}}
+    const p=(j*w+i)*4;d[p]=Math.min(255,r);d[p+1]=Math.min(255,g);d[p+2]=Math.min(255,b);d[p+3]=255}
+  ctx.putImageData(img,0,0);
+  if(view==="design"){ctx.lineWidth=1.5;S.layers[act]&&S.layers[act].sh.forEach(s=>{ctx.strokeStyle="#FF4F1F";ctx.setLineDash([5,4]);ctx.beginPath();if(s.k==="circle"||s.k==="torn")ctx.ellipse(s.x*w,s.y*h,s.w/2*w,s.h/2*w,0,0,7);else ctx.rect((s.x-s.w/2)*w,s.y*h-s.h/2*w,s.w*w,s.h*w);ctx.stroke()});ctx.setLineDash([])}
+  $("cap").textContent={design:"Design view: flat colours. Drag on the sheet to add a shape to the selected layer.",after:"After joomchi: colours showing through each other, edges softened, surface crinkled.",light:"Held to the light: bright where the paper is thin, with the pinpricks that show the layers have bonded.",thick:"Thickness: brighter where more paper is stacked."}[view]}
+function calc(){const k=1/(1-S.shrink/100),cw=S.W*k,ch=S.H*k,asp=S.H/S.W,N=40;const per=S.layers.map(()=>0);let maxG=0,minG=1e9,sum=0,cells=0;
+  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const x=(i+.5)/N,y=(j+.5)/N;let t=0;S.layers.forEach((L,q)=>{if(covers(L,x,y,asp)){t+=L.gsm;per[q]++}});maxG=Math.max(maxG,t);if(t>0){minG=Math.min(minG,t);sum+=t;cells++}}
+  const avg=cells?sum/cells:0,area=cw*ch/1e4,n=S.layers.length,hrs=.75*n*Math.sqrt(Math.max(10,avg/n)/30)*Math.pow(Math.max(.02,area)/.25,.3)/S.pace;
+  return{k,cw,ch,per:per.map(v=>v/(N*N)),maxG,minG:cells?minG:0,avg,area,hrs,grams:avg*area*cells/(N*N),thick:avg/1000/.45}}
+function numbers(){const C=calc(),hrs=h=>h<1.5?Math.round(h*60)+" min":f1(h)+" h";
+  $("figs").innerHTML=`<div><b>${f1(C.cw)} × ${f1(C.ch)}</b><span>cm to cut, for ${f1(S.W)} × ${f1(S.H)} finished</span></div><div><b>${S.layers.length}</b><span>${pl("layer",S.layers.length)}, ${Math.round(C.minG)} to ${Math.round(C.maxG)} g/m² stacked</span></div><div><b>${C.thick.toFixed(2)} mm</b><span>thick where fullest, about</span></div><div><b>${hrs(C.hrs)}</b><span>of working, about</span></div>`;
+  $("cut").innerHTML=`<tr><th>Layer, top first</th><th>Paper</th><th>Grain</th><th>Cut or tear</th><th class="n">Paper used</th></tr>`+S.layers.map((L,i)=>{const g=i%2?"across ↔":"up and down ↕",what=L.type==="sheet"?`Full sheet ${f1(C.cw)} × ${f1(C.ch)} cm`+(L.sh.length?`, with ${L.sh.length} ${pl("opening",L.sh.length)}: `:""):`${L.sh.length} loose ${pl("piece",L.sh.length)}: `;
+    const list=L.sh.map(s=>`${KIND[s.k].toLowerCase()} ${f1(s.w*C.cw)} × ${f1(s.h*C.cw)} cm, centred ${f1(s.x*C.cw)} cm from the left and ${f1(s.y*C.ch)} cm from the top`).join("; ");
+    return`<tr class="${i===act?"cur":""}"><td><span class="dot" style="background:${L.col}"></span>${i+1}</td><td>${L.gsm} g/m²</td><td>${g}</td><td>${what}${list}</td><td class="n">${Math.round(C.per[i]*C.cw*C.ch)} cm²</td></tr>`}).join("");
+  const w=[];if(S.layers.some(L=>L.gsm>=70))w.push(`<b>Very heavy paper.</b> Paper of 70 g/m² and up needs more water and much longer working before it felts.`);if(S.layers.length<2)w.push(`<b>One layer.</b> A single sheet will texture but has nothing to bond to. Two or more make joomchi.`);if(C.maxG-C.minG>C.maxG*.6&&C.minG>0)w.push(`<b>Uneven thickness.</b> The stack runs from ${Math.round(C.minG)} to ${Math.round(C.maxG)} g/m². Thin places bond and wear through first, so work the thick places harder and ease off over the thin ones. The Thickness view shows where they are.`);if(S.lace>0)w.push(`<b>Worked to lace.</b> Places with ${S.lace} g/m² or less are shown opening into holes. Real holes come where you rub, so treat the map as where they are likely, not exactly where.`);if(S.layers.some(L=>L.type==="pieces")&&S.layers[S.layers.length-1].type==="pieces")w.push(`<b>No backing sheet.</b> The bottom layer is loose pieces. They need a full sheet under or over them to hold together.`);
+  const light=S.layers.filter((L,i)=>i>0&&alpha(S.layers[i-1].gsm)<.5).length;if(light)w.push(`<b>Colours will mix.</b> ${light} ${pl("layer",light)} sit under thin paper and will show through and tint it. The preview blends them; a small test strip is still the only sure check.`);
+  $("watch").innerHTML=w.length?w.map(t=>`<li>${t}</li>`).join(""):"<li>Nothing to flag with this stack.</li>";
+  const rounds=Math.max(1,Math.round(C.hrs*60/S.turn));$("steps").innerHTML=[`Cut or tear every layer to the sizes in the table. Everything is ${f1((C.k-1)*100)}% oversize to allow for ${S.shrink}% shrinkage.`,`Lay the bottom layer (no. ${S.layers.length}) on a plastic sheet or bubble wrap and brush or spray it with water until it is evenly damp, not flooded.`,`Add each layer in turn, wetting it and smoothing out air from the centre. Turn the grain a quarter each time, as the table shows, so the sheet ends up equally strong both ways.`,`Roll the stack up round a pipe or dowel in its plastic and roll it back and forth with light pressure. Every ${S.turn} minutes unroll, turn the stack a quarter, and roll it up again; after four turns, flip it over. That is about ${rounds} ${pl("turn",rounds)}.`,`When the layers hold together, take the plastic off and work it in your hands: squeeze, crumple, open out, knead. Go gently over thin places.`,`Check it against the light. Many small pinpricks spread evenly across the sheet mean the layers have bonded. Bare patches mean keep going there.`,`Open it flat, or shape it over a form while it is wet, and let it dry. It dries leathery and strong. Finished size about ${f1(S.W)} × ${f1(S.H)} cm.`].map(t=>`<li>${t}</li>`).join("")}
+function controls(){$("lay").innerHTML=S.layers.map((L,i)=>`<li class="${i===act?"on":""}" data-i="${i}"><div class="lr"><b>${i+1}</b><input type="color" value="${L.col}" data-k="col" aria-label="Colour of layer ${i+1}"><select data-k="gsm" aria-label="Paper weight of layer ${i+1}">${Object.entries(GSM).map(([g,n])=>`<option value="${g}"${+g===L.gsm?" selected":""}>${n}</option>`).join("")}</select></div><div class="lr"><select data-k="type" aria-label="Kind of layer ${i+1}"><option value="sheet"${L.type==="sheet"?" selected":""}>Full sheet, shapes are cut out</option><option value="pieces"${L.type==="pieces"?" selected":""}>Loose pieces, shapes are the paper</option></select><button data-a="up" aria-label="Move up">↑</button><button data-a="dn" aria-label="Move down">↓</button><button data-a="rm" aria-label="Remove layer">✕</button></div>${i===act?`<div class="shs">${L.sh.length?L.sh.map((s,q)=>`<button data-rs="${q}">${KIND[s.k]} ✕</button>`).join(""):`<span class="note">No shapes on this layer yet. Drag on the sheet to add one.</span>`}</div>`:""}</li>`).join("");
+  ["W","H","shrink","turn"].forEach(k=>$(k).value=S[k]);$("lace").value=S.lace;$("back").value=S.back;$("pace").value=S.pace;$("preset").innerHTML=`<option value="">Start from an example…</option>`+Object.keys(PRE).map(k=>`<option>${k}</option>`).join("");
+  document.querySelectorAll("#views [data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===view));document.querySelectorAll("#tools [data-t]").forEach(b=>b.classList.toggle("on",b.dataset.t===tool));saves()}
+function render(){draw();numbers();controls()}
+/* ---------- timer ---------- */
+let tm=null,t0=0,lastTurn=-1,ac=null;const beep=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=660;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.2,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.5);o.start();o.stop(ac.currentTime+.5)}catch(e){}};
+function tick(){const s=Math.floor((Date.now()-t0)/1000),n=Math.floor(s/(S.turn*60)),left=S.turn*60-s%(S.turn*60);if(n!==lastTurn){if(lastTurn>=0)beep();lastTurn=n}const act2=n===0?"Roll":n%4===0?"Flip it over, then roll":"Turn a quarter, then roll";$("tBig").textContent=act2;$("tSub").textContent=`Turn ${n+1} · next change in ${Math.floor(left/60)}:${String(left%60).padStart(2,"0")} · worked ${Math.floor(s/3600)}:${String(Math.floor(s/60)%60).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`}
+/* ---------- saved + events ---------- */
+const SK="joomchi.saves",getS=()=>{try{return JSON.parse(localStorage.getItem(SK)||"{}")}catch(e){return{}}},putS=o=>{try{localStorage.setItem(SK,JSON.stringify(o));return true}catch(e){return false}};
+function saves(){const o=getS(),ks=Object.keys(o);$("svList").innerHTML=ks.length?ks.map(k=>`<li><span>${esc(k)}</span><button data-l="${esc(k)}">Load</button><button data-d="${esc(k)}">Delete</button></li>`).join(""):`<li class="note">Nothing saved yet.</li>`}
+const on=(id,ev,f)=>$(id).addEventListener(ev,f);
+on("tabs","click",e=>{const b=e.target.closest("[data-tab]");if(!b)return;document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x===b));document.querySelectorAll("[data-pane]").forEach(p=>p.hidden=p.dataset.pane!==b.dataset.tab)});
+on("views","click",e=>{const b=e.target.closest("[data-v]");if(b){view=b.dataset.v;draw();controls()}});on("tools","click",e=>{const b=e.target.closest("[data-t]");if(b){tool=b.dataset.t;view="design";draw();controls()}});
+on("lay","click",e=>{const li=e.target.closest("li[data-i]");if(!li)return;const i=+li.dataset.i,a=e.target.dataset.a,rs=e.target.dataset.rs;if(rs!==undefined){S.layers[i].sh.splice(+rs,1);render();return}
+  if(a==="rm"){if(S.layers.length>1){S.layers.splice(i,1);act=Math.min(act,S.layers.length-1)}render();return}if(a==="up"&&i>0){[S.layers[i-1],S.layers[i]]=[S.layers[i],S.layers[i-1]];act=i-1;render();return}if(a==="dn"&&i<S.layers.length-1){[S.layers[i+1],S.layers[i]]=[S.layers[i],S.layers[i+1]];act=i+1;render();return}
+  if(!e.target.closest("select,input")&&act!==i){act=i;render()}});
+on("lay","change",e=>{const li=e.target.closest("li[data-i]"),k=e.target.dataset.k;if(!li||!k)return;const L=S.layers[+li.dataset.i];L[k]=k==="gsm"?+e.target.value:e.target.value;act=+li.dataset.i;render()});
+on("addL","click",()=>{if(S.layers.length>=12)return;S.layers.unshift({col:["#e2b93b","#2f7a6b","#c0392b","#8a3f8f","#f1e7d0"][S.layers.length%5],gsm:18,type:"sheet",sh:[]});act=0;render()});
+on("preset","change",e=>{if(e.target.value){S.layers=JSON.parse(JSON.stringify(PRE[e.target.value]));act=0;render()}});
+const LIM={W:[5,200],H:[5,200],shrink:[0,40],turn:[1,30]};Object.keys(LIM).forEach(k=>on(k,"change",e=>{const v=+e.target.value,[a,b]=LIM[k];if(v>=a&&v<=b)S[k]=v;render()}));
+on("lace","change",e=>{S.lace=+e.target.value;render()});on("back","input",e=>{S.back=e.target.value;draw()});on("pace","change",e=>{S.pace=+e.target.value;render()});
+on("calB","click",()=>{const a=+$("calA").value,b=+$("calZ").value;if(a>0&&b>0&&b<a){S.shrink=Math.round((1-b/a)*1000)/10;$("calMsg").textContent=`Your paper shrank ${S.shrink}%. That is now the setting.`;render()}else $("calMsg").textContent="Enter the size before and the smaller size after."});
+on("tStart","click",()=>{if(tm){clearInterval(tm);tm=null;$("tStart").textContent="Start the timer";return}t0=Date.now();lastTurn=-1;beep();tm=setInterval(tick,500);tick();$("tStart").textContent="Stop the timer"});
+on("print","click",()=>window.print());
+on("svBtn","click",()=>{const n=$("svName").value.trim()||`${S.layers.length} layers, ${S.W} × ${S.H} cm`,o=getS();o[n]=JSON.stringify(S);$("svMsg").textContent=putS(o)?`Saved as "${n}" in this browser.`:"This browser won't store it.";$("svName").value="";saves()});
+on("svList","click",e=>{const o=getS(),l=e.target.dataset.l,d=e.target.dataset.d;if(l&&o[l]){S=Object.assign(S,JSON.parse(o[l]));act=0;render();$("svMsg").textContent=`Loaded "${l}".`}if(d){delete o[d];putS(o);saves()}});
+const cv=$("cv");let dr=null;const pos=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]};
+cv.addEventListener("pointerdown",e=>{e.preventDefault();if(view!=="design"){view="design";draw();controls()}dr={a:pos(e)};try{cv.setPointerCapture(e.pointerId)}catch(err){}});
+cv.addEventListener("pointermove",e=>{if(!dr)return;dr.b=pos(e);draw();const c=cv.getContext("2d"),w=cv.width,h=cv.height;c.strokeStyle="#FF4F1F";c.lineWidth=2;c.strokeRect(dr.a[0]*w,dr.a[1]*h,(dr.b[0]-dr.a[0])*w,(dr.b[1]-dr.a[1])*h)});
+const up=()=>{if(!dr)return;const d=dr;dr=null;if(!d.b){draw();return}const asp=S.H/S.W,w=Math.abs(d.b[0]-d.a[0]),h=Math.abs(d.b[1]-d.a[1])*asp;if(w<.02&&h<.02){draw();return}const s={k:tool,x:(d.a[0]+d.b[0])/2,y:(d.a[1]+d.b[1])/2,w:Math.max(.02,tool==="slit"&&w<h?Math.max(.02,w):w),h:Math.max(.02,h)};if(tool==="circle"&&e2())s.h=s.w;S.layers[act].sh.push(s);render()};const e2=()=>false;
+cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
+render();
+}
+
+</script>
+<button id="dkT" type="button" style="background:#FFFFFF;color:#141414" aria-pressed="false">Dark view</button>
+<script>(function(){var b=document.getElementById("dkT"),K="dsgn.darkview",on=false;try{on=localStorage.getItem(K)==="1"}catch(e){}function set(v){on=v;document.documentElement.classList.toggle("dkv",v);b.textContent=v?"Light view":"Dark view";b.setAttribute("aria-pressed",v?"true":"false");try{localStorage.setItem(K,v?"1":"0")}catch(e){}}set(on);b.addEventListener("click",function(){set(!on)})})();</script>
+</body>
+</html>

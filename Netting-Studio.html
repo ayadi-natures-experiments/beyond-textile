@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Netting Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono&display=swap" rel="stylesheet">
+<style>
+/* VOICE a Victorian work-table manual brought to life: exact, generous with method
+   IDEA two studios: fancy netting built row by row, and filet lace darned on a square net
+   PICTURE the net itself, every knot and loop, drawn from the stitches you choose
+   COLOUR sailcloth ground, deep harbour teal board, ecru and dyed threads, buoy orange accent
+   TYPE Fraunces + IBM Plex Sans + Plex Mono
+   LAYOUT laptop: picture left (sticky), controls right; phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#f6f2ea,#0f1a1c);--ink:light-dark(#12343b,#e3eeec);--soft:light-dark(#55707a,#93aeb3);--line:light-dark(#dcd3c3,#233539);--panel:light-dark(#fffdf8,#152427);--sea:#12343b;--accent:#ff6b2c;--warn:light-dark(#b23a12,#ff9a6b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:500;line-height:1.08;margin:0}
+h1{font-size:clamp(32px,4.4vw,48px);text-wrap:balance}
+h2{font-size:24px;margin-bottom:10px}
+h3{font-size:18px;margin:0 0 8px}
+.band{padding:clamp(20px,3vw,40px) max(5vw,16px)}
+.band+.band{border-top:1px solid var(--line)}
+.wrap{max-width:1280px;margin:0 auto}
+.lead{margin:6px 0 16px;color:var(--soft);max-width:66ch}
+.tabs{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+.tabs button{font-family:Fraunces,Georgia,serif;font-size:19px;padding:10px 18px}
+.grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;align-items:start}
+.stage{background:var(--sea);border-radius:18px;padding:12px;position:sticky;top:12px;color:#e3eeec}
+.stage svg{display:block;width:100%;height:auto;max-height:76vh;touch-action:none}
+.readout{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;padding:8px 4px 0;color:#bcd2d5}
+.readout b{color:#fff;font-weight:600}
+.stagebar{display:flex;flex-wrap:wrap;gap:6px;padding:8px 2px 0}
+.stagebar button{background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.25)}
+.stagebar button.on{background:#fff;color:var(--sea);border-color:#fff}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.step{padding-bottom:14px;margin-bottom:14px;border-bottom:1px solid var(--line)}
+.step:last-child{border:0;margin:0;padding:0}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:10px}
+label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--soft)}
+select,input,button{font:inherit;font-size:16px;color:var(--ink)}
+select,input[type=number],input[type=text]{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:44px}
+input[type=number]{width:5.5em}
+button{min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer}
+button:hover{border-color:var(--accent)}
+button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 60%,transparent);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.sub{font-size:14px;color:var(--soft);margin:0 0 6px}
+.rows{display:flex;flex-direction:column;gap:6px;max-height:520px;overflow:auto;padding-right:4px}
+.r{display:grid;grid-template-columns:2.2em 1.6fr 1fr 1fr 1.1fr 34px;gap:6px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:6px;background:var(--bg)}
+.r.sel{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.r .n{font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--soft);text-align:center;cursor:pointer}
+.r select{min-height:38px;padding:4px 6px;font-size:14px;width:100%}
+.r .sw{width:30px;height:30px;min-height:0;padding:0;border-radius:50%;border:2px solid var(--line)}
+.pal{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.pal button{width:28px;height:28px;min-height:0;padding:0;border-radius:6px}
+.tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(8.5em,1fr));gap:6px;margin-bottom:10px}
+.tools button{display:flex;gap:8px;align-items:center;justify-content:flex-start;text-align:left;font-size:14px;padding:6px 10px}
+.tools svg{width:26px;height:26px;flex:none;background:#12343b;border-radius:4px}
+.warn{color:var(--warn);font-size:14px;margin:8px 0 0}
+.out{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:start}
+.card{overflow:auto;border:1px solid var(--line);border-radius:12px;max-height:520px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-weight:600;color:var(--soft);position:sticky;top:0;background:var(--panel)}
+td.n{font-family:"IBM Plex Mono",monospace;white-space:nowrap}
+tr.hi td{background:color-mix(in srgb,var(--accent) 15%,transparent)}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:1px solid rgba(0,0,0,.25)}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(8em,1fr));gap:14px;margin-bottom:14px}
+.figs div{border-top:2px solid var(--ink);padding-top:6px}
+.figs b{display:block;font-family:Fraunces,Georgia,serif;font-size:28px;font-weight:500;white-space:nowrap}
+.figs span{font-size:14px;color:var(--soft)}
+.note{font-size:14px;color:var(--soft)}
+ol.how{padding-left:1.3em;margin:0}ol.how li{margin-bottom:8px}
+a{color:inherit}
+[hidden]{display:none!important}
+#chartPrint{display:none}
+@media(max-width:940px){.grid,.out{grid-template-columns:minmax(0,1fr)}.stage{position:static}}
+@media print{.noprint{display:none!important}#chartPrint{display:block}body{background:#fff}}
+
+/* ---- light theme and polish (v2) ---- */
+:root{color-scheme:only light;--rad:12px;--lift:0 1px 2px rgba(20,20,20,.05),0 8px 24px rgba(20,20,20,.07);--tint:#F5F5F2}
+html,body{background:#FFFFFF!important}
+.stage,.board,.cloth,.zoom{border:1px solid var(--line)!important;border-radius:var(--rad)!important;box-shadow:var(--lift);overflow:hidden}
+button{transition:background-color .15s,color .15s,box-shadow .15s,transform .08s;font-weight:500}
+button:not(.gt):active{transform:translateY(1px)}
+button:not([style*="background"]):not(.gt){border-radius:999px!important}
+button.go:not([style*="background"]),#genB:not([style*="background"]),#svBtn:not([style*="background"]),#buildB:not([style*="background"]){background:var(--ds-signal)!important;color:#FFFFFF!important;border-color:var(--ds-signal)!important;box-shadow:0 2px 10px rgba(255,79,31,.28)}
+button.go:not([style*="background"]):hover,#genB:not([style*="background"]):hover,#svBtn:not([style*="background"]):hover,#buildB:not([style*="background"]):hover{background:#C93A12!important;color:#FFFFFF!important;border-color:#C93A12!important}
+button:disabled{opacity:.45;box-shadow:none!important}
+select,input[type=number],input[type=text],textarea{border-radius:10px!important;background-color:#FFFFFF!important;border:1px solid rgba(20,20,20,.3)!important;color:var(--ds-ink)!important}
+select{appearance:none;-webkit-appearance:none;padding-right:38px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23141414' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 13px center!important}
+select:hover,input:hover{border-color:rgba(20,20,20,.55)!important}
+:focus-visible{outline:2px solid var(--ds-signal)!important;outline-offset:2px}
+.tabs,#tabs{background:var(--tint);border-radius:999px;padding:4px;gap:2px!important;border:0!important;display:flex;flex-wrap:wrap}
+.tabs button:not([style*="background"]),#tabs button:not([style*="background"]){border:0!important;flex:1 1 auto}
+.gt{border-radius:var(--rad)!important;overflow:hidden;transition:transform .12s,box-shadow .15s,border-color .15s!important;box-shadow:0 1px 2px rgba(20,20,20,.05)}
+.gt:hover{transform:translateY(-2px);box-shadow:var(--lift);border-color:#141414!important}
+.gt.on{border-color:var(--ds-signal)!important;box-shadow:0 0 0 2px var(--ds-signal)!important}
+.tw{border:1px solid var(--line);border-radius:var(--rad);overflow:auto;background:#FFFFFF}
+.tw table{margin:0}.tw tr:last-child td{border-bottom:0}.tw tbody tr:hover td,.tw tr:hover td{background:var(--tint)}
+details.about{border:1px solid var(--line);border-radius:var(--rad);padding:6px 14px;background:#FFFFFF}details.about[open]{padding-bottom:12px}
+details.about summary{font-weight:500;color:var(--ds-ink)!important}
+.band{background:#FFFFFF}
+h3.st{letter-spacing:.08em}
+.legend{color:#55554F!important}.legend .ki b{color:#141414!important}
+ol.rnds li{border-radius:8px}
+.note a,.sgh a,ul.src a{text-decoration-color:var(--ds-signal);text-underline-offset:3px}
+@media print{.stage,.board{box-shadow:none}}
+
+/* light v2b */
+.stage select,.stage .tools select,.tools select,.board select,.stagebar select{background-color:#FFFFFF!important;color:#141414!important;border:1px solid rgba(20,20,20,.3)!important}
+.stage input[type=number],.stage input[type=text]{background-color:#FFFFFF!important;color:#141414!important}
+
+/* dark view switch */
+html{background:#FFFFFF}
+html.dkv{filter:invert(1) hue-rotate(180deg)}
+html.dkv img,html.dkv canvas,html.dkv video,html.dkv input[type=color]{filter:invert(1) hue-rotate(180deg)}
+#dkT{position:fixed;right:14px;bottom:14px;z-index:90;min-height:40px;padding:8px 16px;border-radius:999px!important;border:1px solid #141414!important;font:500 12px "Geist Mono",ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;box-shadow:0 2px 10px rgba(20,20,20,.18)}
+@media print{#dkT{display:none!important}html.dkv{filter:none!important}}
+</style>
+</head>
+<body>
+<section class="band noprint"><div class="wrap">
+<h1>Netting studio</h1>
+<p class="lead">Two studios from the Victorian netting tradition. <b>Fancy netting:</b> build a net row by row from classic loop types, mixed gauges, threads and shaping, as a strip or a round. <b>Filet lace:</b> darn a design onto square netting with linen stitch, darning, loop stitch, wheels and stars. Both draw every knot and give working instructions.</p>
+<div class="tabs" id="tabs"><button data-t="A">Fancy netting</button><button data-t="B">Filet lace</button></div>
+
+<!-- ================= A ================= -->
+<div class="grid" id="tabA">
+<div class="stage">
+<svg id="netA" role="img" aria-label="Drawing of the fancy net"></svg>
+<div class="readout" id="roA"></div>
+</div>
+<div class="panel">
+<div class="step">
+<h3>Start from a pattern</h3>
+<div class="chips" id="presetsA"></div>
+<div class="row">
+<label for="shape">Shape<select id="shape"><option value="strip">Straight strip</option><option value="circle">Round, from a centre ring</option></select></label>
+<label for="n0">Loops to cast on<input id="n0" type="number" min="4" max="120"></label>
+<label for="gS">Small mesh, mm<input id="gS" type="number" min="2" max="60" step="0.5"></label>
+<label for="gL">Large mesh, mm<input id="gL" type="number" min="3" max="120" step="0.5"></label>
+</div>
+</div>
+<div class="step">
+<h3>Rows</h3>
+<p class="sub">Top row first. Each row sets the loop type, the mesh (gauge), the thread and any shaping. Tap a row number to pick it out on the drawing.</p>
+<div class="rows" id="rowsA"></div>
+<div class="pal" id="palA"></div>
+<div class="row" style="margin-top:8px"><button id="addR">Add row</button><button id="dupR">Duplicate</button><button id="upR">Move up</button><button id="dnR">Move down</button><button id="delR">Delete</button></div>
+<div class="row"><label for="repN">Repeat the last<select id="repN"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>6</option></select></label><button id="repGo">rows again</button><button id="undoA">Undo</button></div>
+<p class="warn" id="warnA"></p>
+</div>
+</div>
+</div>
+
+<!-- ================= B ================= -->
+<div class="grid" id="tabB" hidden>
+<div class="stage">
+<svg id="netB" role="img" aria-label="Filet lace design on square netting"></svg>
+<div class="stagebar"><button data-v="real">Realistic</button><button data-v="chart">Chart</button><span style="flex:1"></span><span class="note" style="color:#bcd2d5;align-self:center" id="roB"></span></div>
+</div>
+<div class="panel">
+<div class="step">
+<h3>Net</h3>
+<div class="row">
+<label for="bw">Squares across<input id="bw" type="number" min="6" max="70"></label>
+<label for="bh">Squares down<input id="bh" type="number" min="6" max="70"></label>
+<label for="bm">Square size, mm<input id="bm" type="number" min="2" max="40" step="0.5"></label>
+</div>
+</div>
+<div class="step">
+<h3>Stitches</h3>
+<p class="sub">Pick a stitch and a drawing tool, then tap or drag on the net to draw your own design. Wheels and stars sit on a knot and cover the squares around it.</p>
+<div class="tools" id="toolsB"></div>
+<div class="chips" id="modesB"><button data-dm="brush">Brush</button><button data-dm="line">Line</button><button data-dm="box">Outline box</button><button data-dm="fbox">Filled box</button><button data-dm="fill">Fill area</button></div>
+<div class="row">
+<label for="bsz">Brush size<select id="bsz"><option value="1">1 square</option><option value="2">2 × 2</option><option value="3">3 × 3</option></select></label>
+<label for="mir">Mirror as you draw<select id="mir"><option value="none">Off</option><option value="h">Left ↔ right</option><option value="v">Top ↕ bottom</option><option value="4">Four ways</option><option value="8">Eight ways</option></select></label>
+<button id="undoB">Undo</button><button id="clrB">Clear</button>
+</div>
+<div class="row"><label for="swFrom">Change every<select id="swFrom"></select></label><button id="swGo">to the selected stitch</button></div>
+<p class="sub">Picking a stitch only sets what you draw next. To restitch squares already on the net, use <b>Change every</b>, or choose <b>Fill area</b> and tap a patch to restitch just that patch.</p>
+</div>
+<div class="step">
+<h3>Start from a design</h3>
+<div class="chips" id="presetsB"></div>
+<div class="row"><label for="txtB">Initials<input id="txtB" type="text" maxlength="3" style="width:6em;text-transform:uppercase" placeholder="ABC"></label><select id="txtSt" aria-label="Stitch for initials"></select><button id="txtGo">Darn them in</button></div>
+<p class="warn" id="warnB"></p>
+</div>
+</div>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap out">
+<div>
+<h2 class="noprint" id="howH">How to work it</h2>
+<div class="card noprint" id="howA"><table><thead><tr><th>Row</th><th>Loops</th><th>Work</th></tr></thead><tbody id="stepsA"></tbody></table></div>
+<div class="noprint" id="howB" hidden><ol class="how" id="stepsB"></ol></div>
+<div id="chartPrint"></div>
+</div>
+<div class="noprint">
+<h2>Numbers</h2>
+<div class="figs" id="figs"></div>
+<div class="card" style="max-height:none"><table><thead><tr id="thr"></tr></thead><tbody id="tbl"></tbody></table></div>
+<div class="row" style="margin-top:10px" id="printRow" hidden><button id="printB">Print the chart</button></div>
+<p class="note" id="srcnote">Loop types, patterns, shaping and filet stitches follow Thérèse de Dillmont's <a href="https://gutenberg.org/files/20776/old/20776-h/chapter_12.html"><i>Encyclopedia of Needlework</i>, chapter on netting</a> (public domain, Project Gutenberg). Loop lengths assume the loop goes once round the mesh, with double and long loops two and three times. Thread amounts add an estimated 10 thread-thicknesses per knot.</p>
+</div>
+</div></section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const f1=n=>(Math.round(n*10)/10).toLocaleString();
+let tab="A";
+
+/* ===================================================== A: FANCY NETTING */
+const LOOPS={
+plain:{name:"Plain",f:1,how:"Plain loops: one knot into every loop of the row before."},
+double:{name:"Double",f:2,how:"Double loops: wind the thread twice round the mesh before knotting, for a longer loop."},
+alt:{name:"Double + plain",f:1.5,how:"Alternate a double loop and a plain loop along the row."},
+oblong:{name:"Oblong",f:1.35,how:"Oblong loops: tie each knot a little way from the mesh, not tight against it."},
+honey:{name:"Honeycomb",f:1.35,how:"Honeycomb loops: make an oblong loop, passing the thread round the fingers rather than the mesh, and put the needle in beside the loop just made. The two threads lie side by side and the holes come out six-sided."},
+twist:{name:"Twisted",f:1,how:"Twisted loops: as plain, but before letting go of the thread under the thumb, pass the needle right to left under the loop and thread, then draw the knot up."},
+long:{name:"Long (×3)",f:3,how:"Long loops: pass the thread three times over the mesh."},
+crossed:{name:"Crossed",f:1,how:"Crossed loops: take the loops in threes, putting the needle into the 3rd, then the 1st, then the middle loop."},
+cluster:{name:"Loose cluster",f:1,how:"Loose clusters: make 3 or 4 loops of equal length, knots set away from the mesh, and join them with one knot carried right to left round them. On the next row, skip the cluster loops."}
+};
+const ACTS={none:"No shaping",inc:"Increase: 2 in each",dec:"Decrease: 2 together",grow:"Increase at points"};
+const THR={fine:{name:"Fine",d:0.35},coarse:{name:"Coarse",d:0.8}};
+const PALA=["#f4ecd8","#ffffff","#d9b77e","#ff6b2c","#ffc145","#e85d75","#7fd1e8","#9be3b4","#b9a3ff","#c97b3b"];
+const R=(loop,mesh="S",thread="fine",act="none",col="#f4ecd8")=>({loop,mesh,thread,act,col});
+const PA={
+"Mesh variation":{shape:"strip",n0:30,gS:6,gL:14,rows:[R("plain"),R("plain"),R("plain","L"),R("plain"),R("plain"),R("plain","L"),R("plain"),R("plain")]},
+"Increase and decrease band":{shape:"strip",n0:24,gS:6,gL:16,rows:[R("plain"),R("plain"),R("plain"),R("plain","L","coarse","none","#d9b77e"),R("plain","S","fine","dec"),R("plain","S","fine","inc"),R("plain"),R("plain"),R("plain")]},
+"Loose clusters":{shape:"strip",n0:18,gS:8,gL:14,rows:[R("plain"),R("plain"),R("cluster","S","fine","none","#ffc145"),R("plain"),R("plain"),R("cluster","S","fine","none","#ffc145"),R("plain"),R("plain")]},
+"Plain, double and oblong":{shape:"strip",n0:24,gS:7,gL:14,rows:[R("plain"),R("alt"),R("oblong"),R("alt"),R("oblong"),R("alt"),R("plain")]},
+"Crossed loops":{shape:"strip",n0:24,gS:6,gL:12,rows:[R("plain"),R("plain"),R("long"),R("crossed","S","fine","none","#7fd1e8"),R("plain"),R("long"),R("crossed","S","fine","none","#7fd1e8"),R("plain"),R("plain","L","coarse","none","#d9b77e")]},
+"Honeycomb":{shape:"strip",n0:20,gS:8,gL:14,rows:[R("plain"),R("honey"),R("honey"),R("honey"),R("honey"),R("honey"),R("plain")]},
+"Round: long and short loops":{shape:"circle",n0:30,gS:6,gL:18,rows:[R("long","L","coarse","none","#d9b77e"),R("plain"),R("plain"),R("plain","S","fine","inc"),R("plain"),R("twist"),R("plain","L"),R("plain")]},
+"Round: by increases":{shape:"circle",n0:10,gS:8,gL:14,rows:[R("plain","S","fine","grow"),R("plain","S","fine","grow"),R("plain","S","fine","grow"),R("plain","S","fine","grow"),R("plain","S","fine","grow"),R("plain","S","fine","grow"),R("double","S","fine","none","#ff6b2c"),R("plain","S","fine","grow"),R("plain","S","fine","grow"),R("cluster","S","fine","none","#ffc145")]},
+"Doily":{shape:"circle",n0:12,gS:7,gL:16,rows:[R("plain","S","fine","grow"),R("plain","S","fine","grow"),R("plain","S","fine","inc"),R("long","S","fine","none","#ffc145"),R("crossed","S","fine","none","#ffc145"),R("plain","S","fine","grow"),R("honey"),R("honey"),R("plain","L","coarse","inc","#e85d75"),R("cluster","S","fine","none","#e85d75")]}
+};
+let A={...clone(PA["Crossed loops"]),preset:"Crossed loops"};let selA=0,selCol=null;const histA=[];
+const saveA=()=>{histA.push(clone(A));if(histA.length>60)histA.shift()};
+const gauge=r=>r.mesh==="L"?A.gL:A.gS;
+const loopLen=r=>2*gauge(r)*LOOPS[r.loop].f;
+function counts(){const c=[A.n0];const pts=Math.max(1,Math.round(A.n0/2));
+  A.rows.forEach((r,i)=>{let n=c[i];if(r.act==="inc")n*=2;else if(r.act==="dec")n=Math.max(2,Math.floor(n/2));else if(r.act==="grow")n+=pts;c.push(n)});return c}
+
+function geomA(){
+  const c=counts();const circ=A.shape==="circle";const W=A.n0*A.gS*2*0.7;
+  const rows=[];// each: [{p (pos), d (depth), par:[i,j]}]
+  const r0=circ?Math.max(3,W/(2*Math.PI)):0;
+  // foundation
+  const F=[];if(circ){for(let j=0;j<A.n0;j++)F.push({p:j/A.n0,d:r0})}else{for(let j=0;j<=A.n0;j++)F.push({p:j/A.n0,d:0})}
+  rows.push(F);
+  const xy=(p,d)=>circ?[d*Math.cos(2*Math.PI*p-Math.PI/2),d*Math.sin(2*Math.PI*p-Math.PI/2)]:[p*W,d];
+  F.off=0;F.edge=!circ;
+  const bracket=(prev,p)=>{let li=-1;for(let j=0;j<prev.length;j++)if(prev[j].p<=p+1e-9)li=j;
+    if(circ){if(li<0)li=prev.length-1;return[li,(li+1)%prev.length]}
+    if(li<0)return[0,0];if(li>=prev.length-1)return[prev.length-1,prev.length-1];return[li,li+1]};
+  A.rows.forEach((r,ri)=>{const prev=rows[ri];const n=c[ri+1];const cur=[];const same=n===c[ri];
+    let ps=[];let off=0,edge=false;
+    if(circ){off=same?(prev.off+0.5)%1:(prev.off+0.5/n)%1;for(let i=0;i<n;i++)ps.push(((i+off)/n)%1)}
+    else if(same&&!prev.edge){edge=true;for(let i=0;i<=n;i++)ps.push(i/n)}
+    else{for(let i=0;i<n;i++)ps.push((i+0.5)/n)}
+    ps.forEach((p,i)=>{let par=bracket(prev,p);
+      if(r.loop==="crossed"){const g=Math.floor(i/3)*3,k=i-g;const perm=[2,0,1];if(g+2<ps.length)par=bracket(prev,ps[g+perm[k]])}
+      const a=xy(prev[par[0]].p,prev[par[0]].d),b=xy(prev[par[1]].p,prev[par[1]].d);const dx=Math.hypot(a[0]-b[0],a[1]-b[1]);
+      const f=r.loop==="alt"?(i%2?1:2):LOOPS[r.loop].f;const Li=2*gauge(r)*f;
+      const drop=Math.sqrt(Math.max((Li/2)**2-(dx/2)**2,(Li*0.18)**2));
+      const d=Math.max(prev[par[0]].d,prev[par[1]].d)+drop*(circ?0.92:1);
+      cur.push({p,d,par:par[0]===par[1]?[par[0]]:par})});
+    cur.off=off;cur.edge=edge;
+    rows.push(cur)});
+  return{rows,c,W,r0,xy,circ}}
+
+function drawA(){
+  const G=geomA();const{rows,xy,circ}=G;let h="";
+  const pts=[];rows.forEach(rw=>rw.forEach(k=>pts.push(xy(k.p,k.d))));
+  let x0=Math.min(...pts.map(q=>q[0])),x1=Math.max(...pts.map(q=>q[0])),y0=Math.min(...pts.map(q=>q[1])),y1=Math.max(...pts.map(q=>q[1]));
+  const pad=Math.max(x1-x0,y1-y0)*0.06+A.gL;x0-=pad;y0-=pad;x1+=pad;y1+=pad*(circ?1:1.6);
+  $("netA").setAttribute("viewBox",`${x0.toFixed(2)} ${y0.toFixed(2)} ${(x1-x0).toFixed(2)} ${(y1-y0).toFixed(2)}`);
+  const sc=(x1-x0)/700;
+  // foundation
+  if(circ)h+=`<circle cx="0" cy="0" r="${G.r0}" fill="none" stroke="#bcd2d5" stroke-width="${2.2*sc}"/>`;
+  else h+=`<line x1="${-A.gS}" y1="${-A.gS*0.35}" x2="${G.W+A.gS}" y2="${-A.gS*0.35}" stroke="#bcd2d5" stroke-width="${2.6*sc}" stroke-linecap="round"/>`;
+  A.rows.forEach((r,ri)=>{const prev=rows[ri],cur=rows[ri+1];const tw=Math.max(THR[r.thread].d*1.4,(r.thread==="coarse"?2.4:1.3)*sc);const col=r.col;
+    let bars="",extra="";
+    cur.forEach((k,i)=>{const[x,y]=xy(k.p,k.d);
+      k.par.forEach(j=>{const[px,py]=xy(prev[j].p,prev[j].d);
+        if(r.loop==="honey"){const nx=(x-px),ny=(y-py),l=Math.hypot(nx,ny)||1;const ox=-ny/l*tw*0.9,oy=nx/l*tw*0.9;bars+=`M${px} ${py}L${x+ox} ${y+oy}M${px} ${py}L${x-ox} ${y-oy}`}
+        else{const mx=(px+x)/2,my=(py+y)/2;const nx=x-px,ny=y-py;const bow=r.loop==="twist"?0.08:0.04;bars+=`M${px} ${py}Q${mx-ny*bow} ${my+nx*bow} ${x} ${y}`}});
+      if(r.loop==="cluster"){const L=loopLen(r)*0.42;const ang=circ?Math.atan2(y,x):Math.PI/2;[-0.55,0,0.55].forEach(t=>{const a=ang+t;const ex=x+Math.cos(a)*L,ey=y+Math.sin(a)*L;const wx=-Math.sin(a)*L*0.22,wy=Math.cos(a)*L*0.22;
+        extra+=`M${x} ${y}C${x+wx+Math.cos(a)*L*0.5} ${y+wy+Math.sin(a)*L*0.5} ${ex+wx} ${ey+wy} ${ex} ${ey}C${ex-wx} ${ey-wy} ${x-wx+Math.cos(a)*L*0.5} ${y-wy+Math.sin(a)*L*0.5} ${x} ${y}`})}});
+    const hl=ri===selA;
+    if(hl)h+=`<path d="${bars}" fill="none" stroke="#ff6b2c" stroke-opacity=".45" stroke-width="${tw*3.2}" stroke-linecap="round"/>`;
+    h+=`<path d="${bars}${extra}" fill="none" stroke="${esc(col)}" stroke-width="${tw}" stroke-linecap="round"/>`;
+    let kn="";cur.forEach(k=>{const[x,y]=xy(k.p,k.d);kn+=`<circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="${(tw*1.25).toFixed(2)}"/>`});
+    h+=`<g fill="${esc(col)}" stroke="rgba(0,0,0,.35)" stroke-width="${tw*0.3}">${kn}</g>`});
+  // foundation loops (row 0 knots)
+  $("netA").innerHTML=h;
+  const tot=G.c.slice(1).reduce((a,b)=>a+b,0);
+  $("roA").innerHTML=`<span><b>${A.rows.length}</b> rows</span><span><b>${tot.toLocaleString()}</b> knots</span><span>last row <b>${G.c[G.c.length-1]}</b> loops</span>${circ?`<span>about <b>${f1(2*Math.max(...rows[rows.length-1].map(k=>k.d))/10)} cm</b> across</span>`:`<span><b>${f1(G.W/10)} cm</b> wide</span>`}`;
+  return G}
+
+function rowsUI(){
+  const opt=(o,v)=>Object.entries(o).map(([k,x])=>`<option value="${k}"${k===v?" selected":""}>${esc(typeof x==="string"?x:x.name)}</option>`).join("");
+  $("rowsA").innerHTML=A.rows.map((r,i)=>`<div class="r${i===selA?" sel":""}" data-i="${i}"><span class="n" data-pick="${i}">${i+1}</span>
+<select data-f="loop" aria-label="Row ${i+1} loop type">${opt(LOOPS,r.loop)}</select>
+<select data-f="mesh" aria-label="Row ${i+1} mesh"><option value="S"${r.mesh==="S"?" selected":""}>Small mesh</option><option value="L"${r.mesh==="L"?" selected":""}>Large mesh</option></select>
+<select data-f="thread" aria-label="Row ${i+1} thread">${opt(THR,r.thread)}</select>
+<select data-f="act" aria-label="Row ${i+1} shaping">${Object.entries(ACTS).filter(([k])=>k!=="grow"||A.shape==="circle").map(([k,x])=>`<option value="${k}"${k===r.act?" selected":""}>${x}</option>`).join("")}</select>
+<button class="sw" data-col="${i}" style="background:${esc(r.col)}" aria-label="Row ${i+1} colour"></button></div>`).join("");
+  $("palA").innerHTML=selCol==null?"":`<span class="sub" style="align-self:center;margin:0 6px 0 0">Row ${selCol+1} colour</span>`+PALA.map(c=>`<button data-c="${c}" style="background:${c}" aria-label="${c}"></button>`).join("");
+  $("presetsA").innerHTML=Object.keys(PA).map(k=>`<button class="${A.preset===k?"on":""}" data-p="${esc(k)}">${esc(k)}</button>`).join("");
+  $("shape").value=A.shape;$("n0").value=A.n0;$("gS").value=A.gS;$("gL").value=A.gL}
+
+function stepsA(G){
+  const c=G.c;const pts=Math.max(1,Math.round(A.n0/2));
+  let h=`<tr><td class="n">Cast on</td><td class="n">${A.n0}</td><td>${A.shape==="circle"?`Make ${A.n0} loops on a foundation loop over the ${A.gS} mm mesh, draw them up to a small centre ring and fasten off.`:`Make ${A.n0} loops over the ${A.gS} mm mesh on a foundation cord.`}</td></tr>`;
+  A.rows.forEach((r,i)=>{const L=LOOPS[r.loop];let t=`<b>${r.mesh==="L"?"Large":"Small"} mesh (${gauge(r)} mm), ${THR[r.thread].name.toLowerCase()} thread.</b> ${L.how}`;
+    if(r.act==="inc")t+=` ${"Increase: make two knots in every loop, doubling the count."}`;
+    if(r.act==="dec")t+=` Decrease: net every two loops together with one knot, halving the count.`;
+    if(r.act==="grow")t+=` Increase at ${pts} evenly spaced points: two knots in the loop above each earlier increase.`;
+    h+=`<tr class="${i===selA?"hi":""}" data-pick="${i}"><td class="n"><span class="dot" style="background:${esc(r.col)}"></span>${i+1}</td><td class="n">${c[i+1]}</td><td>${t}</td></tr>`});
+  $("stepsA").innerHTML=h}
+
+function numbersA(G){
+  const c=G.c;const use={};let knots=0;
+  A.rows.forEach((r,i)=>{const n=c[i+1];knots+=n;const k=`${THR[r.thread].name} · ${r.col}`;use[k]=use[k]||{col:r.col,t:THR[r.thread].name,m:0};use[k].m+=n*(loopLen(r)+10*THR[r.thread].d)/1000*(r.loop==="cluster"?4:1)});
+  use["cast"]={col:A.rows[0]?.col||"#f4ecd8",t:"Cast-on, fine",m:A.n0*(2*A.gS+3.5)/1000};
+  const fg=(v,l)=>`<div><b>${v}</b><span>${l}</span></div>`;
+  $("figs").innerHTML=fg(knots.toLocaleString(),"knots")+fg(`${A.gS} / ${A.gL}`,"mm meshes (gauges)")+fg(f1(Object.values(use).reduce((a,u)=>a+u.m,0)*1.1),"m of thread, 10% spare");
+  $("thr").innerHTML="<th>Thread</th><th>Colour</th><th>Metres</th>";
+  $("tbl").innerHTML=Object.values(use).map(u=>`<tr><td>${esc(u.t)}</td><td><span class="dot" style="background:${esc(u.col)}"></span>${esc(u.col)}</td><td>${f1(u.m*1.1)}</td></tr>`).join("");
+  const w=[];if(c.some(n=>n>600))w.push("Some rows have over 600 loops. Shaping doubles quickly: try fewer increase rows.");
+  if(A.rows.some(r=>r.loop==="crossed")&&c.some((n,i)=>i>0&&A.rows[i-1].loop==="crossed"&&n%3))w.push("Crossed rows work in threes: a loop count that divides by 3 keeps the pattern even.");
+  if(A.gL<=A.gS)w.push("The large mesh is no bigger than the small one.");
+  $("warnA").textContent=w.join(" ")}
+function renderA(){rowsUI();const G=drawA();stepsA(G);numbersA(G)}
+
+$("presetsA").addEventListener("click",e=>{const k=e.target.dataset.p;if(!k)return;saveA();A={...clone(PA[k]),preset:k};selA=0;selCol=null;renderA()});
+$("rowsA").addEventListener("change",e=>{const s=e.target.closest("select");if(!s)return;const i=+s.closest(".r").dataset.i;saveA();A.rows[i][s.dataset.f]=s.value;A.preset=null;selA=i;renderA()});
+$("rowsA").addEventListener("click",e=>{const p=e.target.dataset.pick;if(p!==undefined){selA=+p;renderA();return}const c=e.target.dataset.col;if(c!==undefined){selCol=+c;selA=+c;renderA()}});
+$("palA").addEventListener("click",e=>{const c=e.target.dataset.c;if(!c||selCol==null)return;saveA();A.rows[selCol].col=c;renderA()});
+$("stepsA").addEventListener("click",e=>{const tr=e.target.closest("tr");if(!tr||tr.dataset.pick===undefined)return;selA=+tr.dataset.pick;renderA()});
+$("addR").addEventListener("click",()=>{saveA();A.rows.splice(selA+1,0,R("plain"));selA++;renderA()});
+$("dupR").addEventListener("click",()=>{if(!A.rows.length)return;saveA();A.rows.splice(selA+1,0,clone(A.rows[selA]));selA++;renderA()});
+$("delR").addEventListener("click",()=>{if(A.rows.length<2)return;saveA();A.rows.splice(selA,1);selA=Math.max(0,selA-1);selCol=null;renderA()});
+$("upR").addEventListener("click",()=>{if(selA<1)return;saveA();const t=A.rows[selA];A.rows[selA]=A.rows[selA-1];A.rows[selA-1]=t;selA--;renderA()});
+$("dnR").addEventListener("click",()=>{if(selA>=A.rows.length-1)return;saveA();const t=A.rows[selA];A.rows[selA]=A.rows[selA+1];A.rows[selA+1]=t;selA++;renderA()});
+$("repGo").addEventListener("click",()=>{const n=Math.min(+$("repN").value,A.rows.length);if(A.rows.length+n>80)return;saveA();A.rows.push(...clone(A.rows.slice(-n)));selA=A.rows.length-1;renderA()});
+$("undoA").addEventListener("click",()=>{if(histA.length){A=histA.pop();selA=Math.min(selA,A.rows.length-1);renderA()}});
+$("shape").addEventListener("change",e=>{saveA();A.shape=e.target.value;if(A.shape==="strip")A.rows.forEach(r=>{if(r.act==="grow")r.act="none"});A.preset=null;renderA()});
+const numA=(id,key,lo,hi)=>$(id).addEventListener("change",e=>{const v=+e.target.value;if(v>=lo&&v<=hi){saveA();A[key]=v;A.preset=null;renderA()}else e.target.value=A[key]});
+numA("n0","n0",4,120);numA("gS","gS",2,60);numA("gL","gL",3,120);
+
+/* ===================================================== B: FILET */
+const ST={
+L:{name:"Linen stitch",sym:"■",how:"Linen stitch (point de toile): carry the thread twice to and fro through the squares, over and under the netting threads; then work a second layer across the first, taking up and missing threads alternately as in darning."},
+D:{name:"Darning stitch",sym:"≡",how:"Ordinary darning stitch: pass the thread in and out of the squares, back and forth until they are filled. Quick, and good for large areas."},
+E:{name:"Loop stitch",sym:"∩",how:"Loop stitch (point d'esprit): fasten the thread at the middle of a bar and make a loose loop to the middle of the bar above, passing the needle down under it. The next row works upward from below, joining through the loops of the row before."},
+C:{name:"Cross stitch",sym:"×",how:"Cross stitch: work the diagonals in one direction first, then cross them on the way back."},
+V:{name:"Veined square",sym:"◇",how:"Veined: stretch a thread across the middle of the square, then work the needle under and over it and the bars, so the stitches make cord-like veins."},
+W:{name:"Wheel",sym:"✱",knot:true,how:"Wheel (spider): from the centre knot of four squares, carry the thread diagonally across and back, overcasting it into a cord. Then wind round the centre, under and over the corded threads and under the bars, until half the bars are covered."},
+S:{name:"Star",sym:"★",knot:true,how:"Star over 16 squares: from the middle knot, carry the thread diagonally over 4 squares, three times each way; then lay 3 horizontal and 3 vertical threads, each over 4 squares; finally slip the needle 4 or 5 times round in a circle, under the diagonal and over the straight threads."},
+X:{name:"Eraser",sym:"",erase:true}
+};
+let B={w:29,h:29,m:8,grid:[],knots:{},view:"real"};let tool="L";let mir="none";const histB=[];
+const saveB=()=>{histB.push(clone(B));if(histB.length>60)histB.shift()};
+const blank=(w,h)=>[...Array(h)].map(()=>".".repeat(w));
+function setCell(x,y,v){if(x<0||y<0||x>=B.w||y>=B.h)return;const r=B.grid[y];B.grid[y]=r.slice(0,x)+v+r.slice(x+1)}
+const getCell=(x,y)=>B.grid[y]?.[x]||".";
+function mirrors(x,y,knot){const W=knot?B.w:B.w-1,H=knot?B.h:B.h-1;const out=[[x,y]];
+  if(mir==="h"||mir==="4"||mir==="8")out.push([W-x,y]);if(mir==="v"||mir==="4"||mir==="8")out.push([x,H-y]);if(mir==="4"||mir==="8")out.push([W-x,H-y]);
+  if(mir==="8"&&B.w===B.h)out.slice().forEach(([a,b])=>out.push([b,a]));return out}
+function apply(x,y,knot){
+  if(ST[tool].knot){if(!knot)return;mirrors(x,y,true).forEach(([a,b])=>{if(a>0&&b>0&&a<B.w&&b<B.h)B.knots[`${a},${b}`]=tool})}
+  else if(ST[tool].erase){mirrors(x,y,false).forEach(([a,b])=>setCell(a,b,"."));if(knot)mirrors(x,y,true).forEach(([a,b])=>delete B.knots[`${a},${b}`])}
+  else mirrors(x,y,false).forEach(([a,b])=>setCell(a,b,tool))}
+
+function presetB(k){const w=B.w,h=B.h;B.grid=blank(w,h);B.knots={};if(k==="Blank")return;const cx=(w-1)/2,cy=(h-1)/2;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const dx=x-cx,dy=y-cy,ad=Math.abs(dx)+Math.abs(dy),r=Math.hypot(dx,dy),t=Math.atan2(dy,dx);let v=".";
+    if(k==="Border"){const e=Math.min(x,y,w-1-x,h-1-y);v=e<2?"L":e===3?"E":e===4&&(x+y)%2?"C":"."}
+    if(k==="Diamond"){const R=Math.min(w,h)/2;v=ad<R*0.18?"L":ad<R*0.32?".":ad<R*0.5?"D":ad<R*0.62?".":ad<R*0.8?"L":"."}
+    if(k==="Flower"){const R=Math.min(w,h)/2-1;const pet=R*(0.45+0.5*Math.abs(Math.cos(4*t)));v=r<R*0.16?".":r<pet&&r>R*0.22?"L":r<R*0.95&&r>R*0.85?"D":"."}
+    if(k==="Squares and wheels"){v=((x+y)%4===0)?"D":"."}
+    if(k==="Lattice"){v=(x%6===0||y%6===0)?"L":((x%6===3&&y%6===3)?".":".")}
+    if(k==="Snowflake"){const a=Math.abs(dx),b=Math.abs(dy);v=(a<1||b<1||Math.abs(a-b)<1)&&r<Math.min(w,h)/2-1?"L":(r>Math.min(w,h)/2-3&&r<Math.min(w,h)/2-1.6)?"E":"."}
+    setCell(x,y,v)}
+  if(k==="Flower"){B.knots[`${Math.round(cx+.5)},${Math.round(cy+.5)}`]="S"}
+  if(k==="Squares and wheels"){for(let y=2;y<h;y+=4)for(let x=(y%8===2?2:4);x<w;x+=4)B.knots[`${x},${y}`]="W"}
+  if(k==="Lattice"){for(let y=3;y<h;y+=6)for(let x=3;x<w;x+=6)B.knots[`${x},${y}`]="W"}
+  if(k==="Diamond"){B.knots[`${Math.round(cx+.5)},${Math.round(cy+.5)}`]="W"}}
+const FONT={A:"25755",B:"65656",C:"34443",D:"65556",E:"74647",F:"74644",G:"34553",H:"55755",I:"72227",J:"11152",K:"55655",L:"44447",M:"57755",N:"65555",O:"25552",P:"65644",Q:"25573",R:"65655",S:"34216",T:"72222",U:"55557",V:"55552",W:"55775",X:"55255",Y:"55222",Z:"71247",0:"75557",1:"26227",2:"61247",3:"61216",4:"55711",5:"74616",6:"34652",7:"71122",8:"25252",9:"25316","&":"25257"};
+function initials(t,st){const ch=[...t.toUpperCase()].filter(c=>FONT[c]);if(!ch.length)return;const rows=[0,1,2,3,4].map(r=>ch.map(c=>{const v=+FONT[c][r];return[4,2,1].map(b=>v&b?"X":".").join("")}).join("."));
+  const bw=rows[0].length,bh=5;const sc=Math.max(1,Math.floor(Math.min((B.w-4)/bw,(B.h-4)/bh)));const ox=Math.floor((B.w-bw*sc)/2),oy=Math.floor((B.h-bh*sc)/2);
+  for(let y=0;y<bh*sc;y++)for(let x=0;x<bw*sc;x++)if(rows[Math.floor(y/sc)][Math.floor(x/sc)]==="X")setCell(ox+x,oy+y,st)}
+
+/* drawing helpers, unit = one square */
+function stitchSVG(x,y,v,col){const s=1;let h="";const t=0.05;
+  if(v==="L"){for(let i=1;i<=4;i++){const yy=y+i*0.2;h+=`<line x1="${x}" y1="${yy}" x2="${x+s}" y2="${yy}"/>`}
+    for(let i=1;i<=4;i++){const xx=x+i*0.2;for(let j=0;j<5;j++){const over=(i+j)%2===0;const y1=y+j*0.2,y2=y1+0.2;h+=over?`<line x1="${xx}" y1="${y1}" x2="${xx}" y2="${y2}"/>`:`<line x1="${xx}" y1="${y1}" x2="${xx}" y2="${y1+0.05}"/><line x1="${xx}" y1="${y2-0.05}" x2="${xx}" y2="${y2}"/>`}}}
+  if(v==="D"){for(let i=1;i<=5;i++){const yy=y+i/6;h+=`<path d="M${x} ${yy}Q${x+.5} ${yy+(i%2?0.04:-0.04)} ${x+1} ${yy}"/>`}}
+  if(v==="E"){h+=`<path d="M${x} ${y+.5}C${x+.15} ${y+.05} ${x+.55} ${y-.05} ${x+.5} ${y}" fill="none"/><path d="M${x+.5} ${y+1}C${x+.9} ${y+1.05} ${x+1.05} ${y+.6} ${x+1} ${y+.5}" fill="none"/>`}
+  if(v==="C"){h+=`<line x1="${x+.06}" y1="${y+.06}" x2="${x+.94}" y2="${y+.94}"/><line x1="${x+.94}" y1="${y+.06}" x2="${x+.06}" y2="${y+.94}"/>`}
+  if(v==="V"){h+=`<path d="M${x} ${y+.5}L${x+.5} ${y+.08}L${x+1} ${y+.5}L${x+.5} ${y+.92}Z" fill="${col}" fill-opacity=".35"/><line x1="${x}" y1="${y+.5}" x2="${x+1}" y2="${y+.5}"/><line x1="${x+.5}" y1="${y+.08}" x2="${x+.5}" y2="${y+.92}"/>`}
+  return h}
+function knotSVG(x,y,v,col){let h="";
+  if(v==="W"){h+=`<line x1="${x-1}" y1="${y-1}" x2="${x+1}" y2="${y+1}" stroke-width=".1"/><line x1="${x+1}" y1="${y-1}" x2="${x-1}" y2="${y+1}" stroke-width=".1"/>`;
+    for(let r=0.12;r<=0.5;r+=0.075)h+=`<circle cx="${x}" cy="${y}" r="${r.toFixed(3)}" fill="none"/>`}
+  if(v==="S"){for(let k=-1;k<=1;k++){const o=k*0.25;h+=`<line x1="${x-2+o}" y1="${y-2-o}" x2="${x+2+o}" y2="${y+2-o}" stroke-width=".05"/><line x1="${x+2+o}" y1="${y-2+o}" x2="${x-2+o}" y2="${y+2+o}" stroke-width=".05"/><line x1="${x-2}" y1="${y+o}" x2="${x+2}" y2="${y+o}" stroke-width=".05"/><line x1="${x+o}" y1="${y-2}" x2="${x+o}" y2="${y+2}" stroke-width=".05"/>`}
+    for(let r=0.15;r<=0.8;r+=0.09)h+=`<circle cx="${x}" cy="${y}" r="${r.toFixed(3)}" fill="none"/>`}
+  return h}
+function drawB(){
+  const{w,h}=B;const pad=1.2;const svg=$("netB");svg.setAttribute("viewBox",`${-pad} ${-pad} ${w+2*pad} ${h+2*pad}`);let out="";
+  const real=B.view==="real";const thread="#f4ecd8";
+  if(real){
+    let g="";for(let i=0;i<=w;i++)g+=`M${i} 0V${h}`;for(let j=0;j<=h;j++)g+=`M0 ${j}H${w}`;
+    out+=`<path d="${g}" stroke="${thread}" stroke-opacity=".75" stroke-width=".045" fill="none"/>`;
+    let kn="";for(let j=0;j<=h;j++)for(let i=0;i<=w;i++)kn+=`<circle cx="${i}" cy="${j}" r=".07"/>`;out+=`<g fill="${thread}" opacity=".9">${kn}</g>`;
+    let st="";for(let y=0;y<h;y++)for(let x=0;x<w;x++){const v=getCell(x,y);if(v!==".")st+=stitchSVG(x,y,v,"#fff")}
+    out+=`<g stroke="#fffaf0" stroke-width=".055" fill="none" stroke-linecap="round">${st}</g>`;
+    let ks="";Object.entries(B.knots).forEach(([k,v])=>{const[x,y]=k.split(",").map(Number);ks+=knotSVG(x,y,v)});
+    out+=`<g stroke="#fffaf0" stroke-width=".045" fill="none">${ks}</g>`;
+  } else {
+    out+=`<rect x="0" y="0" width="${w}" height="${h}" fill="#fffdf8"/>`;let g="";for(let i=0;i<=w;i++)g+=`M${i} 0V${h}`;for(let j=0;j<=h;j++)g+=`M0 ${j}H${w}`;
+    out+=`<path d="${g}" stroke="#12343b" stroke-opacity=".25" stroke-width=".03"/>`;
+    for(let i=0;i<=w;i+=10)out+=`<line x1="${i}" y1="0" x2="${i}" y2="${h}" stroke="#12343b" stroke-opacity=".55" stroke-width=".06"/>`;for(let j=0;j<=h;j+=10)out+=`<line x1="0" y1="${j}" x2="${w}" y2="${j}" stroke="#12343b" stroke-opacity=".55" stroke-width=".06"/>`;
+    let t="";for(let y=0;y<h;y++)for(let x=0;x<w;x++){const v=getCell(x,y);if(v!==".")t+=v==="L"?`<rect x="${x+.08}" y="${y+.08}" width=".84" height=".84" fill="#12343b"/>`:`<text x="${x+.5}" y="${y+.56}">${ST[v].sym}</text>`}
+    out+=`<g font-size=".78" text-anchor="middle" dominant-baseline="middle" fill="#12343b" font-family="IBM Plex Sans,sans-serif">${t}</g>`;
+    let k="";Object.entries(B.knots).forEach(([kk,v])=>{const[x,y]=kk.split(",").map(Number);k+=`<circle cx="${x}" cy="${y}" r="${v==="S"?.75:.48}" fill="#ff6b2c" fill-opacity=".9"/><text x="${x}" y="${y+.05}" fill="#fff">${ST[v].sym}</text>`});
+    out+=`<g font-size=".7" text-anchor="middle" dominant-baseline="middle" font-family="IBM Plex Sans,sans-serif">${k}</g>`;
+    for(let i=0;i<=w;i+=10)out+=`<text x="${i}" y="${-0.45}" font-size=".6" text-anchor="middle" fill="#bcd2d5">${i}</text>`;for(let j=0;j<=h;j+=10)out+=`<text x="${-0.45}" y="${j+.2}" font-size=".6" text-anchor="end" fill="#bcd2d5">${j}</text>`;
+  }
+  svg.innerHTML=out;
+  document.querySelectorAll(".stagebar [data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===B.view));
+  $("roB").textContent=`${w} × ${h} squares · ${f1(w*B.m/10)} × ${f1(h*B.m/10)} cm`}
+function toolsUI(){
+  $("toolsB").innerHTML=Object.entries(ST).map(([k,s])=>`<button class="${tool===k?"on":""}" data-tool="${k}"><svg viewBox="${s.knot?(k==="S"?"-2.2 -2.2 4.4 4.4":"-1.1 -1.1 2.2 2.2"):"-0.1 -0.1 1.2 1.2"}"><g stroke="#fffaf0" stroke-width="${s.knot?(k==="S"?.12:.06):.06}" fill="none">${s.knot?knotSVG(0,0,k):s.erase?`<path d="M.2 .2L.8 .8M.8 .2L.2 .8" stroke="#ff6b2c" stroke-width=".12"/>`:stitchSVG(0,0,k,"#fff")}</g></svg>${esc(s.name)}</button>`).join("");
+  $("presetsB").innerHTML=`<button data-pb="Blank">Blank net</button>`+["Border","Diamond","Flower","Snowflake","Squares and wheels","Lattice"].map(k=>`<button data-pb="${k}">${k}</button>`).join("");
+  $("txtSt").innerHTML=["L","D","C","E"].map(k=>`<option value="${k}">${ST[k].name}</option>`).join("");
+  $("bw").value=B.w;$("bh").value=B.h;$("bm").value=B.m;$("mir").value=mir;$("bsz").value=String(bsz);
+  const have=new Set();B.grid.forEach(row=>[...row].forEach(v=>{if(v!==".")have.add(v)}));Object.values(B.knots).forEach(v=>have.add(v));
+  $("swFrom").innerHTML=[...have].map(k=>`<option value="${k}">${ST[k].name}</option>`).join("")||`<option value="">(nothing yet)</option>`;
+  $("swGo").textContent=`to ${ST[tool].erase?"nothing (erase)":ST[tool].name.toLowerCase()}`;
+  document.querySelectorAll("#modesB button").forEach(b=>b.classList.toggle("on",b.dataset.dm===dm))}
+function stepsB(){
+  const cnt={};for(let y=0;y<B.h;y++)for(let x=0;x<B.w;x++){const v=getCell(x,y);if(v!==".")cnt[v]=(cnt[v]||0)+1}
+  Object.values(B.knots).forEach(v=>cnt[v]=(cnt[v]||0)+1);
+  const lo=Math.min(B.w,B.h),hi=Math.max(B.w,B.h);
+  let s=[`<b>Net the ground</b>, ${B.w} × ${B.h} squares over a ${B.m} mm mesh, starting from a corner. Begin with two loops (three knots). Each row adds one loop by making two knots in the last loop, until you have one loop more than ${lo}.${hi>lo?` For the longer side, keep increasing at one edge and decreasing at the other for ${hi-lo} rows, in the same order every time, or the squares will break.`:""} Then net one row with no change, and begin decreasing: join the last two loops with a knot in each row. Finish the last two loops over the thumb.`,
+    `<b>Stretch the net</b> evenly in a frame, so the squares stay square while you darn.`];
+  ["L","D","V","C","E","W","S"].forEach(k=>{if(cnt[k])s.push(`<b>${ST[k].name}</b>, ${cnt[k]} ${ST[k].knot?(cnt[k]>1?"places":"place"):(cnt[k]>1?"squares":"square")}. ${ST[k].how}`)});
+  s.push(`<b>Edge</b>: run two or three padding threads along the outer bars and cover them with buttonhole stitch before cutting the net from the frame. Don't cut the bars until the edge is finished.`);
+  $("stepsB").innerHTML=s.map(t=>`<li>${t}</li>`).join("");
+  const fg=(v,l)=>`<div><b>${v}</b><span>${l}</span></div>`;const filled=Object.entries(cnt).filter(([k])=>!ST[k].knot).reduce((a,[,v])=>a+v,0);
+  $("figs").innerHTML=fg(`${B.w}×${B.h}`,"squares")+fg(`${f1(B.w*B.m/10)}×${f1(B.h*B.m/10)}`,"cm finished")+fg(`${Math.round(100*filled/(B.w*B.h))}%`,"of squares darned")+fg(((B.w+1)*(B.h+1)).toLocaleString(),"knots in the ground");
+  $("thr").innerHTML="<th>Stitch</th><th>Symbol</th><th>Count</th>";
+  $("tbl").innerHTML=Object.entries(cnt).map(([k,v])=>`<tr><td>${esc(ST[k].name)}</td><td>${ST[k].sym}</td><td>${v}</td></tr>`).join("")||`<tr><td colspan="3">Nothing darned yet.</td></tr>`;
+  const w=[];if(mir==="8"&&B.w!==B.h)w.push("Eight-way mirror needs a square net; it works as four-way here.");
+  if(Object.keys(B.knots).some(k=>{const[x,y]=k.split(",").map(Number);return B.knots[k]==="S"&&(x<2||y<2||x>B.w-2||y>B.h-2)}))w.push("A star needs two squares of room on every side of its knot.");
+  $("warnB").textContent=w.join(" ")}
+function renderB(){toolsUI();drawB();stepsB();const old=B.view;B.view="chart";const tmp=$("netB").outerHTML;B.view=old;
+  $("chartPrint").innerHTML="";}
+function printChart(){const old=B.view;B.view="chart";drawB();const svg=$("netB").cloneNode(true);svg.removeAttribute("id");svg.style.width="100%";svg.style.maxHeight="none";B.view=old;drawB();
+  $("chartPrint").innerHTML="";const h=document.createElement("h2");h.textContent=`Filet chart, ${B.w} × ${B.h}`;$("chartPrint").append(h,svg);
+  const leg=document.createElement("p");leg.textContent=Object.entries(ST).filter(([k])=>k!=="X").map(([,s])=>`${s.sym} ${s.name}`).join("   ");$("chartPrint").append(leg);window.print()}
+
+let painting=false,dm="brush",bsz=1,startC=null,baseB=null,lastC=null;
+function ptB(e){const svg=$("netB");const m=svg.getScreenCTM&&svg.getScreenCTM();if(!m)return null;const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const r=p.matrixTransform(m.inverse());return r}
+function paintAt(e){const r=ptB(e);if(!r)return;if(ST[tool].knot||ST[tool].erase){const kx=Math.round(r.x),ky=Math.round(r.y);if(ST[tool].knot){apply(kx,ky,true);return}}
+  const x=Math.floor(r.x),y=Math.floor(r.y);if(ST[tool].erase){apply(x,y,false);const kx=Math.round(r.x),ky=Math.round(r.y);if(Math.hypot(r.x-kx,r.y-ky)<.3)mirrors(kx,ky,true).forEach(([a,b])=>delete B.knots[`${a},${b}`]);return}apply(x,y,false)}
+function cellOf(e){const r=ptB(e);if(!r)return null;return{x:Math.floor(r.x),y:Math.floor(r.y),kx:Math.round(r.x),ky:Math.round(r.y),near:Math.hypot(r.x-Math.round(r.x),r.y-Math.round(r.y))}}
+function brushAt(x,y){for(let j=0;j<bsz;j++)for(let i=0;i<bsz;i++)apply(x+i,y+j,false)}
+function lineCells(a,b){const out=[];const n=Math.max(Math.abs(b.x-a.x),Math.abs(b.y-a.y));for(let t=0;t<=n;t++)out.push([Math.round(a.x+(b.x-a.x)*t/(n||1)),Math.round(a.y+(b.y-a.y)*t/(n||1))]);return out}
+function shapeTo(c){B.grid=[...baseB.grid];B.knots={...baseB.knots};const a=startC;
+  if(dm==="line")lineCells(a,c).forEach(([x,y])=>brushAt(x,y));
+  else{const x0=Math.min(a.x,c.x),x1=Math.max(a.x,c.x),y0=Math.min(a.y,c.y),y1=Math.max(a.y,c.y);
+    for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)if(dm==="fbox"||x===x0||x===x1||y===y0||y===y1)apply(x,y,false)}}
+function floodFill(x,y){if(x<0||y<0||x>=B.w||y>=B.h)return;const from=getCell(x,y);const to=ST[tool].erase?".":tool;if(from===to)return;
+  const st=[[x,y]];const seen=new Set();const cells=[];while(st.length){const[a,b]=st.pop();const k=a+","+b;if(seen.has(k)||a<0||b<0||a>=B.w||b>=B.h||getCell(a,b)!==from)continue;seen.add(k);cells.push([a,b]);st.push([a+1,b],[a-1,b],[a,b+1],[a,b-1])}
+  cells.forEach(([a,b])=>apply(a,b,false))}
+function downAt(e){const c=cellOf(e);if(!c)return;
+  saveB();
+  if(ST[tool].knot){apply(c.kx,c.ky,true);renderB();return}
+  if(ST[tool].erase&&c.near<0.3&&B.knots[`${c.kx},${c.ky}`]){mirrors(c.kx,c.ky,true).forEach(([a,b])=>delete B.knots[`${a},${b}`]);renderB();return}
+  if(dm==="fill"){floodFill(c.x,c.y);renderB();return}
+  painting=true;startC=c;lastC=c;baseB={grid:[...B.grid],knots:{...B.knots}};
+  if(dm==="brush")brushAt(c.x,c.y);else shapeTo(c);drawB()}
+function moveAt(e){if(!painting)return;const c=cellOf(e);if(!c)return;
+  if(dm==="brush"){lineCells(lastC,c).forEach(([x,y])=>brushAt(x,y));lastC=c}else shapeTo(c);drawB()}
+$("netB").addEventListener("pointerdown",e=>{if(e.pointerType==="touch")return;e.preventDefault();try{$("netB").setPointerCapture(e.pointerId)}catch(err){}downAt(e)});
+$("netB").addEventListener("pointermove",e=>{if(e.pointerType==="touch")return;moveAt(e)});
+const tp=e=>{const t=e.touches[0]||e.changedTouches[0];return{clientX:t.clientX,clientY:t.clientY}};
+$("netB").addEventListener("touchstart",e=>{e.preventDefault();downAt(tp(e))},{passive:false});
+$("netB").addEventListener("touchmove",e=>{e.preventDefault();moveAt(tp(e))},{passive:false});
+$("netB").addEventListener("touchend",e=>{e.preventDefault();endPaint()},{passive:false});
+const endPaint=()=>{if(painting){painting=false;startC=null;baseB=null;lastC=null;renderB()}};
+$("netB").addEventListener("pointerup",endPaint);$("netB").addEventListener("pointercancel",endPaint);addEventListener("pointerup",endPaint);
+$("modesB").addEventListener("click",e=>{const m=e.target.dataset.dm;if(!m)return;dm=m;toolsUI()});
+$("swGo").addEventListener("click",()=>{const f=$("swFrom").value;if(!f)return;const to=ST[tool].erase?".":tool;saveB();
+  if(ST[f].knot){if(ST[tool].knot||to==="."){Object.keys(B.knots).forEach(k=>{if(B.knots[k]===f){if(to===".")delete B.knots[k];else B.knots[k]=to}})}else{$("warnB").textContent="Wheels and stars sit on knots, so they can only change into each other.";return}}
+  else{if(ST[tool].knot){$("warnB").textContent="Squares can't turn into wheels or stars, which sit on knots. Pick a square stitch.";return}B.grid=B.grid.map(row=>row.split(f).join(to))}
+  renderB()});
+$("bsz").addEventListener("change",e=>{bsz=+e.target.value});
+$("toolsB").addEventListener("click",e=>{const b=e.target.closest("[data-tool]");if(!b)return;tool=b.dataset.tool;toolsUI()});
+$("presetsB").addEventListener("click",e=>{const k=e.target.dataset.pb;if(!k)return;saveB();presetB(k);renderB()});
+$("mir").addEventListener("change",e=>{mir=e.target.value;stepsB()});
+$("undoB").addEventListener("click",()=>{if(histB.length){B=histB.pop();renderB()}});
+$("clrB").addEventListener("click",()=>{saveB();B.grid=blank(B.w,B.h);B.knots={};renderB()});
+$("txtGo").addEventListener("click",()=>{saveB();initials($("txtB").value,$("txtSt").value);renderB()});
+$("printB").addEventListener("click",printChart);
+document.querySelector(".stagebar").addEventListener("click",e=>{const v=e.target.dataset.v;if(!v)return;B.view=v;drawB()});
+const resizeB=()=>{const g=B.grid;B.grid=[...Array(B.h)].map((_,y)=>[...Array(B.w)].map((_,x)=>g[y]?.[x]||".").join(""));Object.keys(B.knots).forEach(k=>{const[x,y]=k.split(",").map(Number);if(x>=B.w||y>=B.h)delete B.knots[k]})};
+const numB=(id,key,lo,hi)=>$(id).addEventListener("change",e=>{const v=+e.target.value;if(v>=lo&&v<=hi){saveB();B[key]=v;resizeB();renderB()}else e.target.value=B[key]});
+numB("bw","w",6,70);numB("bh","h",6,70);numB("bm","m",2,40);
+
+/* ===================================================== tabs */
+function showTab(t){tab=t;$("tabA").hidden=t!=="A";$("tabB").hidden=t!=="B";$("howA").hidden=t!=="A";$("howB").hidden=t!=="B";$("printRow").hidden=t!=="B";
+  document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));if(t==="A")renderA();else renderB()}
+$("tabs").addEventListener("click",e=>{const t=e.target.dataset.t;if(t)showTab(t)});
+B.grid=blank(B.w,B.h);presetB("Flower");
+showTab("A");
+}
+</script>
+<button id="dkT" type="button" style="background:#FFFFFF;color:#141414" aria-pressed="false">Dark view</button>
+<script>(function(){var b=document.getElementById("dkT"),K="dsgn.darkview",on=false;try{on=localStorage.getItem(K)==="1"}catch(e){}function set(v){on=v;document.documentElement.classList.toggle("dkv",v);b.textContent=v?"Light view":"Dark view";b.setAttribute("aria-pressed",v?"true":"false");try{localStorage.setItem(K,v?"1":"0")}catch(e){}}set(on);b.addEventListener("click",function(){set(!on)})})();</script>
+</body>
+</html>

@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bobbin Lace to Crochet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jura:wght@300;400;700&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE spec-sheet: institutional labels, exact method
+   IDEA translate Torchon bobbin lace into crochet, element by element, with both drawn side by side
+   PICTURE two night panels: the lace (pairs, pins, cloth and half stitch, spiders, fans) and its crochet twin
+   COLOUR DSGN: paper/ink, night stages, one Signal orange accent (the highlighted row)
+   TYPE Jura display, Geist Mono labels, Geist body
+   LAYOUT laptop: two panels side by side, tools below; phone: stacked */
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{font:16px/1.55 Geist,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.05}
+h2{margin-bottom:12px}h3{margin-bottom:8px}
+.band{padding:clamp(20px,3vw,44px) max(5vw,16px)}
+.wrap{max-width:1320px;margin:0 auto}
+.lead{margin:10px 0 18px;color:var(--soft);max-width:70ch}
+.kicker{font-family:"Geist Mono",monospace;font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--soft);display:flex;justify-content:space-between;border-bottom:1px solid var(--ink);padding-bottom:6px;margin-bottom:18px}
+.kicker b{color:var(--accent);font-weight:500}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stage{padding:10px}
+.stage svg{display:block;width:100%;height:auto;max-height:78vh;touch-action:none}
+.cap{display:flex;justify-content:space-between;font-family:"Geist Mono",monospace;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#55554F;padding:0 2px 8px}
+.cap b{color:#141414;font-weight:500}
+.bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:12px 0 0}
+.bar .ro{font-family:"Geist Mono",monospace;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--soft);margin-left:auto}
+.controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:22px}
+.panel{min-width:0}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:10px}
+label{display:flex;flex-direction:column;gap:4px}
+label.inl{flex-direction:row;align-items:center;gap:8px;min-height:44px}
+select,input,button{font-size:15px}
+select,input[type=number]{padding:8px 10px;min-height:44px}
+input[type=number]{width:5.5em}
+button{min-height:44px;padding:8px 14px;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chips .grp{width:100%;font-family:"Geist Mono",monospace;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--soft);margin-top:6px}
+.compgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));border-top:1px solid var(--ink);border-left:1px solid var(--line)}
+.cc{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px;display:flex;flex-direction:column;gap:8px}
+.cc .sw{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#FFFFFF;padding:6px}
+.cc .sw svg{width:100%;height:auto;display:block}
+.cc .cl{display:grid;grid-template-columns:1fr 1fr;font-family:"Geist Mono",monospace;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--soft)}
+.cc h3{font-size:15px!important;margin:4px 0 0}
+.cc p{margin:0;font-size:14px}
+.cc button{align-self:flex-start;margin-top:auto}
+.sub{font-size:14px;color:var(--soft);margin:0 0 8px}
+.out{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;align-items:start}
+.card{max-height:640px;overflow:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 10px;border-bottom:1px solid;text-align:left;vertical-align:top}
+td.n{font-family:"Geist Mono",monospace;white-space:nowrap}
+tr[data-r]{cursor:pointer}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(8em,1fr));gap:14px;margin-bottom:16px}
+.figs div{padding-top:6px}
+.figs b{display:block;font-size:30px;white-space:nowrap}
+.note{font-size:14px;color:var(--soft)}
+#tooltip{min-height:3em}#tooltip b{font-weight:600}
+.controls>.panel>label{margin:0 0 16px}
+.controls .chips{margin:0 0 14px}
+.controls h3{margin:24px 0 10px!important}
+.controls .panel>h3:first-child{margin-top:0!important}
+.controls .sub{margin:0 0 12px}
+.controls .row{margin:0 0 14px}
+[hidden]{display:none!important}
+@media(max-width:1000px){.controls{grid-template-columns:minmax(0,1fr)}.out{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.pair{grid-template-columns:1fr}}
+/* DSGN design system: paper/ink and night/chalk grounds, one Signal-orange accent,
+   Jura display, Geist Mono labels, Geist body; 0 corners, hairlines, no cards or shadows */
+:root{--ds-paper:#FFFFFF;--ds-ink:#141414;--ds-night:#FFFFFF;--ds-chalk:#141414;--ds-signal:#FF4F1F;--ds-signal-ink:#E0461A;--ds-marker:#C8C8C5;
+  --bg:light-dark(var(--ds-paper),var(--ds-night));--ink:light-dark(var(--ds-ink),var(--ds-chalk));--soft:light-dark(#55554f,#55554F);
+  --line:light-dark(rgba(20,20,20,.28),rgba(237,237,234,.24));--panel:transparent;--accent:var(--ds-signal);--warn:var(--ds-signal-ink)}
+body{background:var(--bg);color:var(--ink);font-family:Geist,system-ui,sans-serif}
+h1,h2,h3{font-family:Jura,"Geist Mono",sans-serif!important;font-weight:700!important;text-transform:uppercase;letter-spacing:.02em}
+h1{font-size:clamp(34px,4.6vw,52px)!important;line-height:1}
+h2{font-size:22px!important}
+h3{font-size:16px!important;letter-spacing:.06em}
+.lead,.note,.sub{font-family:Geist,system-ui,sans-serif}
+label{font-family:"Geist Mono",monospace;font-size:12px!important;text-transform:uppercase;letter-spacing:.06em;color:var(--soft)}
+button{font-family:"Geist Mono",monospace!important;font-size:13px!important;text-transform:uppercase;letter-spacing:.04em;border-radius:0!important;border:1px solid var(--ink)!important;transition:none}
+button:not([style*="background"]){background:transparent!important;color:var(--ink)!important}
+button:not([style*="background"]):hover,button.on:not([style*="background"]){background:var(--ink)!important;color:var(--bg)!important}
+.rep button.up{background:var(--ink)!important}
+button[style*="background"]{border-color:var(--line)!important}
+button[style*="background"].sel,button[style*="background"].on{outline:2px solid var(--ds-signal)!important;outline-offset:1px}
+.rr,.r,.ed{border-radius:0!important}
+.rr.sel,.r.sel{border-color:var(--ds-signal)!important;box-shadow:none!important}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:1px solid var(--ink)!important;outline-offset:2px!important}
+.chips button,.presets button,.tabs button{border-radius:999px!important}
+select,input[type=number],input[type=text],textarea{border-radius:0!important;border:1px solid var(--ink)!important;background:transparent!important;color:var(--ink)!important;font-family:"Geist Mono",monospace!important}
+select option{background:var(--bg);color:var(--ink)}
+.panel,.ed,.card,.gauge,.tplbox{border-radius:0!important;box-shadow:none!important}
+.panel{background:transparent!important;border:0!important;border-top:1px solid var(--ink)!important;padding:16px 0 0!important}
+.ed{background:transparent!important;border:1px solid var(--line)!important}
+.step{border-color:var(--line)!important}
+.card{background:transparent!important;border:1px solid var(--line)!important}
+th{font-family:"Geist Mono",monospace;font-size:11px;text-transform:uppercase;letter-spacing:.08em;background:var(--bg)!important;color:var(--soft)}
+th,td{border-color:var(--line)!important}
+tr.hi td{background:var(--ds-marker)!important;color:var(--ds-ink)}
+.figs div{border-top:1px solid var(--ink)!important}
+.figs b{font-family:Jura,sans-serif!important;font-weight:700!important}
+.figs span{font-family:"Geist Mono",monospace;font-size:11px!important;text-transform:uppercase;letter-spacing:.06em}
+.warn{font-family:"Geist Mono",monospace;font-size:12px!important;text-transform:uppercase;letter-spacing:.03em;color:var(--warn)!important}
+.band+.band{border-top:1px solid var(--line)!important}
+/* stages: always on night */
+.stage,.board,.cloth,.zoom{background:var(--ds-night)!important;border-radius:0!important;background-image:none!important;color:var(--ds-chalk)}
+.stage button:not([style*="background"]),.board button,.cloth button,.tools button,.stagebar button{border-color:var(--ds-chalk)!important;color:var(--ds-chalk)!important;background:transparent!important}
+.stage button:hover,.stage button.on,.tools button.on,.tools button:hover,.stagebar button.on,.stagebar button:hover{background:var(--ds-chalk)!important;color:var(--ds-night)!important}
+.readout,.status,.scrub{font-family:"Geist Mono",monospace;font-size:12px!important;text-transform:uppercase;letter-spacing:.05em;color:#55554F!important}
+.readout b,.status b{color:var(--ds-chalk)!important}
+.stage svg,.zoom svg,.board svg,.cloth svg{border-radius:0!important}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:2px}
+code{border-radius:0!important}
+.dot{border-radius:50%}
+
+
+/* ---- light theme and polish (v2) ---- */
+:root{color-scheme:only light;--rad:12px;--lift:0 1px 2px rgba(20,20,20,.05),0 8px 24px rgba(20,20,20,.07);--tint:#F5F5F2}
+html,body{background:#FFFFFF!important}
+.stage,.board,.cloth,.zoom{border:1px solid var(--line)!important;border-radius:var(--rad)!important;box-shadow:var(--lift);overflow:hidden}
+button{transition:background-color .15s,color .15s,box-shadow .15s,transform .08s;font-weight:500}
+button:not(.gt):active{transform:translateY(1px)}
+button:not([style*="background"]):not(.gt){border-radius:999px!important}
+button.go:not([style*="background"]),#genB:not([style*="background"]),#svBtn:not([style*="background"]),#buildB:not([style*="background"]){background:var(--ds-signal)!important;color:#FFFFFF!important;border-color:var(--ds-signal)!important;box-shadow:0 2px 10px rgba(255,79,31,.28)}
+button.go:not([style*="background"]):hover,#genB:not([style*="background"]):hover,#svBtn:not([style*="background"]):hover,#buildB:not([style*="background"]):hover{background:#C93A12!important;color:#FFFFFF!important;border-color:#C93A12!important}
+button:disabled{opacity:.45;box-shadow:none!important}
+select,input[type=number],input[type=text],textarea{border-radius:10px!important;background-color:#FFFFFF!important;border:1px solid rgba(20,20,20,.3)!important;color:var(--ds-ink)!important}
+select{appearance:none;-webkit-appearance:none;padding-right:38px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23141414' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 13px center!important}
+select:hover,input:hover{border-color:rgba(20,20,20,.55)!important}
+:focus-visible{outline:2px solid var(--ds-signal)!important;outline-offset:2px}
+.tabs,#tabs{background:var(--tint);border-radius:999px;padding:4px;gap:2px!important;border:0!important;display:flex;flex-wrap:wrap}
+.tabs button:not([style*="background"]),#tabs button:not([style*="background"]){border:0!important;flex:1 1 auto}
+.gt{border-radius:var(--rad)!important;overflow:hidden;transition:transform .12s,box-shadow .15s,border-color .15s!important;box-shadow:0 1px 2px rgba(20,20,20,.05)}
+.gt:hover{transform:translateY(-2px);box-shadow:var(--lift);border-color:#141414!important}
+.gt.on{border-color:var(--ds-signal)!important;box-shadow:0 0 0 2px var(--ds-signal)!important}
+.tw{border:1px solid var(--line);border-radius:var(--rad);overflow:auto;background:#FFFFFF}
+.tw table{margin:0}.tw tr:last-child td{border-bottom:0}.tw tbody tr:hover td,.tw tr:hover td{background:var(--tint)}
+details.about{border:1px solid var(--line);border-radius:var(--rad);padding:6px 14px;background:#FFFFFF}details.about[open]{padding-bottom:12px}
+details.about summary{font-weight:500;color:var(--ds-ink)!important}
+.band{background:#FFFFFF}
+h3.st{letter-spacing:.08em}
+.legend{color:#55554F!important}.legend .ki b{color:#141414!important}
+ol.rnds li{border-radius:8px}
+.note a,.sgh a,ul.src a{text-decoration-color:var(--ds-signal);text-underline-offset:3px}
+@media print{.stage,.board{box-shadow:none}}
+
+/* light v2b */
+.stage select,.stage .tools select,.tools select,.board select,.stagebar select{background-color:#FFFFFF!important;color:#141414!important;border:1px solid rgba(20,20,20,.3)!important}
+.stage input[type=number],.stage input[type=text]{background-color:#FFFFFF!important;color:#141414!important}
+
+/* dark view switch */
+html{background:#FFFFFF}
+html.dkv{filter:invert(1) hue-rotate(180deg)}
+html.dkv img,html.dkv canvas,html.dkv video,html.dkv input[type=color]{filter:invert(1) hue-rotate(180deg)}
+#dkT{position:fixed;right:14px;bottom:14px;z-index:90;min-height:40px;padding:8px 16px;border-radius:999px!important;border:1px solid #141414!important;font:500 12px "Geist Mono",ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;box-shadow:0 2px 10px rgba(20,20,20,.18)}
+@media print{#dkT{display:none!important}html.dkv{filter:none!important}}
+</style>
+</head>
+<body>
+<section class="band"><div class="wrap">
+<div class="kicker"><span>Translators · Lace</span><b>Bobbin → Crochet</b><span>Pattern №_03</span></div>
+<h1>Bobbin lace to crochet</h1>
+<p class="lead">Design or load a bobbin-lace pricking from 16 grounds and stitches across Torchon, Bucks Point, Paris and Mechlin lace, plus tallies, plaits with picots, spiders, a footside and fans. On the left it's drawn as bobbin lace; on the right as its crochet translation, element by element. You get written crochet for every row, a chart, and how each lace element maps to its crochet stitch.</p>
+<div class="pair">
+<div class="stage"><div class="cap"><span>Bobbin lace</span><b>Pairs · pins</b></div><svg id="lace" role="img" aria-label="The pattern drawn as bobbin lace"></svg></div>
+<div class="stage"><div class="cap"><span id="croLab">Crochet</span><b>Translation</b></div><svg id="cro" role="img" aria-label="The pattern drawn as crochet"></svg></div>
+</div>
+<div class="bar" id="viewbar"><button data-v="both">Crochet as worked</button><button data-v="chart">Crochet as a chart</button><button id="undo">Undo</button><button id="clear">Clear to ground</button><span class="ro" id="ro"></span></div>
+
+<div class="controls">
+<div class="panel">
+<h3>Pattern library</h3>
+<label for="lib">Load a pattern<select id="lib" style="width:100%"></select></label>
+<h3 style="margin-top:14px">Shape</h3>
+<div class="row">
+<label for="w">Pins across<input id="w" type="number" min="4" max="30"></label>
+<label for="h">Rows<input id="h" type="number" min="6" max="80"></label>
+<label for="pin">Pin spacing, mm<input id="pin" type="number" min="2" max="12" step="0.5"></label>
+</div>
+<div class="row">
+<label class="inl" for="foot"><input id="foot" type="checkbox"> Footside</label>
+<label class="inl" for="fan"><input id="fan" type="checkbox"> Fan headside</label>
+</div>
+<div class="row">
+<label for="fanSize">Fan size<select id="fanSize"><option value="3">3 pins</option><option value="4">4 pins</option><option value="5">5 pins</option><option value="6">6 pins</option></select></label>
+<label for="fanSt">Fans in<select id="fanSt"><option value="c">Cloth stitch</option><option value="h">Half stitch</option></select></label>
+</div>
+</div>
+<div class="panel">
+<h3>Draw</h3>
+<button id="drawBtn" aria-pressed="false" style="margin:0 0 14px">Draw: off</button>
+<p class="sub">With Draw on, tap or drag on either picture to paint the element below; both pictures update together. With Draw off, tapping a picture shows what that part is.</p>
+<label for="tools">Element to draw with<select id="tools" style="width:100%"></select></label>
+<div class="chips" id="modes"><button data-dm="brush">Brush</button><button data-dm="box">Band</button><button data-dm="fill">Fill area</button></div>
+<div class="row">
+<label for="spk">Spider size<select id="spk"><option value="2">2 legs a side</option><option value="3">3 legs a side</option><option value="4">4 legs a side</option></select></label>
+<label class="inl" for="mir"><input id="mir" type="checkbox"> Mirror left ↔ right</label>
+</div>
+</div>
+<div class="panel">
+<h3 id="selH">Selected element</h3>
+<p class="note" id="tooltip"></p>
+<p class="warn" id="warn"></p>
+</div>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<div class="kicker"><span>Compendium</span><b>Lace ↔ Crochet</b><span>Elements</span></div>
+<h2>Compendium of elements</h2>
+<p class="note">Every lace element the translator knows, drawn as bobbin lace and as its crochet twin, with how each is worked. "Draw with this" picks it as your drawing tool.</p>
+<div class="chips" id="compFilter"></div>
+<div class="compgrid" id="comp"></div>
+</div></section>
+
+<section class="band"><div class="wrap out">
+<div>
+<h2>Crochet, row by row</h2>
+<p class="note">Rows run top to bottom, matching the lace. Tap a row to find it in both pictures.</p>
+<div class="card"><table><thead><tr><th>Row</th><th>Work</th></tr></thead><tbody id="steps"></tbody></table></div>
+<div class="row" style="margin-top:10px"><button id="copy">Copy all rows</button><span class="note" id="copied"></span></div>
+</div>
+<div>
+<h2>Numbers</h2>
+<div class="figs" id="figs"></div>
+<h2>How each element translates</h2>
+<div class="card" style="max-height:none"><table><thead><tr><th>Element</th><th>In bobbin lace</th><th>In crochet</th></tr></thead><tbody id="legend"></tbody></table></div>
+<p class="note" style="margin-top:12px">Lace stitches follow standard Torchon working. Half stitch is CT, cloth stitch CTC, and cloth stitch and twist CTCT; Torchon ground is half stitch, pin, half stitch; rose ground is four ground stitches in a diamond with cloth stitch and twist crossings (Jo Edkins, <a href="https://theedkins.co.uk/jo/lace/otctvtc.htm">bobbin lace stitch notes</a> and her <a href="https://theedkins.co.uk/jo/lace/ground.htm">grounds index</a>; each compendium card links its page). Crochet has long been used to imitate Torchon lace (<a href="https://pieceworkmagazine.com/a-torchon-lace-edging-to-crochet">PieceWork</a>). The element-by-element crochet translation is this tool's own; work a swatch before a large piece. Pair and stitch counts are estimates.</p>
+</div>
+</div></section>
+<script>
+{
+const $=id=>document.getElementById(id);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const f1=n=>(Math.round(n*10)/10).toLocaleString();
+const CH="#141414",SIG="#FF4F1F",NIGHT="#FFFFFF",INK="#141414",PAPER="#FFFFFF";
+
+/* ---------- elements: lace definition and crochet translation ---------- */
+const EL={
+t:{name:"Torchon ground",lace:"Half stitch, pin, half stitch (CT · pin · CT). The pairs travel in straight diagonal lines.",cro:"ch 3, sc",croLong:"Chain mesh: ch 3, then sc into the next loop. The sc sits where the pin was.",st:4},
+d:{name:"Double Torchon ground",lace:"Cloth stitch and twist, pin, cloth stitch and twist (CTCT · pin · CTCT). Firmer, with the pairs twisted.",cro:"ch 2, dc",croLong:"Post mesh: ch 2, then dc into the next loop. The post stands in for the extra twists.",st:3},
+r:{name:"Rose ground",lace:"Four Torchon ground stitches in a diamond, with cloth stitch and twist crossings at the corners.",cro:"3-dc cluster, ch 2",croLong:"Rose: a 3-dc cluster for the four-stitch diamond, then ch 2 for the corner crossing.",st:5},
+c:{name:"Cloth stitch",lace:"Cloth (whole) stitch, CTC: a weaver pair works back and forth through the passives, so it looks like woven linen.",cro:"3 dc",croLong:"Solid: three dc side by side, like a filled filet block.",st:3},
+h:{name:"Half stitch",lace:"Half stitch, CT, worked solid. It looks like lattice-work and the pairs get mixed up.",cro:"X-st",croLong:"Lattice: a crossed dc. Skip 1, dc in the next, then dc back into the skipped stitch, crossing in front.",st:3},
+l:{name:"Tally (leaf)",lace:"A woven leaf: one bobbin weaves under and over the other three of two pairs to make a small solid petal.",cro:"puff, ch 1",croLong:"Puff stitch: (yo, insert, pull up a loop) 5 times, yo and pull through all, then ch 1.",st:7},
+b:{name:"Bucks Point net",lace:"Half stitch, then two more twists, then a pin (C T T T pin). An open pin: no stitch closes it, so the hexagonal holes show.",cro:"ch 4, sc",croLong:"Long-loop mesh: ch 4, sc into the next loop. The longer chain gives the open, hexagonal Bucks look.",st:5},
+k:{name:"Kat stitch (Paris ground)",lace:"Worked in diagonal rows, every stitch half stitch, pin, half stitch, with the pairs swapping at each pin; one worker crosses all the pairs on alternate rows, so the ground is made of triangles and stars.",cro:"dc, ch 2, sc",croLong:"Triangle mesh: dc, ch 2, sc into the next space. Alternate rows offset by half a repeat, so the triangles nest into stars.",st:4},
+y:{name:"Honeycomb",lace:"Every stitch is half stitch and twist, pin, half stitch and twist. The extra twists open large pinholes, and the diagonal rows form hexagons.",cro:"ch 5, sc",croLong:"Hexagon mesh: ch 5, sc into the next loop, on alternate rows offset, for big round holes.",st:6},
+o:{name:"Twisted hole ground",lace:"Half stitch and twist, pin, half stitch and twist. Also called Spanish ground (maglia di spagna).",cro:"ch 3, hdc",croLong:"Short-post mesh: ch 3, then hdc into the next loop.",st:4},
+m:{name:"Mechlin ground",lace:"Three half stitches make a tiny plait, then the pin goes in under the stitch and both pairs are twisted.",cro:"ch 2, 2-dc cluster",croLong:"Mini-plait mesh: ch 2, then a 2-dc cluster into the next loop, standing in for the little plait.",st:4},
+g:{name:"Triangle ground",lace:"Four pairs: cloth stitch the middle pairs and pin; the right pair crosses the other three in cloth stitch, is pinned, crosses back; cloth stitch the middle pairs again and twist all pairs.",cro:"V-st, ch 1",croLong:"Triangles: (dc, ch 1, dc) in one space, then ch 1. The V opens into the triangle.",st:4},
+a:{name:"Cane ground",lace:"Four pairs, all cloth stitch and twist: left and right pairs, then the middle, then left and right again with one pin between them, then the middle and a last left-then-right pass.",cro:"dc, ch 1, dc",croLong:"Cane: dc, ch 1, dc. The paired posts read as the woven cane strands.",st:3},
+s:{name:"Star ground",lace:"Built on a Torchon grid: Torchon ground frames each star; in the centre the middle bobbins cross and the left and right pairs work through each other in cloth stitch, then half stitch. No pin in the centre.",cro:"4-dc star cluster, ch 2",croLong:"Star: a 4-dc cluster with each post leaning in from a corner, then ch 2.",st:6},
+p:{name:"Plait with picot",lace:"Plait: half stitch worked over and over with two pairs and no pins (C T, repeat). A picot is a small decorative loop twisted round a pin at the plait's side.",cro:"ch 3, picot, ch 3",croLong:"Bar: ch 3, a picot (ch 3, sl st into the first ch), ch 3. Plaits become Bruges- or Irish-crochet style bars.",st:8},
+w:{name:"Cloth stitch and twist",lace:"Cloth stitch and twist (C T C T) worked as a solid area: the same as two half stitches, so the pairs stay together and little holes show between them.",cro:"dc, ch 1",croLong:"Light block: dc, ch 1. Half-filled, like an open filet block.",st:2},
+".":{name:"Open (no stitches)",lace:"Left open. The pairs pass by without working here.",cro:"ch 3",croLong:"Open: ch 3, skipping the space below.",st:3}
+};
+const FAM={"Torchon grounds":["t","d","r","g","a","s","o"],"Bucks Point and Paris":["b","k","y"],"Flemish and Mechlin":["m"],"Solid areas":["c","w","h"],"Details":["l","p","S","."]};
+const SRC={t:"grtorchon.htm",d:"stclothtw.htm",r:"grrose.htm",c:"otctvtc.htm",h:"sthalf.htm",l:"grtally.htm",b:"grbucks.htm",k:"grkat.htm",y:"grhoney.htm",o:"grhole.htm",m:"grmechlin.htm",g:"grtri.htm",a:"grcane.htm",s:"grstar.htm",p:"stplait.htm",w:"stclothtw.htm"};
+let S={w:14,h:26,foot:true,fan:true,fanSize:4,fanStitch:"c",cells:[],spiders:[],view:"both",pin:5};
+let tool="t",dm="brush",spk=3,mirror=false,drawing=false,inspect=null;const hist=[];
+const save=()=>{hist.push(clone(S));if(hist.length>60)hist.shift()};
+const blank=()=>[...Array(S.h)].map(()=>"t".repeat(S.w));
+const get=(c,r)=>S.cells[r]?.[c]??".";
+function set(c,r,v){if(c<0||r<0||c>=S.w||r>=S.h)return;const row=S.cells[r];S.cells[r]=row.slice(0,c)+v+row.slice(c+1)}
+const U=20; // pin spacing in drawing units
+const X=(c,r)=>(c+(r%2?0.5:0))*U+U*0.5, Y=r=>r*U*0.5+U*0.5;
+const inSpider=(c,r)=>S.spiders.find(sp=>Math.abs(X(c,r)-sp.x)+Math.abs(Y(r)-sp.y)<sp.k*U*0.5-1e-6);
+
+/* ---------- library ---------- */
+function lib(name){S.cells=blank();S.spiders=[];const cx=(S.w-1)/2;
+  const dist=(c,r,x0,y0)=>Math.abs(X(c,r)-x0)+Math.abs(Y(r)-y0);
+  const each=f=>{for(let r=0;r<S.h;r++)for(let c=0;c<S.w;c++)f(c,r)};
+  if(name==="Torchon ground"){S.fan=false}
+  if(name==="Diamond insertion"){S.fan=false;S.foot=true;for(let y0=U*3;y0<Y(S.h);y0+=U*4.5)each((c,r)=>{if(dist(c,r,X(Math.round(cx),0),y0)<U*1.6)set(c,r,"c");else if(dist(c,r,X(Math.round(cx),0),y0)<U*2.1)set(c,r,"d")})}
+  if(name==="Spider insertion"){S.fan=false;for(let y=U*2.5,i=0;y<Y(S.h)-U;y+=U*4,i++)S.spiders.push({x:X(Math.round(cx),0)+(i%2?0:0),y,k:3})}
+  if(name==="Rose and half stitch"){S.fan=false;each((c,r)=>set(c,r,"r"));for(let y0=U*3;y0<Y(S.h);y0+=U*5)[X(3,0),X(S.w-4,0)].forEach(x0=>each((c,r)=>{if(dist(c,r,x0,y0)<U*1.3)set(c,r,"h")}))}
+  if(name==="Fan edging"){S.w=Math.min(S.w,8);S.cells=blank();S.fan=true;S.fanSize=4;S.fanStitch="c"}
+  if(name==="Spider and fan edging"){S.w=Math.max(9,Math.min(S.w,10));S.cells=blank();S.fan=true;S.fanSize=4;for(let y=U*2.6;y<Y(S.h)-U;y+=U*4)S.spiders.push({x:X(Math.floor(S.w/2),0),y,k:3})}
+  if(name==="Cloth zigzag"){S.fan=false;each((c,r)=>{const band=Math.abs(((r/2+c)%8)-4);if(band<1)set(c,r,"c");else if(band<1.6)set(c,r,"d")})}
+  if(name==="Grounds sampler"){S.fan=true;S.fanSize=3;const kinds="tdrhct";each((c,r)=>set(c,r,kinds[Math.floor(r/ (S.h/kinds.length))%kinds.length]))}
+  if(name==="Tallies in ground"){S.fan=false;each((c,r)=>{if(r%4===2&&(c+r/2)%3===1)set(c,r,"l")})}
+  if(name==="Half-stitch trail"){S.fan=true;S.fanSize=4;S.fanStitch="h";each((c,r)=>{const k=Math.round(cx+2.5*Math.sin(r/3));if(Math.abs(c-k)<=1)set(c,r,"h");else if(Math.abs(c-k)===2)set(c,r,"c")})}
+  const fillAll=v=>each((c,r)=>set(c,r,v));
+  if(name==="Bucks Point net"){S.fan=false;fillAll("b")}
+  if(name==="Kat stitch ground"){S.fan=false;fillAll("k")}
+  if(name==="Honeycomb filling"){S.fan=true;S.fanSize=4;fillAll("b");for(let y0=U*3;y0<Y(S.h);y0+=U*5)each((c,r)=>{if(dist(c,r,X(Math.round(cx),0),y0)<U*1.9)set(c,r,"y")})}
+  if(name==="Mechlin ground"){S.fan=false;fillAll("m")}
+  if(name==="Spanish ground"){S.fan=true;S.fanSize=3;fillAll("o")}
+  if(name==="Triangle ground"){S.fan=false;fillAll("g")}
+  if(name==="Cane ground"){S.fan=false;fillAll("a")}
+  if(name==="Star ground"){S.fan=false;each((c,r)=>set(c,r,(r%4===1&&c%2===0)?"s":"t"))}
+  if(name==="Plaits and picots"){S.fan=false;each((c,r)=>set(c,r,(r+c*2)%4<2?"p":"."))}
+  if(name==="Heart insertion"){S.fan=false;const hc=X(Math.round(cx),0);for(let y0=U*3.2;y0<Y(S.h)-U;y0+=U*5.5)each((c,r)=>{const dx=X(c,r)-hc,dy=Y(r)-y0;const lobe=Math.min(Math.hypot(dx-U*0.85,dy+U*0.4),Math.hypot(dx+U*0.85,dy+U*0.4))<U*0.95;const tip=dy>-U*0.4&&Math.abs(dx)+dy<U*1.7;if(lobe||tip)set(c,r,"c")})}
+  if(name==="Rose border"){S.fan=true;S.fanSize=5;S.fanStitch="h";fillAll("r");each((c,r)=>{if(c<2)set(c,r,"w")})}
+  if(name==="Spiders on a trail"){S.fan=true;S.fanSize=4;each((c,r)=>{const k=Math.round(cx+2*Math.sin(r/4));if(Math.abs(c-k)<=1)set(c,r,"w")});for(let y=U*2.8;y<Y(S.h)-U;y+=U*5)S.spiders.push({x:X(1,0),y,k:2})}
+  if(name==="Star and tally ground"){S.fan=false;each((c,r)=>set(c,r,r%4===1&&c%2===0?"s":r%4===3&&c%2===1?"l":"t"))}
+  if(name==="Grounds sampler II"){S.fan=true;S.fanSize=3;const kinds="bkymgao";each((c,r)=>set(c,r,kinds[Math.floor(r/(S.h/kinds.length))%kinds.length]))}
+  S.cells=S.cells.map((row,r)=>row.slice(0,S.w).padEnd(S.w,"t"))}
+const LIBG={"Torchon":["Torchon ground","Diamond insertion","Heart insertion","Spider insertion","Rose and half stitch","Cloth zigzag","Tallies in ground","Triangle ground","Cane ground","Star ground","Star and tally ground"],
+"Bucks, Paris, Flemish":["Bucks Point net","Kat stitch ground","Honeycomb filling","Mechlin ground","Spanish ground"],
+"Edgings":["Fan edging","Spider and fan edging","Half-stitch trail","Rose border","Spiders on a trail"],
+"Samplers and braids":["Grounds sampler","Grounds sampler II","Plaits and picots"]};
+const LIB=Object.values(LIBG).flat();
+
+/* ---------- geometry helpers ---------- */
+const dia=(c,r)=>{const x=X(c,r),y=Y(r),h=U/2;return`M${x} ${y-h}L${x+h} ${y}L${x} ${y+h}L${x-h} ${y}Z`};
+function bounds(){const left=S.foot?-U*0.9:0;const right=S.w*U+U*0.5+(S.fan?S.fanSize*U*0.5+U*0.3:0);return[left-U*0.6,-U*0.2,right-left+U*1.2,Y(S.h-1)+U*0.9]}
+const fanSpan=()=>S.fanSize*2; // rows per fan
+function fanCenters(){const out=[];const n=fanSpan();for(let r0=0;r0+n<=S.h;r0+=n)out.push({r0,r1:r0+n-1,y:(Y(r0)+Y(r0+n-1))/2});return out}
+
+/* ---------- LACE drawing ---------- */
+function pairLine(x1,y1,x2,y2,w){const dx=x2-x1,dy=y2-y1,l=Math.hypot(dx,dy)||1,ox=-dy/l*w,oy=dx/l*w;return`M${x1+ox} ${y1+oy}L${x2+ox} ${y2+oy}M${x1-ox} ${y1-oy}L${x2-ox} ${y2-oy}`}
+function laceSVG(){let h="";const q=U/4,tw=0.7;let thr="",dense="",pins="";
+  for(let r=0;r<S.h;r++)for(let c=0;c<S.w;c++){if(inSpider(c,r))continue;const v=get(c,r),x=X(c,r),y=Y(r);
+    if(v==="t"||v==="d"){thr+=pairLine(x-q,y-q,x+q,y+q,tw)+pairLine(x+q,y-q,x-q,y+q,tw);pins+=`<circle cx="${x}" cy="${y}" r="1.3"/>`;
+      if(v==="d")thr+=`M${x-q*1.6} ${y-q*0.4}l${q*0.5} ${-q*0.5}M${x+q*1.1} ${y-q*0.9}l${q*0.5} ${q*0.5}M${x-q*1.6} ${y+q*0.4}l${q*0.5} ${q*0.5}M${x+q*1.1} ${y+q*0.9}l${q*0.5} ${-q*0.5}`}
+    else if(v==="r"){[[-1,0],[1,0],[0,-1],[0,1]].forEach(([a,b])=>{const cx=x+a*q*0.9,cy=y+b*q*0.9,k=q*0.45;thr+=pairLine(cx-k,cy-k,cx+k,cy+k,0.5)+pairLine(cx+k,cy-k,cx-k,cy+k,0.5);pins+=`<circle cx="${cx}" cy="${cy}" r=".8"/>`})}
+    else if(v==="c"){h+=`<clipPath id="k${c}_${r}"><path d="${dia(c,r)}"/></clipPath>`;let l="";for(let i=-5;i<=5;i++){const yy=y+i*U/11;l+=`M${x-U/2} ${yy}L${x+U/2} ${yy}`}for(let i=-3;i<=3;i++){const xx=x+i*U/7;l+=`M${xx} ${y-U/2}L${xx+U*0.25} ${y+U/2}M${xx} ${y-U/2}L${xx-U*0.25} ${y+U/2}`}
+      dense+=`<path d="${l}" clip-path="url(#k${c}_${r})"/>`}
+    else if(v==="h"){h+=`<clipPath id="k${c}_${r}"><path d="${dia(c,r)}"/></clipPath>`;let l="";for(let i=-4;i<=4;i++){const o=i*U/6;l+=`M${x+o-U/2} ${y-U/2}L${x+o+U/2} ${y+U/2}M${x+o+U/2} ${y-U/2}L${x+o-U/2} ${y+U/2}`}
+      dense+=`<path d="${l}" clip-path="url(#k${c}_${r})" stroke-width=".55"/>`}
+    else if(v==="l"){thr+=pairLine(x-q*1.8,y-q*1.8,x,y-q*0.9,tw)+pairLine(x+q*1.8,y-q*1.8,x,y-q*0.9,tw)+pairLine(x,y+q*0.9,x-q*1.8,y+q*1.8,tw)+pairLine(x,y+q*0.9,x+q*1.8,y+q*1.8,tw);
+      h+=`<path d="M${x} ${y-q*1.1}C${x+q*0.9} ${y-q*0.4} ${x+q*0.9} ${y+q*0.4} ${x} ${y+q*1.1}C${x-q*0.9} ${y+q*0.4} ${x-q*0.9} ${y-q*0.4} ${x} ${y-q*1.1}Z" fill="${CH}"/>`}
+    else if(v==="b"||v==="o"){thr+=pairLine(x-q,y-q,x+q,y+q,tw)+pairLine(x+q,y-q,x-q,y+q,tw)+`M${x-q*1.5} ${y-q*0.7}l${q*0.4} ${q*0.25}M${x+q*1.1} ${y-q*0.95}l${q*0.4} ${-q*0.25}M${x-q*1.5} ${y+q*0.7}l${q*0.4} ${-q*0.25}M${x+q*1.1} ${y+q*0.95}l${q*0.4} ${q*0.25}`;pins+=`<circle cx="${x}" cy="${y}" r="${v==="b"?2.4:1.9}"/>`}
+    else if(v==="k"){thr+=pairLine(x-U/2,y,x+U/2,y,tw)+pairLine(x-q,y-q,x+q,y+q,tw)+pairLine(x+q,y-q,x-q,y+q,tw);pins+=`<circle cx="${x-q*0.9}" cy="${y-q*0.5}" r="1"/><circle cx="${x+q*0.9}" cy="${y+q*0.5}" r="1"/>`}
+    else if(v==="y"){const k2=q*1.15;thr+=`M${x-k2} ${y}L${x-k2/2} ${y-k2*0.87}L${x+k2/2} ${y-k2*0.87}L${x+k2} ${y}L${x+k2/2} ${y+k2*0.87}L${x-k2/2} ${y+k2*0.87}Z`+pairLine(x-q*1.9,y-q*1.9,x-k2*0.8,y-k2*0.6,tw)+pairLine(x+q*1.9,y+q*1.9,x+k2*0.8,y+k2*0.6,tw);pins+=`<circle cx="${x}" cy="${y}" r="2.6"/>`}
+    else if(v==="m"){thr+=pairLine(x-q*1.8,y-q*1.8,x,y-q*0.7,tw)+pairLine(x+q*1.8,y-q*1.8,x,y-q*0.7,tw)+pairLine(x,y+q*0.7,x-q*1.8,y+q*1.8,tw)+pairLine(x,y+q*0.7,x+q*1.8,y+q*1.8,tw);h+=`<rect x="${x-1.5}" y="${y-q*0.75}" width="3" height="${q*1.5}" fill="${CH}"/>`;pins+=`<circle cx="${x}" cy="${y+q*0.8}" r=".9"/>`}
+    else if(v==="g"){h+=`<clipPath id="k${c}_${r}"><path d="M${x-q*1.2} ${y-q*0.7}L${x+q*1.2} ${y-q*0.7}L${x} ${y+q*1.3}Z"/></clipPath>`;let l="";for(let i=-4;i<=4;i++){const yy=y+i*U/12;l+=`M${x-U/2} ${yy}L${x+U/2} ${yy}`}dense+=`<path d="${l}" clip-path="url(#k${c}_${r})"/>`;thr+=pairLine(x-q*1.8,y-q*1.8,x-q,y-q*0.7,tw)+pairLine(x+q*1.8,y-q*1.8,x+q,y-q*0.7,tw);pins+=`<circle cx="${x}" cy="${y-q*0.7}" r="1"/>`}
+    else if(v==="a"){thr+=pairLine(x-q*1.6,y-q*1.6,x+q*1.6,y+q*1.6,tw)+pairLine(x+q*1.6,y-q*1.6,x-q*1.6,y+q*1.6,tw)+pairLine(x-q*1.2,y,x+q*1.2,y,tw)+pairLine(x,y-q*1.2,x,y+q*1.2,tw);pins+=`<circle cx="${x}" cy="${y}" r="1"/>`}
+    else if(v==="s"){thr+=pairLine(x-q*1.8,y-q*1.8,x+q*1.8,y+q*1.8,tw)+pairLine(x+q*1.8,y-q*1.8,x-q*1.8,y+q*1.8,tw)+pairLine(x-q*1.6,y,x+q*1.6,y,tw*0.8)+pairLine(x,y-q*1.6,x,y+q*1.6,tw*0.8);h+=`<circle cx="${x}" cy="${y}" r="${q*0.45}" fill="${CH}"/>`}
+    else if(v==="p"){let z="";const n=5;for(let i=0;i<=n;i++){const t=i/n;const px=x-q*1.8+t*q*3.6,py=y-q*1.8+t*q*3.6;z+=`${i?"L":"M"}${px+(i%2?1.2:-1.2)} ${py-(i%2?1.2:-1.2)}`}thr+=z;let z2="";for(let i=0;i<=n;i++){const t=i/n;const px=x+q*1.8-t*q*3.6,py=y-q*1.8+t*q*3.6;z2+=`${i?"L":"M"}${px+(i%2?1.2:-1.2)} ${py+(i%2?1.2:-1.2)}`}thr+=z2;
+      h+=`<circle cx="${x+q*1.1}" cy="${y-q*0.4}" r="1.4" fill="none" stroke="${CH}" stroke-width=".55"/><rect x="${x-1.8}" y="${y-1.8}" width="3.6" height="3.6" transform="rotate(45 ${x} ${y})" fill="${CH}"/>`}
+    else if(v==="w"){h+=`<clipPath id="k${c}_${r}"><path d="${dia(c,r)}"/></clipPath>`;let l="";for(let i=-3;i<=3;i++){const yy=y+i*U/7;l+=`M${x-U/2} ${yy}L${x+U/2} ${yy}M${x-U/2} ${yy+1}L${x+U/2} ${yy+1}`}dense+=`<path d="${l}" clip-path="url(#k${c}_${r})" stroke-dasharray="3.2 1.6"/>`;pins+=`<circle cx="${x}" cy="${y}" r=".9"/>`}
+    else if(v==="."){pins+=`<circle cx="${x}" cy="${y}" r=".7" opacity=".5"/>`}}
+  // spiders
+  S.spiders.forEach(sp=>{const R=sp.k*U*0.5;let l="";const n=sp.k;for(let i=0;i<n;i++){const t=(i+0.5)/n;
+      const ax=sp.x-R+t*R,ay=sp.y-t*R;const bx=sp.x+t*R,by=sp.y-R+t*R;// upper edges
+      l+=pairLine(sp.x-R*(1-t)*1,sp.y-R*t,sp.x-R*0.18*(1-t),sp.y-R*0.18*t-1,tw*0.9);
+      l+=pairLine(sp.x+R*(1-t),sp.y-R*t,sp.x+R*0.18*(1-t),sp.y-R*0.18*t-1,tw*0.9);
+      l+=pairLine(sp.x-R*(1-t),sp.y+R*t,sp.x-R*0.18*(1-t),sp.y+R*0.18*t+1,tw*0.9);
+      l+=pairLine(sp.x+R*(1-t),sp.y+R*t,sp.x+R*0.18*(1-t),sp.y+R*0.18*t+1,tw*0.9)}
+    thr+=l;let body="";for(let i=-3;i<=3;i++){const o=i*R*0.06;body+=`M${sp.x-R*0.3} ${sp.y+o}L${sp.x+R*0.3} ${sp.y+o}`}
+    h+=`<circle cx="${sp.x}" cy="${sp.y}" r="${R*0.3}" fill="${NIGHT}" stroke="${CH}" stroke-width=".6"/><clipPath id="sp${sp.x}_${sp.y}"><circle cx="${sp.x}" cy="${sp.y}" r="${R*0.3}"/></clipPath><path d="${body}" stroke="${CH}" stroke-width=".7" clip-path="url(#sp${sp.x}_${sp.y})"/><circle cx="${sp.x}" cy="${sp.y}" r="1.4" fill="${NIGHT}"/>`});
+  // footside
+  if(S.foot){const x0=-U*0.55,y1=Y(S.h-1)+U*0.3;thr+=`M${x0} 0V${y1}M${x0+1.4} 0V${y1}M${x0+U*0.3} 0V${y1}M${x0+U*0.3+1.4} 0V${y1}`;
+    for(let r=0;r<S.h;r+=2){const y=Y(r);pins+=`<circle cx="${-U*0.15}" cy="${y}" r="1.2"/>`;thr+=pairLine(-U*0.15,y,X(0,r)-U*0.25,y+U*0.25,tw)}}
+  // fans
+  if(S.fan){fanCenters().forEach(f=>{const x0=S.w*U+U*0.25,R=S.fanSize*U*0.5;let l="";const n=S.fanStitch==="c"?9:6;
+      for(let i=0;i<n;i++){const t=i/(n-1);const rr=R*(0.25+0.75*t);l+=`M${x0} ${f.y-rr}A${rr} ${rr} 0 0 1 ${x0} ${f.y+rr}`}
+      for(let i=0;i<=8;i++){const a=-Math.PI/2+Math.PI*i/8;l+=`M${x0} ${f.y}L${x0+Math.cos(a)*R} ${f.y+Math.sin(a)*R}`}
+      dense+=`<path d="${l}" stroke-width="${S.fanStitch==="c"?.7:.5}"/>`;for(let i=0;i<=S.fanSize;i++){const a=-Math.PI/2+Math.PI*i/S.fanSize;pins+=`<circle cx="${x0+Math.cos(a)*R}" cy="${f.y+Math.sin(a)*R}" r="1.2"/>`}})}
+  return`${h}<g fill="none" stroke="${CH}" stroke-width=".55" stroke-linecap="round">${dense}<path d="${thr}"/></g><g fill="${NIGHT}" stroke="${CH}" stroke-width=".4">${pins}</g>`}
+
+/* ---------- CROCHET drawing (look = chalk on night; chart = ink on paper) ---------- */
+function chainArc(x1,y1,x2,y2,bulge,n){let s="";for(let i=0;i<n;i++){const t=(i+0.5)/n;const x=x1+(x2-x1)*t,y=y1+(y2-y1)*t-Math.sin(Math.PI*t)*bulge;const a=Math.atan2((y2-y1)-Math.cos(Math.PI*t)*Math.PI*bulge,(x2-x1))*180/Math.PI;
+  s+=`<ellipse cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" rx="${(Math.hypot(x2-x1,y2-y1)/n/2*0.9).toFixed(2)}" ry="1" transform="rotate(${a.toFixed(1)} ${x.toFixed(2)} ${y.toFixed(2)})"/>`}return s}
+const dcSym=(x,yb,yt,lean=0)=>`<path d="M${x} ${yb}L${x+lean} ${yt}M${x+lean-2} ${yt}L${x+lean+2} ${yt}M${x+(lean*0.4)-1.4} ${(yb+yt)/2+1}L${x+(lean*0.6)+1.4} ${(yb+yt)/2-1}"/>`;
+const scSym=(x,y,s=1.6)=>`<path d="M${x-s} ${y-s}L${x+s} ${y+s}M${x+s} ${y-s}L${x-s} ${y+s}"/>`;
+function crochetSVG(chart){let h="";const q=U/2;
+  for(let r=0;r<S.h;r++)for(let c=0;c<S.w;c++){if(inSpider(c,r))continue;const v=get(c,r),x=X(c,r),y=Y(r);
+    if(v==="t"){h+=chainArc(x-q,y,x+q,y,q*0.5,3)+scSym(x,y+q*0.15,1.4)}
+    else if(v==="d"){h+=chainArc(x-q,y,x+q,y,q*0.3,2)+dcSym(x,y+q*0.45,y-q*0.25)}
+    else if(v==="r"){h+=`<path d="M${x-3} ${y+q*0.45}L${x} ${y-q*0.3}L${x+3} ${y+q*0.45}M${x} ${y+q*0.45}L${x} ${y-q*0.3}M${x-2} ${y-q*0.3}L${x+2} ${y-q*0.3}"/>`+chainArc(x+q*0.2,y,x+q,y,q*0.2,2)+chainArc(x-q,y,x-q*0.2,y,q*0.2,2)}
+    else if(v==="c"){for(let i=-1;i<=1;i++)h+=dcSym(x+i*q*0.55,y+q*0.48,y-q*0.42)}
+    else if(v==="h"){h+=dcSym(x-q*0.3,y+q*0.45,y-q*0.35,q*0.55)+dcSym(x+q*0.3,y+q*0.45,y-q*0.35,-q*0.55)}
+    else if(v==="l"){h+=`<ellipse cx="${x}" cy="${y}" rx="${q*0.32}" ry="${q*0.6}"/><path d="M${x} ${y-q*0.6}V${y+q*0.6}"/>`+chainArc(x+q*0.3,y-q*0.1,x+q,y,q*0.15,1)}
+    else if(v==="b"){h+=chainArc(x-q,y,x+q,y,q*0.7,4)+scSym(x,y+q*0.15,1.4)}
+    else if(v==="y"){h+=chainArc(x-q,y,x+q,y,q*0.9,5)+scSym(x,y+q*0.2,1.4)}
+    else if(v==="o"){h+=chainArc(x-q,y,x+q,y,q*0.45,3)+`<path d="M${x} ${y+q*0.4}V${y-q*0.05}M${x-2} ${y-q*0.05}H${x+2}"/>`}
+    else if(v==="k"){h+=dcSym(x-q*0.45,y+q*0.45,y-q*0.4)+chainArc(x-q*0.45,y-q*0.4,x+q*0.4,y,-q*0.1,2)+scSym(x+q*0.5,y+q*0.2,1.3)}
+    else if(v==="m"){h+=chainArc(x-q,y,x-q*0.2,y,q*0.2,2)+`<path d="M${x-2} ${y+q*0.45}L${x} ${y-q*0.35}L${x+2} ${y+q*0.45}M${x-2} ${y-q*0.35}H${x+2}"/>`}
+    else if(v==="g"){h+=dcSym(x,y+q*0.45,y-q*0.35,-q*0.4)+dcSym(x,y+q*0.45,y-q*0.35,q*0.4)+chainArc(x+q*0.4,y,x+q,y,q*0.1,1)}
+    else if(v==="a"){h+=dcSym(x-q*0.3,y+q*0.45,y-q*0.4)+dcSym(x+q*0.3,y+q*0.45,y-q*0.4)+`<ellipse cx="${x}" cy="${y-q*0.4}" rx="2" ry="1"/>`}
+    else if(v==="s"){[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>h+=`<path d="M${x+a*q*0.7} ${y+b*q*0.6}L${x} ${y}M${x+a*q*0.7-1.4*b} ${y+b*q*0.6+1.4*a}L${x+a*q*0.7+1.4*b} ${y+b*q*0.6-1.4*a}"/>`);h+=`<circle cx="${x}" cy="${y}" r="1.3"/>`}
+    else if(v==="p"){h+=chainArc(x-q,y+q*0.2,x+q,y+q*0.2,q*0.25,5)+`<circle cx="${x}" cy="${y-q*0.35}" r="2.2"/>`}
+    else if(v==="w"){h+=dcSym(x-q*0.3,y+q*0.45,y-q*0.4)+`<ellipse cx="${x+q*0.25}" cy="${y-q*0.35}" rx="2" ry="1"/>`}
+    else if(v==="."){h+=chainArc(x-q,y,x+q,y,q*0.15,3)}}
+  S.spiders.forEach(sp=>{const R=sp.k*U*0.5;for(let i=0;i<sp.k;i++){const t=(i+0.5)/sp.k;[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>{const ex=sp.x+a*R*(1-t),ey=sp.y+b*R*t;h+=chainArc(ex,ey,sp.x+a*R*0.14,sp.y+b*R*0.14,0,Math.max(2,Math.round(R/6)))})}
+    for(let i=0;i<6;i++){const a=i*Math.PI/3;h+=dcSym(sp.x+Math.cos(a)*R*0.05,sp.y+R*0.05,sp.y-R*0.22,Math.cos(a)*R*0.15)}});
+  if(S.foot)for(let r=0;r<S.h;r+=2){const y=Y(r);h+=dcSym(-U*0.4,y+U*0.45,y-U*0.45)+dcSym(-U*0.1,y+U*0.45,y-U*0.45)}
+  if(S.fan)fanCenters().forEach(f=>{const x0=S.w*U+U*0.25,R=S.fanSize*U*0.5;const n=S.fanStitch==="c"?9:7;for(let i=0;i<n;i++){const a=-Math.PI/2+Math.PI*(i+0.5)/n;const x1=x0+Math.cos(a)*R*0.15,y1=f.y+Math.sin(a)*R*0.15,x2=x0+Math.cos(a)*R*0.9,y2=f.y+Math.sin(a)*R*0.9;
+      h+=`<path d="M${x1} ${y1}L${x2} ${y2}M${x2-Math.sin(a)*2} ${y2+Math.cos(a)*2}L${x2+Math.sin(a)*2} ${y2-Math.cos(a)*2}"/>`;if(S.fanStitch==="h"&&i%2)h+=`<circle cx="${x0+Math.cos(a)*R}" cy="${f.y+Math.sin(a)*R}" r="1.6"/>`}});
+  return chart?`<g fill="none" stroke="${INK}" stroke-width=".6" stroke-linecap="round">${h}</g>`:`<g fill="none" stroke="${CH}" stroke-width=".9" stroke-linecap="round">${h}</g>`}
+
+/* ---------- views ---------- */
+function draw(){const b=bounds();const vb=`${b[0]} ${b[1]} ${b[2]} ${b[3]}`;
+  const sel=S.view;
+  $("lace").setAttribute("viewBox",vb);$("lace").innerHTML=laceSVG()+overlay();
+  $("cro").setAttribute("viewBox",vb);
+  $("cro").innerHTML=sel==="chart"?`<rect x="${b[0]}" y="${b[1]}" width="${b[2]}" height="${b[3]}" fill="${PAPER}"/>`+rowGuides()+crochetSVG(true):crochetSVG(false)+overlay();
+  $("croLab").textContent=sel==="chart"?"Crochet chart":"Crochet";
+  document.querySelectorAll("[data-v]").forEach(x=>x.classList.toggle("on",x.dataset.v===sel));
+  $("ro").textContent=`${S.w} pins across · ${S.h} rows · ${f1(S.w*S.pin/10)} × ${f1(S.h*S.pin/20)} cm at ${S.pin} mm pin spacing`}
+function rowGuides(){let h="";for(let r=0;r<S.h;r++){if(r%2)continue;h+=`<text x="${bounds()[0]+3}" y="${Y(r)+1.5}" font-size="4.5" fill="${INK}" font-family="Geist Mono,monospace">${r+1}</text>`}return h}
+function overlay(){if(hi<0)return"";const y=Y(hi);return`<rect x="${bounds()[0]}" y="${y-U*0.25}" width="${bounds()[2]}" height="${U*0.5}" fill="none" stroke="${SIG}" stroke-width=".8"/>`}
+let hi=-1;
+
+/* ---------- translation: written crochet ---------- */
+function rowTokens(r){const t=[];if(S.foot)t.push(r%2?"sc in edge":"ch 3 (counts as dc), dc");
+  for(let c=0;c<S.w;c++){const sp=inSpider(c,r);if(sp){const key=`spider@${sp.x},${sp.y}`;if(t[t.length-1]!==key)t.push(key);continue}t.push(EL[get(c,r)].cro)}
+  if(S.fan){const f=fanCenters().find(f=>r>=f.r0&&r<=f.r1);if(f){const mid=Math.floor((f.r0+f.r1)/2);t.push(r===mid?`${S.fanStitch==="c"?9:7}-dc shell${S.fanStitch==="h"?" with picots":""}`:r<mid?"ch 2, sc into fan foundation":"sc, ch 2 back to fan")}}
+  return t}
+function compress(tokens){const out=[];let i=0;while(i<tokens.length){let best=null;for(let len=1;len<=4;len++){let k=1;while(i+len*(k+1)<=tokens.length&&tokens.slice(i,i+len).join("|")===tokens.slice(i+len*k,i+len*(k+1)).join("|"))k++;if(k>1&&(!best||len*k>best.len*best.k))best={len,k}}
+    if(best){out.push(`[${tokens.slice(i,i+best.len).map(pretty).join(", ")}] ×${best.k}`);i+=best.len*best.k}else{out.push(pretty(tokens[i]));i++}}return out.join("; ")}
+const pretty=t=>t.startsWith("spider@")?"spider (see below)":t;
+function steps(){let h="";for(let r=0;r<S.h;r++){h+=`<tr data-r="${r}" class="${r===hi?"hi":""}"><td class="n">${r+1}</td><td>${esc(compress(rowTokens(r)))}</td></tr>`}$("steps").innerHTML=h}
+function legend(){const used=new Set();S.cells.forEach((row,r)=>[...row].forEach((v,c)=>{if(!inSpider(c,r))used.add(v)}));
+  let h=[...used].filter(k=>EL[k]).map(k=>`<tr><td><b>${esc(EL[k].name)}</b></td><td>${esc(EL[k].lace)}</td><td>${esc(EL[k].croLong)}</td></tr>`).join("");
+  if(S.spiders.length)h+=`<tr><td><b>Spider</b></td><td>The legs (pairs) from each side are twisted, then worked through each other in cloth stitch around a centre pin, and twisted again as they leave.</td><td>Work ch-loops from each leg position into the centre, join with a 6-dc cluster for the body, then ch-loops out again to meet the surrounding mesh.</td></tr>`;
+  if(S.foot)h+=`<tr><td><b>Footside</b></td><td>The straight edge: passive pairs in cloth stitch with a twisted edge pair, pinned every other row.</td><td>A double column of dc posts: start alternate rows with ch 3 (counts as dc), dc.</td></tr>`;
+  if(S.fan)h+=`<tr><td><b>Fan headside</b></td><td>Fans worked in ${S.fanStitch==="c"?"cloth":"half"} stitch, a weaver turning round ${S.fanSize+1} pins along the scalloped edge.</td><td>A ${S.fanStitch==="c"?9:7}-dc shell${S.fanStitch==="h"?" with picots":""} at the middle row of each fan, built up from ch-2 bars.</td></tr>`;
+  $("legend").innerHTML=h}
+function numbers(){const cnt={};let stitches=0;for(let r=0;r<S.h;r++)for(let c=0;c<S.w;c++){if(inSpider(c,r))continue;const v=get(c,r);cnt[v]=(cnt[v]||0)+1;stitches+=EL[v].st}
+  stitches+=S.spiders.reduce((a,s)=>a+s.k*s.k*8,0)+(S.foot?S.h*2:0)+(S.fan?fanCenters().length*(S.fanSize*6+9):0);
+  const pairs=S.w+1+(S.foot?3:0)+(S.fan?Math.ceil(S.fanSize/2)+2:0);
+  const fg=(v,l)=>`<div><b>${v}</b><span>${l}</span></div>`;
+  $("figs").innerHTML=fg(pairs,"pairs of bobbins, about")+fg(S.h,"crochet rows")+fg(stitches.toLocaleString(),"crochet stitches, about")+fg(S.spiders.length,"spiders")+fg(S.fan?fanCenters().length:0,"fans");
+  const w=[];if(S.spiders.some(s=>{const R=s.k*U*0.5;return s.y-R<0||s.y+R>Y(S.h-1)+U*0.5}))w.push("A spider runs off the top or bottom of the pattern.");
+  if(S.fan&&S.h<fanSpan())w.push("The pattern is shorter than one fan.");
+  $("warn").textContent=w.join(" ")}
+
+/* ---------- UI ---------- */
+function ui(){
+  if(!$("lib").options.length)$("lib").innerHTML=`<option value="">Choose a pattern…</option>`+Object.entries(LIBG).map(([g,ks])=>`<optgroup label="${esc(g)}">`+ks.map(k=>`<option value="${esc(k)}">${esc(k)}</option>`).join("")+`</optgroup>`).join("");
+  $("lib").value=curLib||"";
+  $("tools").innerHTML=Object.entries(FAM).map(([g,ks])=>`<optgroup label="${esc(g)}">`+ks.map(k=>`<option value="${k}"${tool===k?" selected":""}>${esc(k==="S"?"Spider":EL[k].name)}</option>`).join("")+`</optgroup>`).join("")+`<optgroup label="Edit"><option value="X"${tool==="X"?" selected":""}>Remove spider</option></optgroup>`;
+  document.querySelectorAll("#modes button").forEach(b=>b.classList.toggle("on",b.dataset.dm===dm));
+  $("spk").value=String(spk);$("mir").checked=mirror;$("w").value=S.w;$("h").value=S.h;$("foot").checked=S.foot;$("fan").checked=S.fan;$("fanSize").value=String(S.fanSize);$("fanSt").value=S.fanStitch;$("pin").value=S.pin;
+  $("drawBtn").textContent=drawing?"Draw: on":"Draw: off";$("drawBtn").classList.toggle("on",drawing);$("drawBtn").setAttribute("aria-pressed",String(drawing));
+  ["tools","modes","spk","mir"].forEach(id=>{const el=$(id);if(el)el.closest("label,div")&&(el.style.opacity=drawing?"1":".45")});
+  $("lace").style.cursor=$("cro").style.cursor=drawing?"crosshair":"help";
+  if(!drawing){$("selH").textContent="What's here";const k=inspect;
+    $("tooltip").innerHTML=!k?"Tap any part of the lace or the crochet to see what it is, how it's worked in each craft, and its row. Turn Draw on to change it.":
+      k.el==="S"?`<b>Spider</b>, ${k.k} legs a side, around row ${k.r+1}. Lace: legs of twisted pairs worked through each other in cloth stitch round a centre pin. Crochet: ch-loops into a 6-dc cluster centre and out again.`:
+      `<b>${esc(EL[k.el].name)}</b>, row ${k.r+1}, pin ${k.c+1}. Lace: ${esc(EL[k.el].lace)} Crochet: ${esc(EL[k.el].croLong)}`;
+    return}
+  $("selH").textContent="Drawing with";
+  $("tooltip").textContent=tool==="S"?"Tap a pin to place a spider there. It covers the diamond around that pin.":tool==="X"?"Tap a spider to remove it.":`${EL[tool].name}: ${EL[tool].lace} In crochet: ${EL[tool].croLong}`}
+function swatch(el){const keep=S;S={w:4,h:7,foot:false,fan:false,fanSize:3,fanStitch:"c",cells:[...Array(7)].map(()=>el.repeat(4)),spiders:[],view:"both",pin:5};
+  if(el==="S"){S.cells=[...Array(7)].map(()=>"tttt");S.spiders=[{x:X(1,3)+U*0.5,y:Y(3),k:2}];S.w=4}
+  const b=bounds();const vb=`${-U*0.1} ${U*0.1} ${S.w*U+U*0.7} ${Y(S.h-1)+U*0.2}`;const a=laceSVG(),c=crochetSVG(false);S=keep;
+  return`<svg viewBox="${vb}" aria-hidden="true">${a}</svg><svg viewBox="${vb}" aria-hidden="true">${c}</svg>`}
+let compFam="All";
+function compendium(){const fams=["All",...Object.keys(FAM)];
+  $("compFilter").innerHTML=fams.map(f=>`<button class="${compFam===f?"on":""}" data-cf="${esc(f)}">${esc(f)}</button>`).join("");
+  const keys=compFam==="All"?Object.values(FAM).flat():FAM[compFam];
+  $("comp").innerHTML=keys.filter(k=>k!==".").map(k=>{const name=k==="S"?"Spider":EL[k].name;const lace=k==="S"?"Legs of twisted pairs from each side are worked through each other in cloth stitch around a centre pin, then twisted again as they leave.":EL[k].lace;
+    const cro=k==="S"?"Chain loops from each leg into the centre, a 6-dc cluster body, then chain loops out to the surrounding mesh.":EL[k].croLong;const src=SRC[k]||(k==="S"?"grspider.htm":null);
+    return`<article class="cc"><div class="sw">${swatch(k)}</div><div class="cl"><span>Lace</span><span>Crochet</span></div><h3>${esc(name)}</h3><p><b>Lace.</b> ${esc(lace)}${src?` <a href="https://theedkins.co.uk/jo/lace/${src}">Source</a>`:""}</p><p><b>Crochet.</b> ${esc(cro)}</p><button data-use="${k}">Draw with this</button></article>`}).join("")}
+function render(){draw();steps();legend();numbers();ui()}
+
+/* ---------- painting ---------- */
+function hit(svg,e){const m=svg.getScreenCTM&&svg.getScreenCTM();if(!m)return null;const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(m.inverse());
+  const r=Math.max(0,Math.min(S.h-1,Math.round((q.y-U*0.5)/(U*0.5))));let best=null,bd=1e9;for(let rr=Math.max(0,r-1);rr<=Math.min(S.h-1,r+1);rr++)for(let c=0;c<S.w;c++){const d=Math.abs(X(c,rr)-q.x)+Math.abs(Y(rr)-q.y);if(d<bd){bd=d;best={c,r:rr}}}
+  return bd<U*0.6?{...best,x:q.x,y:q.y}:{c:null,r,x:q.x,y:q.y}}
+const mirC=c=>S.w-1-c;
+function paint(c,r){if(c==null)return;set(c,r,tool);if(mirror){const mc=mirC(c);if(r%2===0||true)set(r%2?S.w-2-c:mc,r,tool)}}
+function fillFrom(c,r){const from=get(c,r);if(from===tool)return;const st=[[c,r]],seen=new Set();while(st.length){const[a,b]=st.pop();const k=a+","+b;if(seen.has(k)||a<0||b<0||a>=S.w||b>=S.h||get(a,b)!==from)continue;seen.add(k);set(a,b,tool);
+  const o=b%2;[[a+(o?1:0),b+1],[a-(o?0:1),b+1],[a+(o?1:0),b-1],[a-(o?0:1),b-1]].forEach(n=>st.push(n))}}
+let painting=false,start=null,base=null;
+function down(e,svg){const h=hit(svg,e);if(!h)return;
+  if(!drawing){const sp=S.spiders.find(s=>Math.abs(s.x-h.x)+Math.abs(s.y-h.y)<s.k*U*0.5);if(sp)inspect={el:"S",k:sp.k,r:Math.round((sp.y-U*0.5)/(U*0.5))};else if(h.c!=null)inspect={el:get(h.c,h.r),c:h.c,r:h.r};hi=inspect?inspect.r:-1;render();return}
+  save();
+  if(tool==="S"){if(h.c==null){hist.pop();return}const sp={x:X(h.c,h.r),y:Y(h.r),k:spk};S.spiders=S.spiders.filter(s=>Math.hypot(s.x-sp.x,s.y-sp.y)>1);S.spiders.push(sp);if(mirror){const mx=X(h.r%2?S.w-2-h.c:mirC(h.c),h.r);if(Math.abs(mx-sp.x)>1)S.spiders.push({x:mx,y:sp.y,k:spk})}render();return}
+  if(tool==="X"){S.spiders=S.spiders.filter(s=>Math.abs(s.x-h.x)+Math.abs(s.y-h.y)>s.k*U*0.5);render();return}
+  if(h.c==null){hist.pop();return}
+  if(dm==="fill"){fillFrom(h.c,h.r);render();return}
+  painting=true;start=h;base=[...S.cells];if(dm==="brush")paint(h.c,h.r);draw()}
+function move(e,svg){if(!painting)return;const h=hit(svg,e);if(!h||h.c==null)return;
+  if(dm==="brush")paint(h.c,h.r);else{S.cells=[...base];const r0=Math.min(start.r,h.r),r1=Math.max(start.r,h.r),x0=Math.min(X(start.c,start.r),X(h.c,h.r)),x1=Math.max(X(start.c,start.r),X(h.c,h.r));
+    for(let r=r0;r<=r1;r++)for(let c=0;c<S.w;c++){const x=X(c,r);if(x>=x0-1&&x<=x1+1)paint(c,r)}}draw()}
+const up=()=>{if(painting){painting=false;render()}};
+["lace","cro"].forEach(id=>{const svg=$(id);
+  svg.addEventListener("pointerdown",e=>{if(e.pointerType==="touch")return;try{svg.setPointerCapture(e.pointerId)}catch(err){}down(e,svg)});
+  svg.addEventListener("pointermove",e=>{if(e.pointerType==="touch")return;move(e,svg)});
+  svg.addEventListener("pointerup",up);
+  const tp=e=>{const t=e.touches[0]||e.changedTouches[0];return{clientX:t.clientX,clientY:t.clientY}};
+  svg.addEventListener("touchstart",e=>{e.preventDefault();down(tp(e),svg)},{passive:false});
+  svg.addEventListener("touchmove",e=>{e.preventDefault();move(tp(e),svg)},{passive:false});
+  svg.addEventListener("touchend",e=>{e.preventDefault();up()},{passive:false})});
+addEventListener("pointerup",up);
+
+let curLib="Spider and fan edging";
+$("lib").addEventListener("change",e=>{const k=e.target.value;if(!k)return;save();curLib=k;lib(k);hi=-1;render()});
+$("tools").addEventListener("change",e=>{tool=e.target.value;drawing=true;ui()});
+$("drawBtn").addEventListener("click",()=>{drawing=!drawing;ui()});
+$("modes").addEventListener("click",e=>{const m=e.target.dataset.dm;if(!m)return;dm=m;ui()});
+$("spk").addEventListener("change",e=>{spk=+e.target.value});
+$("mir").addEventListener("change",e=>{mirror=e.target.checked});
+$("viewbar").addEventListener("click",e=>{const v=e.target.dataset.v;if(!v)return;S.view=v;draw()});
+$("undo").addEventListener("click",()=>{if(hist.length){S=hist.pop();render()}});
+$("clear").addEventListener("click",()=>{save();S.cells=blank();S.spiders=[];render()});
+const resize=()=>{S.cells=[...Array(S.h)].map((_,r)=>(S.cells[r]||"").slice(0,S.w).padEnd(S.w,"t"));const maxY=Y(S.h-1)+U;S.spiders=S.spiders.filter(s=>s.y<maxY&&s.x<S.w*U+U)};
+$("w").addEventListener("change",e=>{const v=+e.target.value;if(v>=4&&v<=30){save();S.w=v;resize();render()}else e.target.value=S.w});
+$("h").addEventListener("change",e=>{const v=+e.target.value;if(v>=6&&v<=80){save();S.h=v;resize();render()}else e.target.value=S.h});
+$("pin").addEventListener("change",e=>{const v=+e.target.value;if(v>=2&&v<=12){S.pin=v;draw()}});
+$("foot").addEventListener("change",e=>{save();S.foot=e.target.checked;render()});
+$("fan").addEventListener("change",e=>{save();S.fan=e.target.checked;render()});
+$("fanSize").addEventListener("change",e=>{save();S.fanSize=+e.target.value;render()});
+$("fanSt").addEventListener("change",e=>{save();S.fanStitch=e.target.value;render()});
+$("steps").addEventListener("click",e=>{const tr=e.target.closest("tr");if(!tr)return;const r=+tr.dataset.r;hi=hi===r?-1:r;draw();steps()});
+$("copy").addEventListener("click",async()=>{const t=[...Array(S.h)].map((_,r)=>`Row ${r+1}: ${compress(rowTokens(r))}`).join("\n");try{await navigator.clipboard.writeText(t);$("copied").textContent="Copied."}catch(err){$("copied").textContent="Copy was blocked here."}});
+$("compFilter").addEventListener("click",e=>{const f=e.target.dataset.cf;if(!f)return;compFam=f;compendium()});
+$("comp").addEventListener("click",e=>{const k=e.target.dataset.use;if(!k)return;tool=k;drawing=true;ui();$("tools").scrollIntoView({behavior:"smooth",block:"center"})});
+lib("Spider and fan edging");render();compendium();
+}
+
+</script>
+<button id="dkT" type="button" style="background:#FFFFFF;color:#141414" aria-pressed="false">Dark view</button>
+<script>(function(){var b=document.getElementById("dkT"),K="dsgn.darkview",on=false;try{on=localStorage.getItem(K)==="1"}catch(e){}function set(v){on=v;document.documentElement.classList.toggle("dkv",v);b.textContent=v?"Light view":"Dark view";b.setAttribute("aria-pressed",v?"true":"false");try{localStorage.setItem(K,v?"1":"0")}catch(e){}}set(on);b.addEventListener("click",function(){set(!on)})})();</script>
+</body>
+</html>

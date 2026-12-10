@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tapestry Crochet Colour-Carry Preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jura:wght@300;400;700&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{font:16px/1.55 Geist,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.05}
+h2{margin-bottom:12px}h3{margin:0 0 10px}
+.band{padding:clamp(20px,3vw,44px) max(5vw,16px)}
+.wrap{max-width:1360px;margin:0 auto}
+.lead{margin:10px 0 18px;color:var(--soft);max-width:76ch}
+.kicker{font-family:"Geist Mono",monospace;font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--soft);display:flex;justify-content:space-between;border-bottom:1px solid var(--ink);padding-bottom:6px;margin-bottom:18px}
+.kicker b{color:var(--accent);font-weight:500}
+.grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:start}
+.stage{padding:12px;position:sticky;top:12px}
+.stage svg#stage{display:block;width:100%;height:auto;max-height:80vh;touch-action:none;user-select:none}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 16px}
+.stage .bar{gap:4px 14px;margin:10px 0 0}
+.stage label.inl{color:#c9c9c4;font-family:"Geist Mono",monospace;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:8px 0 0;font-family:"Geist Mono",monospace;font-size:11px;text-transform:uppercase;color:#55554F}
+.legend i{display:inline-block;width:12px;height:12px;vertical-align:-1px;margin-right:6px}
+#spin{font-family:Jura,sans-serif!important;font-weight:700;font-size:18px!important;padding:12px 24px;border-radius:999px!important;background:var(--ds-signal)!important;color:#fff!important;border-color:var(--ds-signal)!important}
+#spin:hover{background:var(--ink)!important;border-color:var(--ink)!important;color:var(--bg)!important}
+.seedT{font-family:"Geist Mono",monospace;font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+.sec{padding:0 0 16px;margin:0 0 16px;border-bottom:1px solid var(--line)}
+.sec>h3{display:flex;justify-content:space-between;align-items:baseline}
+label{display:flex;flex-direction:column;gap:4px;margin:0 0 14px}
+label.inl{flex-direction:row;align-items:center;gap:8px;margin:0;min-height:40px}
+.row2{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+select,input,button{font-size:15px}
+select,input[type=number]{padding:8px 10px;min-height:44px;width:100%}
+input[type=range]{accent-color:var(--ds-signal);min-height:36px;width:100%}
+button{min-height:44px;padding:8px 14px;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px;align-items:center}
+.kv{font-family:"Geist Mono",monospace;font-size:13px;text-transform:uppercase;padding:0 8px}
+.lbl{font-family:"Geist Mono",monospace;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--soft);margin:0 0 6px}
+.types{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tcol{display:flex;flex-direction:column;gap:6px}
+.tcol .lbl{margin:0 0 2px;color:var(--ink)}
+label.tk{flex-direction:row;align-items:center;gap:6px;margin:0;padding:5px 6px;border:1px solid var(--line);font-size:12px;line-height:1.2;cursor:pointer}
+label.tk svg{width:30px;height:30px;background:#FFFFFF;flex:none;padding:2px}
+#pals{display:flex;flex-direction:column;gap:6px}
+#pals .pb{display:flex;gap:10px;align-items:center;justify-content:flex-start;text-align:left;border-radius:0!important}
+#pals .pb span{display:flex}#pals .pb i{width:18px;height:18px;display:block}
+.pal{display:flex;gap:6px;margin:0 0 14px;flex-wrap:wrap}
+.pal button{width:34px;height:34px;min-height:0;padding:0}
+.pal input[type=color]{width:44px;height:40px;padding:2px;border:1px solid var(--line);background:none;cursor:pointer}
+.pal button.on{outline:2px solid var(--ds-signal);outline-offset:2px}
+.selT{font-family:"Geist Mono",monospace;font-size:13px;text-transform:uppercase;letter-spacing:.05em;margin:0 0 12px}
+.selGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin:0 0 10px}
+.chartWrap{background:#FFFFFF;padding:8px;aspect-ratio:1;display:flex;align-items:center;justify-content:center}
+.chartWrap svg{width:100%;height:100%}
+ol.rnds{padding:0;margin:0 0 10px;list-style:none;border-top:1px solid var(--ink)}
+ol.rnds li{padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+ol.rnds li b{font-family:"Geist Mono",monospace;font-size:12px;text-transform:uppercase;font-weight:500;margin-right:6px}
+ol.rnds li.last>b{color:var(--ds-signal-ink)}
+.ct{font-family:"Geist Mono",monospace;font-size:12px;color:var(--soft)}
+.jn{margin:8px 0 0 12px;padding:8px 12px;border-left:3px solid var(--ds-signal)}
+.jn p{margin:0 0 6px}.jn ul{margin:0;padding-left:1.1em}.jn li{margin:0 0 6px;border:0!important;padding:0!important}
+.jn li b{font-family:Geist,sans-serif!important;text-transform:none!important;font-size:14px!important;font-weight:600!important}
+.tip,.note{font-size:14px;color:var(--soft);margin:6px 0}
+.warn{font-size:14px;color:light-dark(#b3261e,#ff8a7a);font-weight:500;margin:6px 0}
+.out{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:32px;align-items:start}
+ol.steps{list-style:none;padding:0;margin:0;border-top:1px solid var(--ink)}
+ol.steps>li{border-bottom:1px solid var(--line)}
+ol.steps>li.on{background:var(--hl)}
+ol.steps>li.bad summary{color:light-dark(#b3261e,#ff8a7a)}
+ol.steps summary{display:flex;gap:10px;align-items:center;padding:9px 4px;cursor:pointer;font-size:14px;list-style:none}
+ol.steps summary::-webkit-details-marker{display:none}
+ol.steps summary::after{content:"+";margin-left:auto;font-family:"Geist Mono",monospace;color:var(--soft)}
+ol.steps details[open] summary::after{content:"−"}
+ol.steps details>*:not(summary){margin-left:44px;margin-right:8px}
+ol.steps details>p{font-size:14px}
+ol.steps .n{font-family:"Geist Mono",monospace;width:2.6em;text-align:right;color:var(--soft);flex:none}
+.dot{display:inline-block;width:13px;height:13px;border-radius:50%;border:1px solid rgba(0,0,0,.25);flex:none;margin-right:6px;vertical-align:-2px}
+.sq{display:inline-block;width:13px;height:13px;border:1px solid rgba(0,0,0,.35);flex:none;margin-right:6px}
+.sum{font-size:14px;margin:4px 0 10px}
+.dot.hatch{background:repeating-linear-gradient(45deg,#141414 0 2px,#141414 2px 4px)}
+.figs{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:0 0 16px}
+.figs div{padding-top:6px}.figs b{display:block;font-size:28px}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:7px 10px;border-bottom:1px solid;text-align:left}td.n,th.n{font-family:"Geist Mono",monospace;text-align:right}
+.keyBox{background:#FFFFFF;color:#141414;padding:14px;margin-top:18px}
+.ky{display:flex;gap:10px;align-items:center;font-size:13px;margin:0 0 8px}
+.ky svg{width:30px;height:36px;flex:none}
+.ky b{font-family:"Geist Mono",monospace;font-weight:500;margin-right:4px;color:#FF4F1F}
+
+.zw{overflow:auto;max-height:80vh}
+.stage svg#stage{max-height:none}
+#stage.nosy .sy{display:none}
+.cap{font-family:"Geist Mono",monospace;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:#55554F;margin:8px 0 0}
+.selHead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 10px}.selHead .selT{margin:0}
+#selSec.has{border:1px solid var(--ink);padding:14px}
+.chartWrap{aspect-ratio:auto;max-height:420px;margin:0 0 6px}.chartWrap svg{max-height:400px}
+.selGrid{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:end;margin-top:10px}
+.fh{margin:14px 0 6px!important;font-size:14px!important}
+.saveRow{display:flex;gap:8px;margin:0 0 8px}.saveRow input{flex:1;min-height:44px;padding:8px 10px;font-size:15px}
+#svList{list-style:none;padding:0;margin:0 0 10px}#svList li{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}#svList li span{flex:1}
+.mv summary{cursor:pointer;font-size:14px;padding:8px 0}.mv textarea{width:100%;font:12px "Geist Mono",monospace;margin:0 0 8px}
+label.tk svg{width:34px;height:34px}
+
+.app{padding-top:14px!important;padding-bottom:20px!important}
+.head{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin:0 0 8px}
+.head h1{font-size:clamp(24px,3vw,38px)!important}
+.acts{display:flex;gap:8px}
+#spin{font-size:15px!important;padding:8px 18px!important}
+.about{margin:0 0 12px}.about summary{cursor:pointer;font-size:14px;color:var(--soft);padding:4px 0}.about .lead{margin:6px 0 0}
+.grid{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:22px}
+.stage{top:8px}
+.zw{max-height:calc(100vh - 250px);min-height:300px}
+.tools{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 0 8px}
+.tg{display:flex;gap:6px;align-items:center}
+.stage .tools select{background:#141414!important;color:#141414!important;border:1px solid #141414!important}
+.tools select{width:11em;min-height:40px;padding:6px 8px}
+.tools button{min-height:40px;min-width:44px}#addP{min-width:5.5em}
+.cap{min-height:1.5em;margin:6px 0 0}
+.stage .bar{margin:4px 0 0}
+.side{position:sticky;top:8px}
+.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;border-bottom:1px solid var(--ink)}
+.tabs button{border-radius:0!important;border-bottom:0!important;padding:8px 4px;font-size:13px;min-height:44px}
+.side .tabs button.on,.side .tabs button:hover{background:var(--ink)!important;color:var(--bg)!important}
+.tabBody{max-height:calc(100vh - 150px);overflow:auto;padding:16px 4px 16px 0}
+#selSec.has{border:0;padding:0}
+@media(max-width:1050px){.side,.stage{position:static}.tabBody{max-height:none}.zw{max-height:70vh}}
+@media(max-width:560px){.tabs button{font-size:11px;padding:6px 2px}}
+[hidden]{display:none!important}
+@media(max-width:1050px){.grid,.out{grid-template-columns:minmax(0,1fr)}.stage{position:static}}
+@media(max-width:700px){.types{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.selGrid,.row2{grid-template-columns:minmax(0,1fr)}.figs{grid-template-columns:repeat(2,1fr)}}
+@media print{.noprint{display:none!important}.stage{position:static}.grid,.out{grid-template-columns:minmax(0,1fr)}}
+/* DSGN design system: paper/ink and night/chalk grounds, one Signal-orange accent,
+   Jura display, Geist Mono labels, Geist body; 0 corners, hairlines, no cards or shadows */
+:root{--ds-paper:#FFFFFF;--ds-ink:#141414;--ds-night:#FFFFFF;--ds-chalk:#141414;--ds-signal:#FF4F1F;--ds-signal-ink:#E0461A;--ds-marker:#C8C8C5;
+  --bg:light-dark(var(--ds-paper),var(--ds-night));--ink:light-dark(var(--ds-ink),var(--ds-chalk));--soft:light-dark(#55554f,#55554F);
+  --line:light-dark(rgba(20,20,20,.28),rgba(237,237,234,.24));--panel:transparent;--accent:var(--ds-signal);--warn:var(--ds-signal-ink)}
+body{background:var(--bg);color:var(--ink);font-family:Geist,system-ui,sans-serif}
+h1,h2,h3{font-family:Jura,"Geist Mono",sans-serif!important;font-weight:700!important;text-transform:uppercase;letter-spacing:.02em}
+h1{font-size:clamp(34px,4.6vw,52px)!important;line-height:1}
+h2{font-size:22px!important}
+h3{font-size:16px!important;letter-spacing:.06em}
+.lead,.note,.sub{font-family:Geist,system-ui,sans-serif}
+label{font-family:"Geist Mono",monospace;font-size:12px!important;text-transform:uppercase;letter-spacing:.06em;color:var(--soft)}
+button{font-family:"Geist Mono",monospace!important;font-size:13px!important;text-transform:uppercase;letter-spacing:.04em;border-radius:0!important;border:1px solid var(--ink)!important;transition:none}
+button:not([style*="background"]){background:transparent!important;color:var(--ink)!important}
+button:not([style*="background"]):hover,button.on:not([style*="background"]){background:var(--ink)!important;color:var(--bg)!important}
+.rep button.up{background:var(--ink)!important}
+button[style*="background"]{border-color:var(--line)!important}
+button[style*="background"].sel,button[style*="background"].on{outline:2px solid var(--ds-signal)!important;outline-offset:1px}
+.rr,.r,.ed{border-radius:0!important}
+.rr.sel,.r.sel{border-color:var(--ds-signal)!important;box-shadow:none!important}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:1px solid var(--ink)!important;outline-offset:2px!important}
+.chips button,.presets button,.tabs button{border-radius:999px!important}
+select,input[type=number],input[type=text],textarea{border-radius:0!important;border:1px solid var(--ink)!important;background:transparent!important;color:var(--ink)!important;font-family:"Geist Mono",monospace!important}
+select option{background:var(--bg);color:var(--ink)}
+.panel,.ed,.card,.gauge,.tplbox{border-radius:0!important;box-shadow:none!important}
+.panel{background:transparent!important;border:0!important;border-top:1px solid var(--ink)!important;padding:16px 0 0!important}
+.ed{background:transparent!important;border:1px solid var(--line)!important}
+.step{border-color:var(--line)!important}
+.card{background:transparent!important;border:1px solid var(--line)!important}
+th{font-family:"Geist Mono",monospace;font-size:11px;text-transform:uppercase;letter-spacing:.08em;background:var(--bg)!important;color:var(--soft)}
+th,td{border-color:var(--line)!important}
+tr.hi td{background:var(--hl)!important;color:var(--ds-ink)}
+.figs div{border-top:1px solid var(--ink)!important}
+.figs b{font-family:Jura,sans-serif!important;font-weight:700!important}
+.figs span{font-family:"Geist Mono",monospace;font-size:11px!important;text-transform:uppercase;letter-spacing:.06em}
+.warn{font-family:"Geist Mono",monospace;font-size:12px!important;text-transform:uppercase;letter-spacing:.03em;color:var(--warn)!important}
+.band+.band{border-top:1px solid var(--line)!important}
+/* stages: always on night */
+.stage,.board,.cloth,.zoom{background:var(--ds-night)!important;border-radius:0!important;background-image:none!important;color:var(--ds-chalk)}
+.stage button:not([style*="background"]),.board button,.cloth button,.tools button,.stagebar button{border-color:var(--ds-chalk)!important;color:var(--ds-chalk)!important;background:transparent!important}
+.stage button:hover,.stage button.on,.tools button.on,.tools button:hover,.stagebar button.on,.stagebar button:hover{background:var(--ds-chalk)!important;color:var(--ds-night)!important}
+.readout,.status,.scrub{font-family:"Geist Mono",monospace;font-size:12px!important;text-transform:uppercase;letter-spacing:.05em;color:#55554F!important}
+.readout b,.status b{color:var(--ds-chalk)!important}
+.stage svg,.zoom svg,.board svg,.cloth svg{border-radius:0!important}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:2px}
+code{border-radius:0!important}
+.dot{border-radius:50%}
+
+
+table tr.cur td{background:var(--hl)}
+#cmp button{min-height:36px;padding:4px 10px;text-align:left;border-radius:0!important;font-size:13px}
+ol.work{padding-left:1.3em;margin:0}ol.work li{margin:0 0 10px;font-size:15px;max-width:75ch}
+.row2b{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media print{body{background:#fff}.stage{background:#fff!important;padding:0}#stage{width:var(--mm)!important;max-height:none!important}.zw{max-height:none;overflow:visible}}
+:root{--hl:light-dark(#C8C8C5,#D5D5D0)}
+
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+.duo[data-view=chart]{grid-template-columns:1fr}.duo[data-view=chart] #fabric{display:none}
+.duo[data-view=fabric]{grid-template-columns:1fr}.duo[data-view=fabric] #chart{display:none}
+.duo svg{display:block;width:100%;height:auto;max-height:calc(100vh - 250px)}
+#chart{touch-action:none;cursor:crosshair;background:#FFFFFF}
+.stage .tg button.on{background:#141414!important;color:#FFFFFF!important}
+#pal{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px}
+.pc{display:flex;align-items:center;gap:4px;padding:4px;border:1px solid var(--line)}.pc.on{border:2px solid var(--ds-signal)}
+.pc button{width:36px;height:36px;min-height:0;padding:0;border-radius:0!important}.pc span{font-family:"Geist Mono",monospace;font-size:12px}.pc input{width:32px;height:32px;padding:0;border:0;background:none}
+.tabs{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+ol.rnds li{font-size:14px}.evs{display:block;color:var(--soft);margin-top:2px}
+ul.watch{padding-left:1.2em;margin:0}ul.watch li{margin:0 0 10px;font-size:15px;max-width:75ch}
+.chk{flex-direction:row!important;align-items:center;gap:10px!important}
+@media(max-width:700px){.duo{grid-template-columns:1fr}}
+@media print{.duo{grid-template-columns:1fr 1fr}.duo svg{max-height:none}}
+
+/* ---- light theme and polish (v2) ---- */
+:root{color-scheme:only light;--rad:12px;--lift:0 1px 2px rgba(20,20,20,.05),0 8px 24px rgba(20,20,20,.07);--tint:#F5F5F2}
+html,body{background:#FFFFFF!important}
+.stage,.board,.cloth,.zoom{border:1px solid var(--line)!important;border-radius:var(--rad)!important;box-shadow:var(--lift);overflow:hidden}
+button{transition:background-color .15s,color .15s,box-shadow .15s,transform .08s;font-weight:500}
+button:not(.gt):active{transform:translateY(1px)}
+button:not([style*="background"]):not(.gt){border-radius:999px!important}
+button.go:not([style*="background"]),#genB:not([style*="background"]),#svBtn:not([style*="background"]),#buildB:not([style*="background"]){background:var(--ds-signal)!important;color:#FFFFFF!important;border-color:var(--ds-signal)!important;box-shadow:0 2px 10px rgba(255,79,31,.28)}
+button.go:not([style*="background"]):hover,#genB:not([style*="background"]):hover,#svBtn:not([style*="background"]):hover,#buildB:not([style*="background"]):hover{background:#C93A12!important;color:#FFFFFF!important;border-color:#C93A12!important}
+button:disabled{opacity:.45;box-shadow:none!important}
+select,input[type=number],input[type=text],textarea{border-radius:10px!important;background-color:#FFFFFF!important;border:1px solid rgba(20,20,20,.3)!important;color:var(--ds-ink)!important}
+select{appearance:none;-webkit-appearance:none;padding-right:38px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23141414' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 13px center!important}
+select:hover,input:hover{border-color:rgba(20,20,20,.55)!important}
+:focus-visible{outline:2px solid var(--ds-signal)!important;outline-offset:2px}
+.tabs,#tabs{background:var(--tint);border-radius:999px;padding:4px;gap:2px!important;border:0!important;display:flex;flex-wrap:wrap}
+.tabs button:not([style*="background"]),#tabs button:not([style*="background"]){border:0!important;flex:1 1 auto}
+.gt{border-radius:var(--rad)!important;overflow:hidden;transition:transform .12s,box-shadow .15s,border-color .15s!important;box-shadow:0 1px 2px rgba(20,20,20,.05)}
+.gt:hover{transform:translateY(-2px);box-shadow:var(--lift);border-color:#141414!important}
+.gt.on{border-color:var(--ds-signal)!important;box-shadow:0 0 0 2px var(--ds-signal)!important}
+.tw{border:1px solid var(--line);border-radius:var(--rad);overflow:auto;background:#FFFFFF}
+.tw table{margin:0}.tw tr:last-child td{border-bottom:0}.tw tbody tr:hover td,.tw tr:hover td{background:var(--tint)}
+details.about{border:1px solid var(--line);border-radius:var(--rad);padding:6px 14px;background:#FFFFFF}details.about[open]{padding-bottom:12px}
+details.about summary{font-weight:500;color:var(--ds-ink)!important}
+.band{background:#FFFFFF}
+h3.st{letter-spacing:.08em}
+.legend{color:#55554F!important}.legend .ki b{color:#141414!important}
+ol.rnds li{border-radius:8px}
+.note a,.sgh a,ul.src a{text-decoration-color:var(--ds-signal);text-underline-offset:3px}
+@media print{.stage,.board{box-shadow:none}}
+
+/* light v2b */
+.stage select,.stage .tools select,.tools select,.board select,.stagebar select{background-color:#FFFFFF!important;color:#141414!important;border:1px solid rgba(20,20,20,.3)!important}
+.stage input[type=number],.stage input[type=text]{background-color:#FFFFFF!important;color:#141414!important}
+
+/* dark view switch */
+html{background:#FFFFFF}
+html.dkv{filter:invert(1) hue-rotate(180deg)}
+html.dkv img,html.dkv canvas,html.dkv video,html.dkv input[type=color]{filter:invert(1) hue-rotate(180deg)}
+#dkT{position:fixed;right:14px;bottom:14px;z-index:90;min-height:40px;padding:8px 16px;border-radius:999px!important;border:1px solid #141414!important;font:500 12px "Geist Mono",ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;box-shadow:0 2px 10px rgba(20,20,20,.18)}
+@media print{#dkT{display:none!important}html.dkv{filter:none!important}}
+</style>
+</head>
+<body>
+<section class="band app"><div class="wrap">
+<div class="kicker"><span>Crochet · Colourwork</span><b>Tapestry</b><span>Pattern №_10</span></div>
+<div class="head"><h1>Tapestry crochet colour-carry preview</h1><div class="acts noprint"><button id="print">Print</button></div></div>
+<details class="about noprint"><summary>What this tool does</summary><p class="lead">Its main job is the yarn you are not using. It follows every strand through the piece: where it was left, where it is next needed, and how it gets there under the method you choose. The “Strands” view draws all of it, and the table compares six methods for your chart. A tapestry crochet chart is a grid of squares, but the fabric is not. Stitches are not square, each round sits a little to one side of the last so designs lean, and the yarn you carry inside the stitches can peek through. Draw or load a chart, or turn a picture into one, and see the fabric it will really make next to it. Choose how you work and what you carry, and the tool shows the lean, the show-through and the thickness, corrects the chart for the lean if you want, and writes the pattern row by row with yarn amounts.</p></details>
+<div class="grid">
+<div class="stage">
+<div class="tools noprint"><span class="tg" id="tools"><button data-t="pen">Pen</button><button data-t="fill">Fill</button><button data-t="erase">Erase</button><button data-t="clear">Clear</button></span><span class="tg" id="views"><button data-v="both">Both</button><button data-v="chart">Chart</button><button data-v="fabric">Fabric</button><button data-v="xray">Strands</button></span></div>
+<div class="duo" id="duo"><svg id="chart" role="img" aria-label="Chart, editable"></svg><svg id="fabric" role="img" aria-label="Preview of the crocheted fabric"></svg></div>
+<p class="cap"><span id="cap"></span></p></div>
+<div class="side noprint">
+<div class="tabs" id="tabs" role="tablist"><button data-tab="chart" class="on">Chart</button><button data-tab="stitch">Stitch</button><button data-tab="carry">Carry</button><button data-tab="saved">Saved</button></div>
+<div class="tabBody">
+<div data-pane="chart"><p class="lbl">Colours: tap a swatch to paint with it</p><div id="pal"></div>
+<div class="row2b"><label for="W">Stitches wide<input id="W" type="number" min="4" max="80"></label><label for="H">Rows high<input id="H" type="number" min="4" max="80"></label></div>
+<label for="preset">Ready patterns<select id="preset"></select></label>
+<label for="file">Or turn a picture into a chart<input id="file" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label><p class="note" id="upMsg">The picture is reduced to the chart size and to the number of colours you have above. It stays in your browser.</p></div>
+<div data-pane="stitch" hidden><label for="meth">How you work it<select id="meth"></select></label>
+<div class="row2b"><label for="hand">You crochet<select id="hand"><option value="right">Right-handed</option><option value="left">Left-handed</option></select></label><label for="ten">Tension<select id="ten"><option value="tight">Tight</option><option value="medium">Medium</option><option value="loose">Loose</option></select></label></div>
+<label for="start">Row 1 of the panel is worked<select id="start"><option value="rtl">Right to left</option><option value="ltr">Left to right</option></select></label><p class="note">This sets the direction of every row or round, and so which edge of a block each carried yarn starts from, steps up at, and ends on.</p>
+<label for="lean">Lean: <span id="leanV"></span><input id="lean" type="range" min="0" max="0.6" step="0.01"></label><p class="note">The lean differs from one crocheter to the next. Work 10 rounds of a vertical stripe, count how many stitches it has moved over, divide by 10, and set that here.</p>
+<label class="chk" for="comp" id="compW"><input id="comp" type="checkbox"> Correct the lean: pre-skew the chart so the fabric comes out upright</label>
+<div class="row2b"><label for="sts">Stitches per 10 cm<input id="sts" type="number" min="4" max="60" step="0.5"></label><label for="rows">Rows per 10 cm<input id="rows" type="number" min="4" max="60" step="0.5"></label></div></div>
+<div data-pane="carry" hidden><label for="carry">What happens to the yarn you are not using<select id="carry"><option value="block">Carry each colour across its motif’s block, laid in a few stitches early</option><option value="min">Move each yarn only as far as it must go; short hops float</option><option value="span">Move each yarn only as far as it must go; always worked over</option><option value="row">Work over every strand, in every row with colour changes</option><option value="all">Work over every strand, all the way (classic)</option><option value="intarsia">Intarsia: a bobbin for each area</option></select></label>
+<label for="lead" data-for="block">Lay the yarn in this many stitches before it is first used, and carry it this far past<select id="lead"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
+<label for="zone" data-for="block">Shape of the carry zone<select id="zone"><option value="block">The whole block of the motif: same width on every row</option><option value="hug">Hugging the motif: each row from just before its first stitch to just after its last</option></select></label>
+<label for="fl" data-for="min">Longest float you will allow: <span id="flV"></span><input id="fl" type="range" min="0" max="10" step="1"></label>
+<label for="up" data-for="block min span row">Rows a colour may be missing and still count as the same motif (longer gaps are cut)<select id="up"><option value="0">0: cut whenever a row doesn't use it</option><option value="1">1 row</option><option value="2">2 rows</option><option value="3">3 rows</option><option value="5">5 rows</option></select></label>
+<p class="note">Block carrying is the usual way for a motif: the yarn is laid in a few stitches before the colour first appears, and from then on it is worked over across the whole block on every row, including rows inside the block that don't use it, until the motif is finished. The strand snakes through the block: across one row, straight up at the edge, and back the other way on the next. Worked flat it simply travels with the hook. Worked in the round, every second round it is waiting at the far side, so it is laid back across the block and worked over. The background yarn is worked over wherever another colour is on the hook.</p>
+<label for="reps">Repeats shown side by side<select id="reps"><option>1</option><option>2</option><option>3</option><option>4</option></select></label><p class="note">For a bag or hat worked in the round the chart repeats round the piece. Stitch counts and yarn are multiplied by the repeats.</p></div>
+<div data-pane="saved" hidden><div class="saveRow"><input id="svName" type="text" placeholder="Name this chart" aria-label="Name this chart"><button id="svBtn">Save</button></div><p class="note" id="svMsg">Saves the chart, colours and every setting.</p><ul id="svList"></ul></div>
+</div></div>
+</div>
+</div></section>
+<section class="band"><div class="wrap out">
+<div><h2>Where the idle yarn goes</h2><p class="note" style="margin-top:0">Six ways of handling the yarn you are not using, worked out stitch by stitch for this chart. None is “the right one”: they trade yarn, thickness, floats and ends against each other. Tap a row to use it, then press “Strands” above the map to see every strand.</p><div style="overflow-x:auto"><table><tbody id="cmp"></tbody></table></div><p class="note" id="cmpNote"></p><h2 style="margin-top:26px">What to watch</h2><ul class="watch" id="watch"></ul>
+<h2 style="margin-top:26px">Written pattern</h2><p class="note" style="margin-top:0">Stitches are listed in the order you work them. Change colour on the last yarn-over of the stitch before.</p><ol class="rnds" id="pat"></ol></div>
+<div><h2>Numbers</h2><div class="figs" id="figs" style="grid-template-columns:repeat(2,1fr)"></div><table><tbody id="yarn"></tbody></table></div>
+</div></section>
+<section class="band"><div class="wrap">
+<h2>Notes</h2>
+<p class="note" style="max-width:82ch">Each yarn is tracked from where it was last used to where it is next needed, in the direction you are working; the stitches in between are where it is worked over or floats. You do not have to carry a yarn across a whole row: for a single motif it can stay at the motif (<a href="https://spark.adobe.com/page/cHO9i">tapestry motif tutorial</a>), or be picked up just before the change or floated on the back (<a href="https://devouthand.com/blogs/blog/tapestry-crochet-a-beginners-guide">Devout Hand</a>); carrying right across every row keeps the tension even (<a href="https://www.crochet365knittoo.com/what-is-tapestry-crochet/">Crochet 365 Knit Too</a>). The preview is a model, not a photograph. The lean per round, how much carried yarn shows at each tension, the extra height from carried strands and the yarn used per stitch are my estimates: set the lean from your own swatch, and treat yarn figures as a guide with 10% spare added. Sources for how the fabric behaves: carried yarn is worked over and enclosed in the stitches, and working in the round makes colour changes slant, which turned rows cancel and the back loop reduces (<a href="https://www.crochet365knittoo.com/what-is-tapestry-crochet">Crochet 365 Knit Too</a>, <a href="https://stitchesnscraps.com/tapestry-crochet-in-the-round-back-loops/">Stitches n Scraps</a>); yarn-under slants less than yarn-over and each carried strand makes the stitch slightly taller (<a href="https://carolventura.com/rightstitches.html">Carol Ventura</a>); tight stitches hide the carried colours and loose ones show them (<a href="https://en.wikipedia.org/wiki/Tapestry_crochet">Tapestry crochet</a>); lone single stitches and carried yarn in rows tend to look untidy (<a href="https://garturstitchfarm.squarespace.com/blog/crochet-colourwork">Gartur Stitch Farm</a>).</p>
+</div></section>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const f1=n=>(Math.round(n*10)/10).toLocaleString(),f2=v=>v.toFixed(2),pl=(s,n)=>n===1?s:s==="stitch"?"stitches":s+"s",NM="ABCDEF";
+const METH={round_both:{n:"In the round, sc through both loops",lean:.33,rounds:1},round_blo:{n:"In the round, sc in the back loop only",lean:.1,rounds:1,blo:1},round_yu:{n:"In the round, yarn-under sc",lean:.2,rounds:1},round_wc:{n:"In the round, waistcoat (centre) stitch",lean:0,rounds:1,v:1},rows:{n:"Flat, turning every row",lean:.14,zig:1},rows_rs:{n:"Flat, right side only (cut the yarn each row)",lean:.33}};
+const TEN={tight:[.05,"Tight"],medium:[.17,"Medium"],loose:[.34,"Loose"]};
+const PRE={
+"Diamonds":(c,r)=>{const x=c%8,y=r%8,d=Math.abs(x-3.5)+Math.abs(y-3.5);return d<1.5?2:d<3.5?1:0},
+"Hearts":(c,r)=>{const H=["0000000","0110110","1111111","1111111","0111110","0011100","0001000","0000000"],y=7-(r%8),x=c%8;return x<7&&H[y][x]==="1"?1:0},
+"Zigzag":(c,r)=>{const t=(c+ [0,1,2,3,2,1][r%6])%6;return t<2?1:t<3?2:0},
+"Greek key":(c,r)=>{const K=["11111110","10000010","10111010","10100010","10111110","10000000","11111110","00000000"];return K[7-(r%8)][c%8]==="1"?1:0},
+"Checks":(c,r)=>((c>>2)+(r>>2))%2,
+"Diagonal stripes":(c,r)=>((c+r)%9<3?1:(c+r)%9<4?2:0),
+"Vertical bars":(c,r)=>(c%6<3?1:0),
+"Stars":(c,r)=>{const T=["00010000","00010000","11111110","01111100","00111000","01101100","01000100","00000000"];return T[7-(r%8)][c%8]==="1"?1:0}
+};
+let S={W:24,H:20,pal:["#f3ead7","#1f3b63","#c0392b","#e0b13a"],meth:"round_both",hand:"right",lean:.33,sts:18,rows:20,ten:"medium",start:"rtl",carry:"block",lead:3,zone:"block",fl:4,up:2,comp:false,reps:1},G=new Uint8Array(24*20),cur=1,view="both";
+let toolSel="pen";
+const idx=(c,r)=>r*S.W+c;
+function fillPreset(name){for(let r=0;r<S.H;r++)for(let c=0;c<S.W;c++)G[idx(c,r)]=Math.min(S.pal.length-1,PRE[name](c,r))}
+function resize(W,H){const n=new Uint8Array(W*H);for(let r=0;r<Math.min(H,S.H);r++)for(let c=0;c<Math.min(W,S.W);c++)n[r*W+c]=G[idx(c,r)];S.W=W;S.H=H;G=n}
+/* ---------- the fabric model ---------- */
+const M=()=>METH[S.meth],dir=()=>S.hand==="right"?1:-1;
+const shiftOf=r=>M().zig?0:Math.round(S.lean*r)*dir();
+// the chart you work from: either as drawn, or pre-skewed so the lean cancels out
+function work(){if(!S.comp||M().zig||!S.lean)return G;const o=new Uint8Array(S.W*S.H);for(let r=0;r<S.H;r++){const sh=shiftOf(r);for(let c=0;c<S.W;c++){const src=c+sh;o[idx(c,r)]=M().rounds?G[idx(((src%S.W)+S.W)%S.W,r)]:(src>=0&&src<S.W?G[idx(src,r)]:0)}}return o}
+// Strand simulation. Every yarn has a place: where it was last used. For its next use it has to get from there to where it is needed.
+// How it travels depends on the method: worked over inside the stitches, floating free on the back, climbing up the back, on its own bobbin, or cut.
+const rtl=r=>M().zig?(r%2===0)===(S.start==="rtl"):S.start==="rtl";
+function rowInfo(Wk,strat){const W=S.W,H=S.H,k=S.pal.length,cnt=new Array(k).fill(0);Wk.forEach(v=>cnt[v]++);const main=cnt.indexOf(Math.max(...cnt)),all=cnt.map((n,i)=>n?i:-1).filter(i=>i>=0);
+  const enc=Array.from({length:H},()=>Array.from({length:W},()=>[])),floats=[],ups=[],cuts=[],dirs=[],marks=[],ev=Array.from({length:H},()=>[]),row=r=>Wk.subarray(r*W,(r+1)*W),col=(r,w)=>rtl(r)?W-1-w:w,wi=(r,c)=>rtl(r)?W-1-c:c,usedIn=r=>[...new Set(row(r))];
+  let ends=all.length*2,bob=0;const put=(r,c,q,own)=>{if((own||row(r)[c]!==q)&&!enc[r][c].includes(q))enc[r][c].push(q)};
+  const span=(r,q,c0,c1,mode,why)=>{const a=Math.min(c0,c1),b=Math.max(c0,c1);if(b<a)return;const n=b-a+1,w0=Math.min(wi(r,a),wi(r,b))+1,w1=Math.max(wi(r,a),wi(r,b))+1,rg=w0===w1?`st ${w0}`:`sts ${w0} to ${w1}`;
+    if(mode==="float"){floats.push({q,r,a,b,n});ev[r].push(`${why?why+": ":""}float ${NM[q]} behind ${rg}`)}else{for(let c=a;c<=b;c++)put(r,c,q,true);ev[r].push(`${why?why+": ":""}work over ${NM[q]}, ${rg}`)}};
+  if(strat==="all"||strat==="row"){for(let r=0;r<H;r++){const u=usedIn(r),cs=strat==="all"?all:u.length>1?u:[];for(let c=0;c<W;c++)cs.forEach(q=>put(r,c,q));const others=cs.length;if(others>1)ev[r].push(`work over every strand not in use, right across`)}
+    if(strat==="row")all.forEach(q=>{let on=false,seen=false;for(let r=0;r<H;r++){const act=usedIn(r).includes(q)&&usedIn(r).length>1||usedIn(r).length===1&&usedIn(r)[0]===q;if(usedIn(r).includes(q)){if(seen&&!on){const gap=r-1-lastR(q,r);if(gap>S.up){cuts.push({q,r,c:0});ends+=2;ev[r].push(`rejoin ${NM[q]} (it was cut)`)}else ups.push({q,r0:lastR(q,r),r1:r,c:rtl(r)?W-1:0})}on=true;seen=true}else on=false}})}
+  else if(strat==="intarsia"){let n=0,prev=[];for(let r=0;r<H;r++){const rw=row(r),runs=[];for(let c=0;c<W;c++){if(runs.length&&runs[runs.length-1].q===rw[c])runs[runs.length-1].b=c;else runs.push({q:rw[c],a:c,b:c})}
+      if(M().rounds&&runs.length>1&&runs[0].q===runs[runs.length-1].q){runs[0].wrap=true;runs.pop()}
+      runs.forEach(u=>{const hit=prev.find(o=>!o.t&&o.q===u.q&&(u.wrap||o.wrap||Math.min(o.b,u.b)-Math.max(o.a,u.a)>=-1));if(hit)hit.t=true;else{n++;if(r>0)ev[r].push(`join a new bobbin of ${NM[u.q]} at st ${wi(r,rtl(r)?u.b:u.a)+1}`)}});prev=runs.map(u=>({...u,t:false}));bob=Math.max(bob,runs.length);if(runs.length>1)ev[r].push(`${runs.length} bobbins in this row; twist the two yarns once at every change`)}ends=n*2}
+  else{const sim=q=>{let pos=-1,lastRow=-1;for(let r=0;r<H;r++){const rw=row(r),runs=[];for(let w=0;w<W;w++){if(rw[col(r,w)]===q){if(runs.length&&runs[runs.length-1][1]===w-1)runs[runs.length-1][1]=w;else runs.push([w,w])}}if(!runs.length)continue;
+        if(usedIn(r).length===1){pos=col(r,W-1);lastRow=r;continue}
+        const sc=col(r,runs[0][0]);if(lastRow>=0){const gap=r-lastRow-1;if(gap>S.up){cuts.push({q,r,c:sc});ends+=2;ev[r].push(`rejoin ${NM[q]} at st ${runs[0][0]+1} (it was cut after row ${lastRow+1})`)}
+          else{if(gap>0){ups.push({q,r0:lastRow,r1:r,c:pos});ev[r].push(`${NM[q]} comes up the back from row ${lastRow+1}`)}
+            if(pos!==sc){const lo=Math.min(pos,sc),hi=Math.max(pos,sc),c0=lo+(pos<sc?0:1),c1=hi-(pos<sc?1:0),n=c1-c0+1,nw=W-(hi-lo)-1;const md=m2=>strat==="min"&&m2<=S.fl?"float":"enc";
+              // in the round the fabric is a tube, so the short way may be across the start of the round
+              if(M().rounds&&nw<n){if(nw>0){const why=`${NM[q]} was left ${nw} ${pl("st",nw)} away, across the start of the round`;if(hi+1<=W-1)span(r,q,hi+1,W-1,md(nw),why);if(lo-1>=0)span(r,q,0,lo-1,md(nw),hi+1<=W-1?"":why)}}
+              else if(n>0)span(r,q,c0,c1,md(n),`${NM[q]} was left ${n} ${pl("st",n)} away`)}}}
+        for(let i=0;i+1<runs.length;i++){const w0=runs[i][1]+1,w1=runs[i+1][0]-1;if(w1>=w0){const n=w1-w0+1;span(r,q,col(r,w0),col(r,w1),strat==="min"&&n<=S.fl?"float":"enc","")}}
+        pos=col(r,runs[runs.length-1][1]);lastRow=r}};
+    if(strat!=="block")all.forEach(sim);else{sim(main);
+      // block carry: each motif of a colour gets a zone. The yarn is laid in a few stitches early and worked over across the zone on every row of it, used or not.
+      all.filter(q=>q!==main).forEach(q=>{const gr=S.up+1,gc=2*S.lead+2,seen=new Uint8Array(W*H);let nCl=0;
+        for(let i=0;i<W*H;i++){if(Wk[i]!==q||seen[i])continue;const st=[i];seen[i]=1;let r0=H,r1=-1,c0=W,c1=-1;const U={};
+          while(st.length){const j=st.pop(),c=j%W,r=(j/W)|0;r0=Math.min(r0,r);r1=Math.max(r1,r);c0=Math.min(c0,c);c1=Math.max(c1,c);U[r]=U[r]||[c,c];U[r][0]=Math.min(U[r][0],c);U[r][1]=Math.max(U[r][1],c);
+            for(let dr=-gr;dr<=gr;dr++)for(let dc=-gc;dc<=gc;dc++){const r2=r+dr,c2=c+dc;if(r2<0||r2>=H||c2<0||c2>=W)continue;const t=r2*W+c2;if(!seen[t]&&Wk[t]===q){seen[t]=1;st.push(t)}}}
+          nCl++;if(nCl>1){ends+=2;cuts.push({q,r:r0,c:c0})}
+          // the strand snakes through the block: across one row, straight up at the edge, back across the next
+          let fromRight=rtl(r0),prevEnd=-1;for(let r=r0;r<=r1;r++){let a=c0,b=c1;if(S.zone==="hug"){let d=0;while(!U[r-d]&&!U[r+d])d++;const u=U[r-d]||U[r+d];a=u[0];b=u[1]}a=Math.max(0,a-S.lead);b=Math.min(W-1,b+S.lead);if(b-a+1>=W*.85){a=0;b=W-1}
+            for(let c=a;c<=b;c++)put(r,c,q,fromRight!==rtl(r));const sC=fromRight?b:a,eC=fromRight?a:b,ws=wi(r,sC)+1,we=wi(r,eC)+1,withHook=fromRight===rtl(r);dirs.push({q,r,a,b,d:fromRight?-1:1});
+            if(r===r0)marks.push({q,r,c:sC,t:"in"});else ups.push({q,r0:r-1,r1:r,c:prevEnd,c2:sC});if(r===r1)marks.push({q,r,c:eC,t:"out"});
+            const kept=U[r]?"":" (not used in this row, but kept in)";
+            ev[r].push((r===r0?`lay in ${NM[q]} at st ${ws}, before it is first used, and work over it to st ${we}`:withHook?`${NM[q]} is waiting at st ${ws}: bring it straight up and work over it to st ${we}${kept}`:`${NM[q]} is waiting at st ${ws}, the far side: bring it straight up, lay it back across to st ${we}, and work over it from st ${Math.min(ws,we)} to st ${Math.max(ws,we)}${kept}`)+(r===r1?", then cut it":""));prevEnd=eC;fromRight=!fromRight}}})}}
+  function lastR(q,r){for(let x=r-1;x>=0;x--)if(usedIn(x).includes(q))return x;return-1}
+  const rows=[];for(let r=0;r<H;r++){const rw=Array.from(row(r));let ch=0,single=0;for(let c=0;c<W;c++){const p=rw[(c-1+W)%W],n=rw[(c+1)%W];if(c>0&&rw[c]!==rw[c-1])ch++;if((M().rounds||c>0&&c<W-1)&&p!==rw[c]&&n!==rw[c])single++}rows.push({row:rw,used:usedIn(r),ch,single,carried:c=>enc[r][c]})}
+  return{rows,enc,floats,ups,cuts,dirs,marks,ev,ends,bob,main,all}}
+const lum=h=>{const n=parseInt(h.slice(1),16);return(.299*(n>>16)+.587*(n>>8&255)+.114*(n&255))/255};
+function shade(hex,k){const n=parseInt(hex.slice(1),16),c=[n>>16,n>>8&255,n&255].map(v=>Math.max(0,Math.min(255,Math.round(k>0?v+(255-v)*k:v*(1+k)))));return"#"+c.map(v=>v.toString(16).padStart(2,"0")).join("")}
+function analyse(strat=S.carry){const Wk=work(),RI=rowInfo(Wk,strat),R=RI.rows,sw=10/S.sts,rh=10/S.rows,k=S.pal.length,st=new Array(k).fill(0),car=new Array(k).fill(0);let maxC=0,changes=0,singles=0,showN=0;const show=new Map();
+  R.forEach(ri=>{changes+=ri.ch;singles+=ri.single;for(let c=0;c<S.W;c++){const w=ri.row[c];st[w]++;const cs=ri.carried(c);maxC=Math.max(maxC,cs.length);cs.forEach(q=>{car[q]++;if(lum(S.pal[w])-lum(S.pal[q])>.35){const key=q+">"+w;show.set(key,(show.get(key)||0)+1);showN++}})}});
+  const perSc=sw*4.6+rh*1.4,yarn=st.map((n,i)=>({i,n,car:car[i],m:(n*perSc+car[i]*sw*1.05+(RI.all.includes(i)?.15*100/100:0))/100}));
+  const idle=[];if(strat==="all")for(let q=0;q<k;q++){let lastUse=-1;R.forEach((ri,r)=>{if(ri.used.includes(q)){if(lastUse>=0&&r-lastUse>4)idle.push({q,from:lastUse+1,to:r+1,gap:r-lastUse-1});lastUse=r}})}
+  const hist={};R.forEach((ri,r)=>{for(let c=0;c<S.W;c++){const n=RI.enc[r][c].length;hist[n]=(hist[n]||0)+1}});const even=Math.round(Math.max(...Object.values(hist))/(S.W*S.H)*100),flN=RI.floats.length,flMax=RI.floats.reduce((a,f)=>Math.max(a,f.n),0),flM=RI.floats.reduce((a,f)=>a+f.n,0)*sw*1.1/100;
+  const tall=1+.03*maxC,carM=car.reduce((a,b)=>a+b,0)*sw*1.05/100;return{even,flN,flMax,flM,idle,Wk,R,RI,yarn,maxC,changes,singles,show,showN,carM,ends:RI.ends,bob:RI.bob,wcm:S.W*sw*S.reps,hcm:S.H*rh*tall,leanSt:M().zig?0:S.lean*(S.H-1),sw,rh,tall}}
+/* ---------- drawing ---------- */
+function drawChart(A){const W=S.W,H=S.H,u=10,svg=$("chart"),grid=S.comp&&!M().zig&&S.lean?A.Wk:G;svg.setAttribute("viewBox",`-14 -2 ${W*u+30} ${H*u+16}`);const by=S.pal.map(()=>"");
+  for(let r=0;r<H;r++)for(let c=0;c<W;c++)by[grid[idx(c,r)]]+=`M${c*u} ${(H-1-r)*u}h${u}v${u}h${-u}z`;
+  let h=by.map((d,i)=>`<path d="${d}" fill="${S.pal[i]}"/>`).join("")+`<path d="${Array.from({length:W+1},(_,i)=>`M${i*u} 0v${H*u}`).join("")}${Array.from({length:H+1},(_,i)=>`M0 ${i*u}h${W*u}`).join("")}" stroke="#FFFFFF" stroke-opacity=".35" stroke-width=".4" fill="none"/><path d="${Array.from({length:Math.floor(W/5)+1},(_,i)=>`M${i*5*u} 0v${H*u}`).join("")}${Array.from({length:Math.floor(H/5)+1},(_,i)=>`M0 ${(H-i*5)*u}h${W*u}`).join("")}" stroke="#FFFFFF" stroke-opacity=".8" stroke-width=".8" fill="none"/>`;
+  for(let r=0;r<H;r+=(H>30?5:1)){const rt=rtl(r);h+=`<text x="${rt?W*u+3:-3}" y="${(H-r)*u-2.5}" font-size="6" text-anchor="${rt?"start":"end"}" fill="#55554F" font-family="Geist Mono,monospace">${r+1}${rt?"←":"→"}</text>`}
+  h+=`<text x="0" y="${H*u+11}" font-size="6" fill="#55554F" font-family="Geist Mono,monospace">${S.comp&&grid!==G?"CORRECTED CHART: WORK FROM THIS. UNTICK TO EDIT.":"CHART · ROW 1 AT THE BOTTOM · ARROWS SHOW WORKING DIRECTION"}</text>`;svg.innerHTML=h}
+function drawFabric(A){const W=S.W,H=S.H,m=M(),cw=10,ch=10*A.rh/A.sw*A.tall,reps=S.reps,ln=S.lean*cw*dir(),peek=TEN[S.ten][0]*(m.zig?1.5:1),svg=$("fabric");const body=S.pal.map(()=>""),tex=S.pal.map(()=>""),pk=S.pal.map(()=>""),rid=S.pal.map(()=>"");let x0=1e9,x1=-1e9;
+  for(let r=0;r<H;r++){const ri=A.R[r],zz=m.zig&&r%2?-1:1,l=m.zig?ln*zz:ln,off=m.zig?(r%2?ln:0):ln*r,yb=(H-r)*ch,yt=yb-ch;
+    for(let k=0;k<reps;k++)for(let c=0;c<W;c++){const w=ri.row[c],x=(k*W+c)*cw+off,g=.35;x0=Math.min(x0,x,x+l);x1=Math.max(x1,x+cw,x+cw+l);
+      body[w]+=`M${f2(x+g)} ${f2(yb-g)}L${f2(x+cw-g)} ${f2(yb-g)}L${f2(x+cw-g+l)} ${f2(yt+g)}L${f2(x+g+l)} ${f2(yt+g)}Z`;
+      tex[w]+=m.v?`M${f2(x+cw*.5)} ${f2(yb-g)}L${f2(x+cw*.18+l)} ${f2(yt+ch*.2)}M${f2(x+cw*.5)} ${f2(yb-g)}L${f2(x+cw*.82+l)} ${f2(yt+ch*.2)}`:`M${f2(x+cw*.3+l*.3)} ${f2(yb-ch*.3)}L${f2(x+cw*.5+l*.75)} ${f2(yt+ch*.25)}L${f2(x+cw*.72+l*.3)} ${f2(yb-ch*.3)}`;
+      if(m.blo&&r>0)rid[A.R[r-1].row[c]]+=`M${f2(x+g)} ${f2(yb-ch*.08)}h${f2(cw-2*g)}`;
+      const cs=ri.carried(c);cs.forEach((q,i)=>{const a=x+l+cw*(.28+.44*i/cs.length),b=x+l+cw*(.28+.44*(i+1)/cs.length);pk[q]+=`M${f2(a)} ${f2(yt+ch*.16)}L${f2(b)} ${f2(yt+ch*.16)}`})}}
+  let xr="";if(view==="xray"){const k=A.RI.all.length,geo=r=>{const zz=m.zig&&r%2?-1:1,l=m.zig?ln*zz:ln,off=m.zig?(r%2?ln:0):ln*r;return{l,off,yb:(H-r)*ch}},yq=(r,q)=>geo(r).yb-ch*(.25+.5*(A.RI.all.indexOf(q)+.5)/k),xc=(r,c)=>c*cw+geo(r).off+geo(r).l*.5;
+    for(let r=0;r<H;r++)A.RI.all.forEach(q=>{let d="",s0=-1;for(let c=0;c<=W;c++){const on=c<W&&A.RI.enc[r][c].includes(q);if(on&&s0<0)s0=c;if(!on&&s0>=0){d+=`M${f2(xc(r,s0))} ${f2(yq(r,q))}H${f2(xc(r,c))}`;s0=-1}}if(d)xr+=`<path d="${d}" stroke="#FFFFFF" stroke-width="${f2(ch*.2)}" fill="none"/><path d="${d}" stroke="${S.pal[q]}" stroke-width="${f2(ch*.13)}" fill="none"/>`});
+    A.RI.floats.forEach(f=>{const y=yq(f.r,f.q),d=`M${f2(xc(f.r,f.a))} ${f2(y)}Q${f2((xc(f.r,f.a)+xc(f.r,f.b+1))/2)} ${f2(y+ch*.55)} ${f2(xc(f.r,f.b+1))} ${f2(y)}`;xr+=`<path d="${d}" stroke="#FFFFFF" stroke-width="${f2(ch*.2)}" fill="none"/><path d="${d}" stroke="${S.pal[f.q]}" stroke-width="${f2(ch*.12)}" stroke-dasharray="${f2(ch*.25)} ${f2(ch*.18)}" fill="none"/>`});
+    A.RI.dirs.forEach(g2=>{const y=yq(g2.r,g2.q),x=g2.d>0?xc(g2.r,g2.b+1):xc(g2.r,g2.a),t=ch*.3*g2.d;xr+=`<path d="M${f2(x)} ${f2(y)}l${f2(-t)} ${f2(-ch*.2)}v${f2(ch*.4)}z" fill="${S.pal[g2.q]}" stroke="#FFFFFF" stroke-width=".4"/>`});
+    A.RI.marks.forEach(k2=>{const x=xc(k2.r,k2.c)+cw*.5,y=yq(k2.r,k2.q);xr+=k2.t==="in"?`<circle cx="${f2(x)}" cy="${f2(y)}" r="${f2(ch*.2)}" fill="#141414" stroke="#FFFFFF" stroke-width=".5"/>`:`<text x="${f2(x)}" y="${f2(y+ch*.3)}" font-size="${f2(ch*.85)}" fill="#FF4F1F" text-anchor="middle" font-family="Geist Mono,monospace" paint-order="stroke" stroke="#FFFFFF" stroke-width=".6">✂</text>`});
+    A.RI.ups.forEach(u=>{const d=`M${f2(xc(u.r0,u.c)+cw*.5)} ${f2(yq(u.r0,u.q))}L${f2(xc(u.r1,u.c2??u.c)+cw*.5)} ${f2(yq(u.r1,u.q))}`;xr+=`<path d="${d}" stroke="#FFFFFF" stroke-width="${f2(ch*.2)}" fill="none"/><path d="${d}" stroke="${S.pal[u.q]}" stroke-width="${f2(ch*.12)}" stroke-dasharray="${f2(ch*.25)} ${f2(ch*.18)}" fill="none"/>`});
+    A.RI.cuts.forEach(c=>{xr+=`<text x="${f2(xc(c.r,c.c)+cw*.5)}" y="${f2(geo(c.r).yb-ch*.15)}" font-size="${f2(ch*.9)}" fill="#FF4F1F" text-anchor="middle" font-family="Geist Mono,monospace" paint-order="stroke" stroke="#FFFFFF" stroke-width=".6">✂</text>`})}
+  const inner0=body.map((d,i)=>`<path d="${d}" fill="${S.pal[i]}" stroke="${S.pal[i]}" stroke-width=".9" stroke-linejoin="round"/>`).join("")+tex.map((d,i)=>`<path d="${d}" fill="none" stroke="${shade(S.pal[i],lum(S.pal[i])>.5?-.22:.28)}" stroke-width=".7" stroke-linecap="round" stroke-linejoin="round"/>`).join("")+rid.map((d,i)=>d?`<path d="${d}" fill="none" stroke="${shade(S.pal[i],-.25)}" stroke-width="${f2(ch*.1)}" stroke-linecap="round"/>`:"").join("")+(peek>0?pk.map((d,i)=>d?`<path d="${d}" fill="none" stroke="${S.pal[i]}" stroke-width="${f2(ch*Math.min(.26,peek*.8))}" stroke-linecap="round" stroke-opacity="${Math.min(.9,.4+peek*1.4)}"/>`:"").join(""):""),inner=view==="xray"?`<g opacity=".28">${inner0}</g>${xr}`:inner0;
+  // worked in the round there is no side edge: the fabric is a tube, shown here unrolled, so a leaning design wraps round it
+  const tot=W*reps*cw;let h;if(m.rounds){x0=0;x1=tot;const n=Math.ceil(Math.abs(ln)*H/tot)+1;let cp="";for(let k=-n;k<=n;k++)cp+=`<g transform="translate(${k*tot} 0)">${inner}</g>`;h=`<rect x="-4" y="-4" width="${f2(tot+8)}" height="${f2(H*ch+8)}" fill="#FFFFFF"/><clipPath id="fcl"><rect x="0" y="0" width="${tot}" height="${f2(H*ch)}"/></clipPath><g clip-path="url(#fcl)">${cp}</g>`}
+  else h=`<rect x="${f2(x0-4)}" y="-4" width="${f2(x1-x0+8)}" height="${f2(H*ch+8)}" fill="#FFFFFF"/>`+inner;
+  svg.setAttribute("viewBox",`${f2(x0-(view==="xray"?12:4))} -4 ${f2(x1-x0+(view==="xray"?16:8))} ${f2(H*ch+18)}`);
+  h+=`<text x="${f2(x0-4)}" y="${f2(H*ch+12)}" font-size="6" fill="#55554F" font-family="Geist Mono,monospace">${view==="xray"?"STRANDS · SOLID = WORKED OVER · ARROW = WAY THE STRAND RUNS · DASHED = STEP UP OR FLOAT · ○ LAID IN · ✂ CUT":"FABRIC"+(m.rounds?", TUBE UNROLLED":"")} · ${f1(A.wcm)} × ${f1(A.hcm)} CM${reps>1?" · "+reps+" REPEATS":""}</text>`;svg.innerHTML=h}
+function numbers(A){const tot=A.yarn.reduce((a,y)=>a+y.m,0),m=M();
+  $("figs").innerHTML=`<div><b>${f1(A.wcm)} × ${f1(A.hcm)}</b><span>cm, finished</span></div><div><b>${(S.W*S.H*S.reps).toLocaleString()}</b><span>stitches</span></div><div><b>${A.ends}</b><span>ends to weave in</span></div><div><b>${f1(tot*S.reps)} m</b><span>yarn, about</span></div>`;
+  $("yarn").innerHTML=`<tr><th>Colour</th><th class="n">Stitches</th><th class="n">Carried under</th><th class="n">Yarn</th></tr>`+A.yarn.map(y=>`<tr><td><span class="dot" style="background:${S.pal[y.i]}"></span>${NM[y.i]}</td><td class="n">${(y.n*S.reps).toLocaleString()}</td><td class="n">${(y.car*S.reps).toLocaleString()} sts</td><td class="n">${f1(y.m*S.reps*1.1)} m</td></tr>`).join("");
+  const CN={block:"Carry each colour across its motif’s block, laid in a few stitches early",min:"Move each yarn only as far as it must go; short hops float",span:"Move each yarn only as far as it must go; always worked over",row:"Work over every strand, in every row that has colour changes",all:"Work over every strand, all the way (classic)",intarsia:"Intarsia: a bobbin for each area, nothing carried"},cmp=Object.keys(CN).map(k2=>[k2,analyse(k2)]);
+  $("cmp").innerHTML=`<tr><th>Method</th><th class="n">Yarn hidden in stitches</th><th class="n">Floats on the back</th><th class="n">Same thickness</th><th class="n">Show-through stitches</th><th class="n">Ends</th><th class="n">Bobbins</th></tr>`+cmp.map(([k2,a])=>`<tr class="${k2===S.carry?"cur":""}"><td><button data-f="${k2}">${CN[k2]}</button></td><td class="n">${f1(a.carM*S.reps)} m</td><td class="n">${a.flN?`${a.flN*S.reps}, longest ${a.flMax} sts`:"none"}</td><td class="n">${a.even}%</td><td class="n">${(a.showN*S.reps).toLocaleString()}</td><td class="n">${a.ends}</td><td class="n">${a.bob||"–"}</td></tr>`).join("");
+  $("cmpNote").textContent="“Same thickness” is the share of stitches with the same number of strands inside. Working over everything keeps it at 100%, which is why some crocheters carry the whole row: the fabric is even. Moving yarn only where needed saves yarn and show-through but leaves thicker and thinner patches.";
+  const w=[];if(A.flMax>S.fl)w.push(`<b>Long float.</b> A float of ${A.flMax} stitches is longer than your limit.`);if(A.flN)w.push(`<b>Floats.</b> ${A.flN*S.reps} ${pl("float",A.flN)} lie loose on the back, the longest ${A.flMax} ${pl("stitch",A.flMax)} (${f1(A.flMax*A.sw)} cm). Fine inside a bag or lined piece; on a blanket or a sleeve they catch fingers, so lower the float limit to work them in.`);if(A.even<70&&S.carry!=="intarsia")w.push(`<b>Uneven thickness.</b> Only ${A.even}% of stitches have the same number of strands inside, so the fabric will be thicker and stiffer where yarn is worked over. Keep your tension firm there, or work over every strand for an even fabric.`);if(false){const comp=A.RI.all.filter(q=>q!==A.RI.main&&A.R.some(ri=>ri.used.includes(q)&&(Math.max(...ri.row.map((v,c)=>v===q?c:-1))-ri.row.indexOf(q)+1)/S.W<.4));if(comp.length)w.push(`<b>Small motif, worked in the round.</b> ${comp.map(q=>NM[q]).join(", ")} only ${comp.length>1?"appear":"appears"} in a narrow part of each round, but in the round a strand has to travel the whole way to be there for the next round. Worked flat with turned rows it could sit on a bobbin instead: switch the method to compare.`)}
+  if(A.leanSt>=.8)w.push(S.comp?`<b>Lean corrected.</b> Worked plainly, this design would lean ${f1(A.leanSt)} stitches (${f1(A.leanSt*A.sw)} cm) to the ${S.hand} over ${S.H} rounds. The chart has been pre-skewed the other way, one stitch every ${f1(1/S.lean)} rounds, so the fabric comes out upright.`:`<b>The design will lean.</b> Each ${m.rounds?"round":"row"} sits about ${S.lean} of a stitch to the ${S.hand} of the one below, so the top ends up ${f1(A.leanSt)} stitches (${f1(A.leanSt*A.sw)} cm) over. Tick “Correct the lean” to pre-skew the chart, or switch to back loop only, waistcoat stitch or turned rows.`);
+  if(m.zig)w.push(`<b>Turned rows.</b> The lean reverses every row, so the design stays upright, but edges of colour look slightly stepped and the carried yarn shows more on wrong-side rows.`);
+  [...A.show].sort((a,b)=>b[1]-a[1]).slice(0,3).forEach(([k,n])=>{const[q,wk]=k.split(">");w.push(`<b>Show-through.</b> Dark ${NM[q]} is carried under light ${NM[wk]} for ${n*S.reps} stitches. ${S.ten==="tight"?"With tight stitches it should stay hidden.":"At this tension it will peek through: crochet tighter, go down a hook size, or carry it only where it is needed."}`)});
+  if(A.maxC>=2)w.push(`<b>Thick fabric.</b> Up to ${A.maxC} strands are carried inside a stitch. Each carried strand makes the stitch a little taller and the fabric stiffer; the size above allows about 3% extra height for each.`);
+  if(A.singles)w.push(`<b>Single stitches.</b> ${A.singles*S.reps} ${pl("stitch",A.singles)} of a colour stand alone between two others. Lone stitches tend to look untidy; widening them to 2 stitches reads cleaner.`);
+  A.idle.slice(0,3).forEach(d=>w.push(`<b>Idle colour.</b> ${NM[d.q]} is not used from row ${d.from} to row ${d.to-1} (${d.gap} rows). ${S.carry==="all"?"It is being carried the whole way, which costs "+f1(d.gap*S.W*A.sw/100)+" m and adds bulk: cut it and rejoin instead.":"Cut it and rejoin, or carry it up the edge."}`));
+  if(S.carry==="drop")w.push(`<b>Nothing carried.</b> Each colour is dropped and picked up, so there are loose strands across the back wherever a colour skips more than a few stitches. Keep those to 4 or 5 stitches.`);
+  $("watch").innerHTML=w.length?w.map(t=>`<li>${t}</li>`).join(""):"<li>Nothing to flag with these settings.</li>";
+  $("pat").innerHTML=A.R.map((ri,r)=>{const rt=rtl(r),seq=rt?ri.row.slice().reverse():ri.row.slice();const runs=[];seq.forEach(v=>{if(runs.length&&runs[runs.length-1][0]===v)runs[runs.length-1][1]++;else runs.push([v,1])});
+    let txt=null;for(let p=1;p<=runs.length/2;p++){if(runs.length%p)continue;let ok=true;for(let i=p;i<runs.length&&ok;i++)if(runs[i][0]!==runs[i%p][0]||runs[i][1]!==runs[i%p][1])ok=false;if(ok){txt=`(${runs.slice(0,p).map(([v,n])=>n+" "+NM[v]).join(", ")}) × ${runs.length/p}`;break}}
+    txt=txt||runs.map(([v,n])=>n+" "+NM[v]).join(", ");const E=A.RI.ev[r],cs=E.length?` <span class="evs">${E.map(t=>esc(t.replace(/^./,x=>x.toUpperCase()))).join(". ")}.</span>`:"";
+    return`<li><b>${m.rounds?"Rnd":"Row"} ${r+1}</b> ${m.zig?(r%2?"(wrong side) ":"(right side) "):""}${txt}.${cs} <span class="ct">(${S.W} sts${ri.ch?`, ${ri.ch} changes`:""})</span></li>`}).join("")}
+function controls(){$("W").value=S.W;$("H").value=S.H;$("pal").innerHTML=S.pal.map((c,i)=>`<div class="pc${i===cur?" on":""}" data-i="${i}"><button data-i="${i}" style="background:${c}" aria-label="Paint with colour ${NM[i]}"></button><span>${NM[i]}</span><input type="color" value="${c}" data-ci="${i}" aria-label="Change colour ${NM[i]}"></div>`).join("")+(S.pal.length<6?`<button id="addC">+ Colour</button>`:"")+(S.pal.length>2?`<button id="delC">− Colour</button>`:"");
+  $("preset").innerHTML=`<option value="">Load a ready pattern…</option>`+Object.keys(PRE).map(k=>`<option>${k}</option>`).join("");$("meth").innerHTML=Object.entries(METH).map(([k,v])=>`<option value="${k}"${k===S.meth?" selected":""}>${v.n}</option>`).join("");
+  $("hand").value=S.hand;$("start").value=S.start;$("lean").value=S.lean;$("leanV").textContent=S.lean?`${S.lean} of a stitch per ${M().rounds?"round":"row"}`:"none";$("sts").value=S.sts;$("rows").value=S.rows;$("ten").value=S.ten;$("carry").value=S.carry;$("lead").value=S.lead;$("zone").value=S.zone;document.querySelectorAll("[data-for]").forEach(el=>el.hidden=!el.dataset.for.split(" ").includes(S.carry));$("fl").value=S.fl;$("flV").textContent=`${S.fl} ${pl("stitch",S.fl)} (${f1(S.fl*10/S.sts)} cm)`;$("up").value=S.up;$("comp").checked=S.comp;$("compW").hidden=!!M().zig||!S.lean;$("reps").value=S.reps;
+  document.querySelectorAll("#tools [data-t]").forEach(b=>b.classList.toggle("on",b.dataset.t===toolSel));document.querySelectorAll("#views [data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===view));$("duo").dataset.view=view;saves()}
+function render(){const A=analyse();drawChart(A);drawFabric(A);numbers(A);controls();$("cap").textContent=`${S.W} × ${S.H} stitches · ${METH[S.meth].n.toLowerCase()} · ${TEN[S.ten][1].toLowerCase()} tension`}
+/* ---------- image to chart ---------- */
+function fromImage(img){const c=document.createElement("canvas");c.width=S.W;c.height=S.H;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,S.W,S.H);x.drawImage(img,0,0,S.W,S.H);const d=x.getImageData(0,0,S.W,S.H).data,px=[];for(let i=0;i<S.W*S.H;i++)px.push([d[i*4],d[i*4+1],d[i*4+2]]);
+  const k=S.pal.length,sorted=px.slice().sort((a,b)=>(a[0]+a[1]+a[2])-(b[0]+b[1]+b[2]));let cen=Array.from({length:k},(_,i)=>sorted[Math.floor((i+.5)/k*sorted.length)].slice()),as=new Array(px.length).fill(0);
+  for(let it=0;it<10;it++){px.forEach((p,i)=>{let b=0,bd=1e9;cen.forEach((q,j)=>{const dd=(p[0]-q[0])**2+(p[1]-q[1])**2+(p[2]-q[2])**2;if(dd<bd){bd=dd;b=j}});as[i]=b});cen=cen.map((q,j)=>{const m=px.filter((_,i)=>as[i]===j);return m.length?[0,1,2].map(t=>m.reduce((a,p)=>a+p[t],0)/m.length):q})}
+  const order=cen.map((q,j)=>j).sort((a,b)=>px.filter((_,i)=>as[i]===b).length-px.filter((_,i)=>as[i]===a).length),rank=[];order.forEach((j,n)=>rank[j]=n);S.pal=order.map(j=>"#"+cen[j].map(v=>Math.round(v).toString(16).padStart(2,"0")).join(""));
+  for(let r=0;r<S.H;r++)for(let c2=0;c2<S.W;c2++)G[idx(c2,r)]=rank[as[(S.H-1-r)*S.W+c2]]}
+/* ---------- saved ---------- */
+const SK="tapestry.saves",getS=()=>{try{return JSON.parse(localStorage.getItem(SK)||"{}")}catch(e){return{}}},putS=o=>{try{localStorage.setItem(SK,JSON.stringify(o));return true}catch(e){return false}};
+function saves(){const o=getS(),ks=Object.keys(o);$("svList").innerHTML=ks.length?ks.map(k=>`<li><span>${esc(k)}</span><button data-l="${esc(k)}">Load</button><button data-d="${esc(k)}">Delete</button></li>`).join(""):`<li class="note">Nothing saved yet.</li>`}
+/* ---------- events ---------- */
+const on=(id,ev,f)=>$(id).addEventListener(ev,f);
+on("tabs","click",e=>{const b=e.target.closest("[data-tab]");if(!b)return;document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x===b));document.querySelectorAll("[data-pane]").forEach(p=>p.hidden=p.dataset.pane!==b.dataset.tab)});
+on("cmp","click",e=>{const b=e.target.closest("[data-f]");if(b){S.carry=b.dataset.f;render()}});
+on("views","click",e=>{const b=e.target.closest("[data-v]");if(b){view=b.dataset.v;render()}});on("tools","click",e=>{const b=e.target.closest("[data-t]");if(!b)return;if(b.dataset.t==="clear"){G.fill(0);render();return}toolSel=b.dataset.t;controls()});
+["W","H"].forEach(id=>on(id,"change",()=>{const W=Math.max(4,Math.min(80,+$("W").value||S.W)),H=Math.max(4,Math.min(80,+$("H").value||S.H));resize(W,H);render()}));
+on("pal","click",e=>{if(e.target.id==="addC"){S.pal.push(["#2f7a3f","#8a3f8f","#e07a2b","#141414"][S.pal.length%4]);render();return}if(e.target.id==="delC"){const k=S.pal.length-1;S.pal.pop();for(let i=0;i<G.length;i++)if(G[i]===k)G[i]=0;cur=Math.min(cur,k-1);render();return}const i=e.target.dataset.i;if(i!==undefined&&e.target.tagName==="BUTTON"){cur=+i;controls()}});
+on("pal","input",e=>{const i=e.target.dataset.ci;if(i!==undefined){S.pal[+i]=e.target.value;const A=analyse();drawChart(A);drawFabric(A)}});on("pal","change",e=>{if(e.target.dataset.ci!==undefined)render()});
+on("preset","change",e=>{if(e.target.value){fillPreset(e.target.value);render()}});
+on("meth","change",e=>{S.meth=e.target.value;S.lean=METH[S.meth].lean;render()});on("hand","change",e=>{S.hand=e.target.value;S.start=S.hand==="right"?"rtl":"ltr";render()});on("start","change",e=>{S.start=e.target.value;render()});on("lean","input",e=>{S.lean=+e.target.value;render()});
+["sts","rows"].forEach(id=>on(id,"change",e=>{const v=+e.target.value;if(v>=4&&v<=60){S[id]=v;render()}}));on("ten","change",e=>{S.ten=e.target.value;render()});on("carry","change",e=>{S.carry=e.target.value;render()});on("lead","change",e=>{S.lead=+e.target.value;render()});on("zone","change",e=>{S.zone=e.target.value;render()});on("fl","input",e=>{S.fl=+e.target.value;render()});on("up","change",e=>{S.up=+e.target.value;render()});on("comp","change",e=>{S.comp=e.target.checked;render()});on("reps","change",e=>{S.reps=+e.target.value;render()});
+on("file","change",e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{fromImage(im);cur=1;$("upMsg").textContent=`Charted at ${S.W} × ${S.H} stitches in ${S.pal.length} colours. Change the chart size or the number of colours and upload again to redo it.`;render()};im.onerror=()=>{$("upMsg").textContent="That file isn't a picture this browser can open."};im.src=rd.result};rd.readAsDataURL(f);e.target.value=""});
+on("print","click",()=>window.print());
+on("svBtn","click",()=>{const n=$("svName").value.trim()||`Chart ${S.W} × ${S.H}`,o=getS();o[n]=JSON.stringify({S,G:Array.from(G)});$("svMsg").textContent=putS(o)?`Saved as "${n}" in this browser.`:"This browser won't store it.";$("svName").value="";saves()});
+on("svList","click",e=>{const o=getS(),l=e.target.dataset.l,d=e.target.dataset.d;if(l&&o[l]){const v=JSON.parse(o[l]);S=Object.assign(S,v.S);G=Uint8Array.from(v.G);cur=1;render();$("svMsg").textContent=`Loaded "${l}".`}if(d){delete o[d];putS(o);saves()}});
+const cs=$("chart");let painting=false;
+const cell=e=>{const m=cs.getScreenCTM(),p=cs.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(m.inverse()),c=Math.floor(q.x/10),r=S.H-1-Math.floor(q.y/10);return c>=0&&c<S.W&&r>=0&&r<S.H?[c,r]:null};
+function paint(e){if(S.comp&&!M().zig&&S.lean){$("cap").textContent="This is the corrected chart. Untick “Correct the lean” to edit.";return}const p=cell(e);if(!p)return;const[c,r]=p,v=toolSel==="erase"?0:cur;
+  if(toolSel==="fill"){const from=G[idx(c,r)];if(from===v)return;const st=[[c,r]];while(st.length){const[x,y]=st.pop();if(x<0||y<0||x>=S.W||y>=S.H||G[idx(x,y)]!==from)continue;G[idx(x,y)]=v;st.push([x+1,y],[x-1,y],[x,y+1],[x,y-1])}}else{if(G[idx(c,r)]===v)return;G[idx(c,r)]=v}
+  const A=analyse();drawChart(A);drawFabric(A)}
+cs.addEventListener("pointerdown",e=>{e.preventDefault();painting=true;try{cs.setPointerCapture(e.pointerId)}catch(err){}paint(e)});cs.addEventListener("pointermove",e=>{if(painting&&toolSel!=="fill")paint(e)});
+const stop=()=>{if(painting){painting=false;render()}};cs.addEventListener("pointerup",stop);cs.addEventListener("pointercancel",stop);
+fillPreset("Diamonds");render();
+}
+
+</script>
+<button id="dkT" type="button" style="background:#FFFFFF;color:#141414" aria-pressed="false">Dark view</button>
+<script>(function(){var b=document.getElementById("dkT"),K="dsgn.darkview",on=false;try{on=localStorage.getItem(K)==="1"}catch(e){}function set(v){on=v;document.documentElement.classList.toggle("dkv",v);b.textContent=v?"Light view":"Dark view";b.setAttribute("aria-pressed",v?"true":"false");try{localStorage.setItem(K,v?"1":"0")}catch(e){}}set(on);b.addEventListener("click",function(){set(!on)})})();</script>
+</body>
+</html>

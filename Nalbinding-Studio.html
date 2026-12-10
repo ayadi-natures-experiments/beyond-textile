@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nålbinding Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jura:wght@300;400;700&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE spec-sheet: institutional labels, exact method
+   IDEA type or pick a Hansen code and see the needle's path through the loops, step by step, with the fabric it makes
+   PICTURE night stage: loop strands as vertical bars, the needle path weaving over and under, the current step in Signal orange
+   COLOUR DSGN: paper/ink, night stages, one Signal orange accent
+   TYPE Jura display, Geist Mono labels and codes, Geist body
+   LAYOUT laptop: needle path and fabric side by side, code builder below, comparison grid; phone: stacked */
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{font:16px/1.55 Geist,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.05}
+h2{margin-bottom:12px}h3{margin-bottom:8px}
+.band{padding:clamp(20px,3vw,44px) max(5vw,16px)}
+.wrap{max-width:1320px;margin:0 auto}
+.lead{margin:10px 0 18px;color:var(--soft);max-width:72ch}
+.kicker{font-family:"Geist Mono",monospace;font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--soft);display:flex;justify-content:space-between;border-bottom:1px solid var(--ink);padding-bottom:6px;margin-bottom:18px}
+.kicker b{color:var(--accent);font-weight:500}
+.pair{display:grid;grid-template-columns:1.3fr 1fr;gap:12px;align-items:stretch}
+.stage{padding:12px;display:flex;flex-direction:column}
+.stage svg{display:block;width:100%;height:auto;max-height:60vh;flex:1}
+.cap{display:flex;justify-content:space-between;font-family:"Geist Mono",monospace;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#55554F;padding:0 2px 8px}
+.cap b{color:#141414;font-weight:500}
+.scrub{display:flex;gap:10px;align-items:center;padding-top:10px}
+.scrub input{flex:1;accent-color:#FF4F1F;min-height:44px}
+#stepSay{font-family:"Geist Mono",monospace;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:#141414;min-height:1.4em;margin:6px 2px 0}
+.controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:22px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:10px}
+label{display:flex;flex-direction:column;gap:4px}
+select,input,button{font-size:15px}
+select,input[type=number],input[type=text]{padding:8px 10px;min-height:44px}
+input[type=number]{width:5em}
+#code{font-size:20px!important;letter-spacing:.08em;width:100%}
+button{min-height:44px;padding:8px 14px;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px;margin:8px 0}
+.keys button{font-size:18px!important;padding:6px}
+.sub{font-size:14px;color:var(--soft);margin:0 0 8px}
+#title{font-family:Jura,sans-serif;font-weight:700;font-size:28px;text-transform:uppercase;margin:0}
+#hansen{font-family:"Geist Mono",monospace;font-size:14px;color:var(--soft);margin:2px 0 10px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(7em,1fr));gap:12px;margin:12px 0}
+.figs div{padding-top:6px}
+.figs b{display:block;font-size:20px;overflow-wrap:anywhere}
+ol.st{padding-left:1.4em;margin:0}ol.st li{margin-bottom:8px}
+.note{font-size:14px;color:var(--soft)}
+.compgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));border-top:1px solid var(--ink);border-left:1px solid var(--line)}
+.cc{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px;display:flex;flex-direction:column;gap:8px}
+.cc h3{font-size:15px!important;margin:0}
+.cc .code{font-family:"Geist Mono",monospace;font-size:13px;margin:0;color:var(--soft)}
+.cc svg.mini{display:block;width:100%;height:auto;background:#FFFFFF;max-height:200px}
+.cc dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:4px 0 0;font-size:13px}
+.cc dt{font-family:"Geist Mono",monospace;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--soft)}
+.cc dd{margin:0}
+.gg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px;align-items:start}
+.gg .row label{flex:1 1 11em}
+.gg .stage svg{max-height:520px}
+ul.gn{padding-left:1.1em;margin:8px 0;font-size:14px}ul.gn li{margin-bottom:6px}
+tr.quiet td{color:var(--soft)}tr[data-i]{cursor:pointer}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:6px 10px;border-bottom:1px solid;text-align:left;vertical-align:top}td.n{font-family:"Geist Mono",monospace;white-space:nowrap}
+.cc a{font-family:"Geist Mono",monospace;font-size:12px;text-transform:uppercase;letter-spacing:.06em;align-self:center}
+@media(max-width:1000px){.gg{grid-template-columns:1fr}}
+a.jump{font-family:"Geist Mono",monospace;font-size:13px;text-transform:uppercase;letter-spacing:.05em;border:1px solid var(--ink);border-radius:999px;padding:10px 16px;text-decoration:none}a.jump:hover{background:var(--ink);color:var(--bg)}
+#mLeg button{font-size:12px!important;min-height:36px;padding:6px 12px}
+#mDia{display:block;width:100%;height:auto;max-height:520px}#mHow b{color:#FF4F1F;font-weight:500}
+#gFields input.act{outline:2px solid #FF4F1F;outline-offset:1px}
+#px{position:fixed;inset:0;z-index:50;background:#FFFFFF;color:#141414;display:flex;flex-direction:column}
+.pxbar{display:flex;gap:6px;align-items:center;padding:12px 16px;border-bottom:1px solid rgba(237,237,234,.25);font-family:"Geist Mono",monospace;font-size:12px;letter-spacing:.06em}
+#px .pxbar button{border-color:#141414!important;color:#141414!important;background:transparent!important;min-width:44px}
+#px .pxbar button:hover{background:#141414!important;color:#FFFFFF!important}
+.pxbody{flex:1;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(320px,1fr);min-height:0}
+.pxscroll{overflow:auto;padding:16px;border-right:1px solid rgba(237,237,234,.25)}
+#pxSvg{display:block;margin:0 auto}
+.pxpat{overflow:auto;padding:22px 26px 40px;background:#FFFFFF;color:#141414}
+.pxpat h2{font-family:Jura,sans-serif;font-weight:700;text-transform:uppercase;font-size:26px;margin:0 0 4px}
+.pxpat .meta{font-family:"Geist Mono",monospace;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#55554f;margin:0 0 14px}
+.pxpat dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0 0 16px;font-size:14px;border-top:1px solid #141414;padding-top:10px}
+.pxpat dt{font-family:"Geist Mono",monospace;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#55554f;padding-top:2px}
+.pxpat dd{margin:0}
+.pxpat h3{font-family:Jura,sans-serif;font-weight:700;text-transform:uppercase;font-size:15px;letter-spacing:.06em;margin:18px 0 6px;border-bottom:1px solid #141414;padding-bottom:4px}
+.pxpat ol{list-style:none;padding:0;margin:0}
+.pxpat li{display:grid;grid-template-columns:7.5em 4em 1fr;gap:10px;padding:7px 6px;border-bottom:1px solid rgba(20,20,20,.15);font-size:14px;cursor:pointer}
+.pxpat li .r,.pxpat li .s{font-family:"Geist Mono",monospace;font-size:12.5px;white-space:nowrap}
+.pxpat li .s{color:#55554f}
+.pxpat li.on{background:#C8C8C5}
+.pxpat li.on .r{color:#E0461A;font-weight:600}
+.pxpat ul.nt{padding-left:1.1em;font-size:14px;margin:6px 0 0}
+@media(max-width:900px){.pxbody{grid-template-columns:1fr;grid-template-rows:45% 55%}.pxscroll{border-right:0;border-bottom:1px solid rgba(237,237,234,.25)}}
+@media print{body.pxprint>*:not(#px){display:none!important}body.pxprint #px{position:static;display:block;background:#fff;color:#000}body.pxprint .pxbar{display:none}body.pxprint .pxbody{display:block}body.pxprint .pxscroll{overflow:visible;border:0;background:#FFFFFF}body.pxprint .pxpat{overflow:visible}}
+[hidden]{display:none!important}
+.stage input[type=number]{color:#141414!important;border-color:#141414!important}
+@media(max-width:1000px){.controls{grid-template-columns:minmax(0,1fr)}.pair{grid-template-columns:1fr}}
+/* DSGN design system: paper/ink and night/chalk grounds, one Signal-orange accent,
+   Jura display, Geist Mono labels, Geist body; 0 corners, hairlines, no cards or shadows */
+:root{--ds-paper:#FFFFFF;--ds-ink:#141414;--ds-night:#FFFFFF;--ds-chalk:#141414;--ds-signal:#FF4F1F;--ds-signal-ink:#E0461A;--ds-marker:#C8C8C5;
+  --bg:light-dark(var(--ds-paper),var(--ds-night));--ink:light-dark(var(--ds-ink),var(--ds-chalk));--soft:light-dark(#55554f,#55554F);
+  --line:light-dark(rgba(20,20,20,.28),rgba(237,237,234,.24));--panel:transparent;--accent:var(--ds-signal);--warn:var(--ds-signal-ink)}
+body{background:var(--bg);color:var(--ink);font-family:Geist,system-ui,sans-serif}
+h1,h2,h3{font-family:Jura,"Geist Mono",sans-serif!important;font-weight:700!important;text-transform:uppercase;letter-spacing:.02em}
+h1{font-size:clamp(34px,4.6vw,52px)!important;line-height:1}
+h2{font-size:22px!important}
+h3{font-size:16px!important;letter-spacing:.06em}
+.lead,.note,.sub{font-family:Geist,system-ui,sans-serif}
+label{font-family:"Geist Mono",monospace;font-size:12px!important;text-transform:uppercase;letter-spacing:.06em;color:var(--soft)}
+button{font-family:"Geist Mono",monospace!important;font-size:13px!important;text-transform:uppercase;letter-spacing:.04em;border-radius:0!important;border:1px solid var(--ink)!important;transition:none}
+button:not([style*="background"]){background:transparent!important;color:var(--ink)!important}
+button:not([style*="background"]):hover,button.on:not([style*="background"]){background:var(--ink)!important;color:var(--bg)!important}
+.rep button.up{background:var(--ink)!important}
+button[style*="background"]{border-color:var(--line)!important}
+button[style*="background"].sel,button[style*="background"].on{outline:2px solid var(--ds-signal)!important;outline-offset:1px}
+.rr,.r,.ed{border-radius:0!important}
+.rr.sel,.r.sel{border-color:var(--ds-signal)!important;box-shadow:none!important}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:1px solid var(--ink)!important;outline-offset:2px!important}
+.chips button,.presets button,.tabs button{border-radius:999px!important}
+select,input[type=number],input[type=text],textarea{border-radius:0!important;border:1px solid var(--ink)!important;background:transparent!important;color:var(--ink)!important;font-family:"Geist Mono",monospace!important}
+select option{background:var(--bg);color:var(--ink)}
+.panel,.ed,.card,.gauge,.tplbox{border-radius:0!important;box-shadow:none!important}
+.panel{background:transparent!important;border:0!important;border-top:1px solid var(--ink)!important;padding:16px 0 0!important}
+.ed{background:transparent!important;border:1px solid var(--line)!important}
+.step{border-color:var(--line)!important}
+.card{background:transparent!important;border:1px solid var(--line)!important}
+th{font-family:"Geist Mono",monospace;font-size:11px;text-transform:uppercase;letter-spacing:.08em;background:var(--bg)!important;color:var(--soft)}
+th,td{border-color:var(--line)!important}
+tr.hi td{background:var(--ds-marker)!important;color:var(--ds-ink)}
+.figs div{border-top:1px solid var(--ink)!important}
+.figs b{font-family:Jura,sans-serif!important;font-weight:700!important}
+.figs span{font-family:"Geist Mono",monospace;font-size:11px!important;text-transform:uppercase;letter-spacing:.06em}
+.warn{font-family:"Geist Mono",monospace;font-size:12px!important;text-transform:uppercase;letter-spacing:.03em;color:var(--warn)!important}
+.band+.band{border-top:1px solid var(--line)!important}
+/* stages: always on night */
+.stage,.board,.cloth,.zoom{background:var(--ds-night)!important;border-radius:0!important;background-image:none!important;color:var(--ds-chalk)}
+.stage button:not([style*="background"]),.board button,.cloth button,.tools button,.stagebar button{border-color:var(--ds-chalk)!important;color:var(--ds-chalk)!important;background:transparent!important}
+.stage button:hover,.stage button.on,.tools button.on,.tools button:hover,.stagebar button.on,.stagebar button:hover{background:var(--ds-chalk)!important;color:var(--ds-night)!important}
+.readout,.status,.scrub{font-family:"Geist Mono",monospace;font-size:12px!important;text-transform:uppercase;letter-spacing:.05em;color:#55554F!important}
+.readout b,.status b{color:var(--ds-chalk)!important}
+.stage svg,.zoom svg,.board svg,.cloth svg{border-radius:0!important}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:2px}
+code{border-radius:0!important}
+.dot{border-radius:50%}
+
+
+/* ---- light theme and polish (v2) ---- */
+:root{color-scheme:only light;--rad:12px;--lift:0 1px 2px rgba(20,20,20,.05),0 8px 24px rgba(20,20,20,.07);--tint:#F5F5F2}
+html,body{background:#FFFFFF!important}
+.stage,.board,.cloth,.zoom{border:1px solid var(--line)!important;border-radius:var(--rad)!important;box-shadow:var(--lift);overflow:hidden}
+button{transition:background-color .15s,color .15s,box-shadow .15s,transform .08s;font-weight:500}
+button:not(.gt):active{transform:translateY(1px)}
+button:not([style*="background"]):not(.gt){border-radius:999px!important}
+button.go:not([style*="background"]),#genB:not([style*="background"]),#svBtn:not([style*="background"]),#buildB:not([style*="background"]){background:var(--ds-signal)!important;color:#FFFFFF!important;border-color:var(--ds-signal)!important;box-shadow:0 2px 10px rgba(255,79,31,.28)}
+button.go:not([style*="background"]):hover,#genB:not([style*="background"]):hover,#svBtn:not([style*="background"]):hover,#buildB:not([style*="background"]):hover{background:#C93A12!important;color:#FFFFFF!important;border-color:#C93A12!important}
+button:disabled{opacity:.45;box-shadow:none!important}
+select,input[type=number],input[type=text],textarea{border-radius:10px!important;background-color:#FFFFFF!important;border:1px solid rgba(20,20,20,.3)!important;color:var(--ds-ink)!important}
+select{appearance:none;-webkit-appearance:none;padding-right:38px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23141414' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 13px center!important}
+select:hover,input:hover{border-color:rgba(20,20,20,.55)!important}
+:focus-visible{outline:2px solid var(--ds-signal)!important;outline-offset:2px}
+.tabs,#tabs{background:var(--tint);border-radius:999px;padding:4px;gap:2px!important;border:0!important;display:flex;flex-wrap:wrap}
+.tabs button:not([style*="background"]),#tabs button:not([style*="background"]){border:0!important;flex:1 1 auto}
+.gt{border-radius:var(--rad)!important;overflow:hidden;transition:transform .12s,box-shadow .15s,border-color .15s!important;box-shadow:0 1px 2px rgba(20,20,20,.05)}
+.gt:hover{transform:translateY(-2px);box-shadow:var(--lift);border-color:#141414!important}
+.gt.on{border-color:var(--ds-signal)!important;box-shadow:0 0 0 2px var(--ds-signal)!important}
+.tw{border:1px solid var(--line);border-radius:var(--rad);overflow:auto;background:#FFFFFF}
+.tw table{margin:0}.tw tr:last-child td{border-bottom:0}.tw tbody tr:hover td,.tw tr:hover td{background:var(--tint)}
+details.about{border:1px solid var(--line);border-radius:var(--rad);padding:6px 14px;background:#FFFFFF}details.about[open]{padding-bottom:12px}
+details.about summary{font-weight:500;color:var(--ds-ink)!important}
+.band{background:#FFFFFF}
+h3.st{letter-spacing:.08em}
+.legend{color:#55554F!important}.legend .ki b{color:#141414!important}
+ol.rnds li{border-radius:8px}
+.note a,.sgh a,ul.src a{text-decoration-color:var(--ds-signal);text-underline-offset:3px}
+@media print{.stage,.board{box-shadow:none}}
+
+/* light v2b */
+.stage select,.stage .tools select,.tools select,.board select,.stagebar select{background-color:#FFFFFF!important;color:#141414!important;border:1px solid rgba(20,20,20,.3)!important}
+.stage input[type=number],.stage input[type=text]{background-color:#FFFFFF!important;color:#141414!important}
+
+/* dark view switch */
+html{background:#FFFFFF}
+html.dkv{filter:invert(1) hue-rotate(180deg)}
+html.dkv img,html.dkv canvas,html.dkv video,html.dkv input[type=color]{filter:invert(1) hue-rotate(180deg)}
+#dkT{position:fixed;right:14px;bottom:14px;z-index:90;min-height:40px;padding:8px 16px;border-radius:999px!important;border:1px solid #141414!important;font:500 12px "Geist Mono",ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;box-shadow:0 2px 10px rgba(20,20,20,.18)}
+@media print{#dkT{display:none!important}html.dkv{filter:none!important}}
+</style>
+</head>
+<body>
+<section class="band"><div class="wrap">
+<div class="kicker"><span>Translators · Looping</span><b>Nålbinding</b><span>Pattern №_05</span></div>
+<h1>Nålbinding studio</h1>
+<p class="lead">Plan real garments (mittens, socks, caps, pouches, cowls) from your measurements and swatch, see what was made in the past, and explore the stitches themselves. Pick a historic stitch or type its Hansen code, and watch the needle's path through the loops one step at a time: under, over, turn, back. See the fabric it makes, how it joins to the row below, its Finnish and Nordland numbers, and plain instructions. Compare stitches side by side.</p>
+<div class="chips" style="margin:-4px 0 16px"><a class="jump" href="#garm">Plan a garment ↓</a><a class="jump" href="#findsec">Historic finds ↓</a></div>
+<div class="pair">
+<div class="stage"><div class="cap"><span>Needle path</span><b>Loop strands · turn at /</b></div><svg id="path" role="img" aria-label="Needle path through the loops"></svg>
+<div class="scrub"><button id="play">Play</button><input id="step" type="range" min="0" max="5" aria-label="Step through the stitch"><span class="cap" style="padding:0" id="stepT"></span></div><p id="stepSay"></p></div>
+<div class="stage"><div class="cap"><span>Fabric, schematic</span><b>Join · <span style="color:#FF4F1F">front</span> / dashed back</b></div><svg id="fab" role="img" aria-label="Schematic of the fabric"></svg>
+<div class="row" style="margin:10px 0 0"><label for="rows" style="color:#55554F">Rows<input id="rows" type="number" min="2" max="10"></label><label for="sts" style="color:#55554F">Stitches<input id="sts" type="number" min="3" max="20"></label></div></div>
+</div>
+<div class="controls">
+<div>
+<h3>Historic stitches</h3>
+<div class="chips" id="lib"></div>
+</div>
+<div>
+<h3>Build a code</h3>
+<label for="code">Hansen code<input id="code" type="text" spellcheck="false" autocomplete="off"></label>
+<div class="keys" id="keys"><button data-k="U">U</button><button data-k="O">O</button><button data-k="/">/</button><button data-k="(">(</button><button data-k=")">)</button><button data-k="del" aria-label="Delete last">⌫</button><button data-k=":">:</button><button data-k=" ">space</button><button data-k="clr">Clear</button></div>
+<div class="row"><label for="conn">Connection<select id="conn"></select></label></div>
+<p class="sub" id="connHow"></p>
+<p class="warn" id="err"></p>
+<p class="sub">U: the needle goes under a loop strand. O: over it. /: the needle turns and comes back. A letter in brackets is a loop that is skipped.</p>
+</div>
+<div>
+<p id="title"></p><p id="hansen"></p>
+<p class="note" id="about"></p>
+<div class="figs" id="figs"></div>
+<p class="note" id="figNote"></p>
+</div>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px">
+<div><h2>How to work it</h2><ol class="st" id="steps"></ol><p class="note" style="margin-top:10px">Worked on the thumb, an O can feel like going under and a U like going over, depending on how the loops sit. The diagram shows them as written.</p></div>
+<div><h2>Reading the numbers</h2>
+<p class="note">Hansen's notation (Egon Hansen, 1987–1990) writes the yarn's course: U and O for each loop strand the needle passes, a slash where it turns, then the connection to the row below, such as F1 (front, through one loop) or F2 (front, through two). Finnish (Kaukonen) numbers count the loops held before the turn, such as 1+1 for Oslo or 2+2 for Finnish 2+2. Nordland's numbers count strands after the turn. Sources: <a href="https://en.neulakintaat.fi/hansens-notation-">Neulakintaat on Hansen's and Nordland's systems</a>, <a href="https://cs.vassar.edu/~capriest/nalebind.html">C. Priest-Dorman's nålbinding notes</a>, <a href="https://vakerrysta.blogspot.com/2017/10">Vakerrysta on telling stitches apart</a>, <a href="https://www.stringpage.com/naal/naalstitch.html">Stringpage</a>, and Andersson Lindberg's <a href="https://journals.oslomet.no/index.php/formakademisk/article/view/5419">study of connections</a>. The fabric view is a schematic for comparing density and joins, not a photo-real render.</p></div>
+</div></section>
+
+<section class="band" id="garm"><div class="wrap">
+<div class="kicker"><span>Garments</span><b>Plan a project</b><span>Mittens · socks · caps</span></div>
+<h2>Garment planner</h2>
+<p class="note" style="max-width:76ch">Nålbinding patterns are usually written as methods, not stitch counts, because yarn, stitch and everyone's thumb change the result. This planner follows the traditional methods and turns your measurements and your own swatch into a round-by-round plan, with an outline to check against as you go.</p>
+<div class="chips" id="gTabs" style="margin-top:12px"></div>
+<div class="gg">
+<div>
+<h3>Your measurements</h3>
+<div class="row" id="gFields"></div>
+<h3 style="margin-top:10px">Your swatch</h3>
+<div class="row" id="gGauge">
+<label for="gst">Stitch<select id="gst"></select></label>
+<label for="gs">Stitches per 10 cm<input id="gs" type="number" step="0.5" value="14"></label>
+<label for="gr">Rows per 10 cm<input id="gr" type="number" step="0.5" value="10"></label>
+<label for="gshr">Shrinks in wash, %<input id="gshr" type="number" step="1" value="5"></label>
+<label for="gw">Grams per 10 × 10 cm<input id="gw" type="number" step="0.5" value="9"></label>
+</div>
+<p class="sub">These starting numbers are only examples. Make a swatch in your stitch and yarn, measure it, wash and dry it, and measure and weigh it again. Dense fabric shrinks less than loose stitching.</p>
+<ul class="gn" id="gNotes"></ul>
+<p class="warn" id="gWarn"></p>
+</div>
+<div class="stage"><div class="cap"><span id="gCap">How to measure</span><b id="gStitch"></b></div>
+<div class="chips" id="gView" style="margin:0 0 8px"><button data-v="meas">Measurements</button><button data-v="out">Pattern</button></div>
+<svg id="mDia" role="img" aria-label="How to take each measurement"></svg><svg id="gDia" role="img" aria-label="Pattern chart, one bar per row" hidden></svg>
+<div class="chips" id="mLeg" style="margin:8px 0 0"></div>
+<div class="chips" id="pTools" hidden style="margin:8px 0 0"><button id="pExpand">Open full pattern ⤢</button></div>
+<p id="pHow" hidden style="color:#141414;font-size:14px;margin:8px 2px 0;min-height:3em"></p>
+<p id="mHow" style="color:#141414;font-size:14px;margin:8px 2px 0;min-height:3em"></p></div>
+</div>
+<div class="figs" id="gFigs" style="margin-top:16px"></div>
+<div class="card" style="max-height:560px;overflow:auto"><table><thead><tr><th>Row</th><th>Sts</th><th>Do</th></tr></thead><tbody id="gRows"></tbody></table></div>
+<div class="row" style="margin-top:10px"><button id="gCopy">Copy the plan</button><span class="note" id="gMsg"></span></div>
+<p class="note">Methods: top-down mittens with square or round tops, the thumb opening, the widened hand below the thumb and stepped-down edges follow <a href="https://www.en.neulakintaat.fi/58">Neulakintaat's mitten guide</a>; sock measurements, the +2.5 cm length, the heel slit, heel cup and toe decreases follow <a href="https://en.neulakintaat.fi/67">Neulakintaat's sock guide</a>; the thumb start is from <a href="https://en.neulakintaat.fi/61">its thumb page</a>. Round starts and crowns use the usual spiral increases (n stitches, then increase in every stitch, every second, every third…). Yarn is estimated from your swatch's weight and the garment's area. One reference point: a pair of fulled Norrtälje-technique socks, made large to allow for fulling, took <a href="https://lappone.blogspot.com/2011/07/nalbinding-2011.html?m=0">250 g of yarn</a>.</p>
+</div></section>
+
+<section class="band" id="findsec"><div class="wrap">
+<div class="kicker"><span>Historic finds</span><b>What was made</b><span>From museums and digs</span></div>
+<h2>Garments from the past</h2>
+<p class="note" style="max-width:76ch">Most surviving nålbinding is clothing, mainly mittens, socks and hats. Each find links to its source; "Plan one like this" loads the planner with that garment and stitch.</p>
+<div class="compgrid" id="finds"></div>
+</div></section>
+<section class="band"><div class="wrap">
+<div class="kicker"><span>Compare</span><b>Side by side</b><span>Up to 4</span></div>
+<div class="chips" id="cmpPick"></div>
+<div class="compgrid" id="cmp"></div>
+</div></section>
+<div id="px" hidden role="dialog" aria-modal="true" aria-label="Pattern, full screen"><div class="pxbar"><span id="pxTitle">YOUR PATTERN</span><span style="flex:1"></span><button id="pxOut" aria-label="Zoom out">−</button><button id="pxFit">Fit width</button><button id="pxIn" aria-label="Zoom in">+</button><button id="pxPrint">Print</button><button id="pxClose">Close ✕</button></div>
+<div class="pxbody"><div class="pxscroll" id="pxScroll"><svg id="pxSvg" role="img" aria-label="Pattern chart, enlarged"></svg></div>
+<article class="pxpat" id="pxPat" aria-label="Written pattern"></article></div></div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const CH="#141414",SOFT="#55554F",SIG="#FF4F1F",NIGHT="#FFFFFF";
+const SRC={neula:"https://en.neulakintaat.fi/hansens-notation-",vassar:"https://cs.vassar.edu/~capriest/nalebind.html",vak:"https://vakerrysta.blogspot.com/2017/10",string:"https://www.stringpage.com/naal/naalstitch.html",fin22:"https://en.neulakintaat.fi/44",twist:"https://www.en.neulakintaat.fi/fs-11-twist2x-f2",wiki:"https://en.wikipedia.org/wiki/Nalbinding",books:"https://en.neulakintaat.fi/books-about-nalbinding_",scribd:"https://www.scribd.com/document/542133025/nalbindning"};
+const LIB=[
+{name:"Danish",code:"O/UO",conn:"F2",src:"books",note:"The simplest of the common stitches: one pass back."},
+{name:"Oslo",code:"UO/UOO",conn:"F1",src:"vassar",note:"The usual beginner's stitch. Hald's type IIa; Finnish 1+1."},
+{name:"York",code:"UU/OOO",conn:"F2",src:"vassar",note:"Named after the Viking-age sock from Coppergate, York. Often confused with Oslo: both hold one loop round the thumb and one behind."},
+{name:"Mammen",code:"UOO/UUOO",conn:"F2",src:"vak",note:"Finnish 1+2. Denser than Oslo: one more pass each way."},
+{name:"Korgen",code:"UOO/UUOO",conn:"F1",src:"vak",note:"The same passes as Mammen, joined with F1 instead of F2."},
+{name:"UOOO/UUUOO",code:"UOOO/UUUOO",conn:"F1",src:"string",note:"One step further along from Oslo and Mammen: an extra loop each way."},
+{name:"Dalby",code:"UOU/OUOO",conn:"F2",src:"neula",note:"The needle changes from under to over within each pass, so the fabric looks different from the Oslo family."},
+{name:"Finnish 2+2",code:"UUOO/UUOOO",conn:"F1",src:"fin22",note:"The most common nålbinding stitch type in Finland."},
+{name:"Finnish 2+2+2 (Russian)",code:"UUOOUU/OOUUOOO",conn:"F1",src:"neula",note:"Kaukonen's 2+2+2. A thick, firm fabric."},
+{name:"Åsle",code:"U(U)O/UO:UO O",conn:"F1+1",src:"wiki",note:"Brackets mark a loop that is skipped. The connection passes loops that are not next to each other."},
+{name:"Oslo with extra twist",code:"UO/U/O/UOO",conn:"F2",src:"twist",note:"A modern variation (Rick Myers): the needle turns three times, adding a twist."}
+];
+const CONN={F1:"Through 1 loop of the row below, from the front.",F2:"Through 2 loops of the row below from the front: the next new one and the previous one (one new, one old).",B1:"Through 1 loop of the row below, from the back.",B2:"Through 2 loops of the row below, from the back.",M1:"Through the middle of 1 loop of the row below, between its strands.",M2:"Through the middle of 2 loops of the row below.","F1+1":"From the front through 1 loop, then 1 more that is not next to it (the loops passed are not neighbours).","M1+F1":"Through the middle of one loop and the front of the next."};
+let S={code:"UO/UOO",conn:"F1",name:"Oslo",step:99,rows:4,sts:9,cmp:["Oslo","Mammen","Finnish 2+2"]};
+
+/* ---------- parse ---------- */
+function parse(code){const toks=[];const s=String(code||"").toUpperCase();let i=0;
+  while(i<s.length){const c=s[i];
+    if(c==="U"||c==="O"){toks.push({t:"x",v:c,skip:false});i++}
+    else if(c==="("){const m=s.slice(i).match(/^\(([UO]+)\)/);if(m){[...m[1]].forEach(v=>toks.push({t:"x",v,skip:true}));i+=m[0].length}else i++}
+    else if(c==="/"){toks.push({t:"turn"});i++}
+    else if(c===":"){toks.push({t:"colon"});i++}
+    else i++}
+  const passes=[[]];toks.forEach(t=>{if(t.t==="turn")passes.push([]);else passes[passes.length-1].push(t)});
+  const ok=toks.some(t=>t.t==="turn")&&passes.every(p=>p.some(t=>t.t==="x"));
+  return{toks,passes,ok}}
+const runs=str=>{const out=[];[...str].forEach(c=>{const l=out[out.length-1];if(l&&l.c===c)l.n++;else out.push({c,n:1})});return out};
+function stats(code,conn){const P=parse(code);if(!P.ok)return null;const L=P.passes.map(p=>p.filter(t=>t.t==="x").map(t=>t.v).join(""));
+  const before=L[0],after=L[L.length-1];const kauk=runs(before).map(r=>r.n).join("+");
+  let nd=runs(after).map(r=>r.n);
+  const nord=`${after.length+1}(${nd.join("")})`;const cross=L.join("").length;
+  return{before,after,kauk,nord,cross,turns:P.passes.length-1,simple:P.passes.length===2&&!P.toks.some(t=>t.skip||t.t==="colon")}}
+
+/* ---------- needle path diagram ---------- */
+function pathModel(code){const P=parse(code);const segs=[];let pos=0,dir=1,level=0;const cross=[];
+  P.passes.forEach((pass,pi)=>{pass.forEach(t=>{if(t.t==="colon"){cross.push({colon:true,pos,level});return}cross.push({pos,level,v:t.v,skip:t.skip,dir});pos+=dir});
+    if(pi<P.passes.length-1){pos-=dir;dir=-dir;level++}});
+  const ps=cross.filter(c=>!c.colon).map(c=>c.pos);return{cross,min:Math.min(...ps),max:Math.max(...ps),levels:level+1,P}}
+function drawPath(code,step,small){const M=pathModel(code);if(!M.P.ok)return{svg:`<text x="10" y="30" fill="${SOFT}" font-size="12" font-family="Geist Mono,monospace">ENTER A CODE WITH A / TURN</text>`,vb:"0 0 300 60",n:0};
+  const dx=small?26:44,dy=small?26:40,padX=small?26:60,padY=small?22:46;const n=M.max-M.min+1;const W=padX*2+(n-1)*dx,H=padY*2+(M.levels-1)*dy+(small?10:24);
+  const X=p=>padX+(M.max-p)*dx, Y=l=>padY+l*dy;// first pass runs right→left on screen
+  let strands="",under="",lab="";
+  for(let p=M.min;p<=M.max;p++){const x=X(p);strands+=`<line x1="${x}" y1="${padY-dy*0.55}" x2="${x}" y2="${Y(M.levels-1)+dy*0.55}" stroke="${SOFT}" stroke-width="${small?2:3}" stroke-linecap="round"/>`;
+    if(!small)lab+=`<text x="${x}" y="${padY-dy*0.75}" text-anchor="middle" font-size="10" fill="${SOFT}" font-family="Geist Mono,monospace">${p<0?"new":"L"+(p+1)}</text>`}
+  const pts=[];const xs=M.cross.filter(c=>!c.colon);
+  // build path: start left of first crossing, pass each crossing, turn arcs at ends
+  let d="";xs.forEach((c,i)=>{const x=X(c.pos),y=Y(c.level);const sx=c.dir>0?-1:1;// screen direction: dir>0 moves left on screen
+    if(i===0){d+=`M${x+dx*0.6*(c.dir>0?1:-1)} ${y}`}
+    const prev=xs[i-1];if(prev&&prev.level!==c.level){const px=X(prev.pos),py=Y(prev.level);const ex=px+(prev.dir>0?-1:1)*dx*0.55;d+=`L${ex} ${py}C${ex+(prev.dir>0?-1:1)*dx*0.6} ${py} ${ex+(prev.dir>0?-1:1)*dx*0.6} ${y} ${ex} ${y}`}
+    d+=`L${x} ${y}`;if(i===xs.length-1)d+=`L${x+(c.dir>0?-1:1)*dx*0.7} ${y}`});
+  // per-crossing over/under: under = redraw strand piece on top
+  const shown=Math.min(step,xs.length);
+  xs.forEach((c,i)=>{const x=X(c.pos),y=Y(c.level);const on=i<shown;
+    if(c.v==="U")under+=`<line x1="${x}" y1="${y-8}" x2="${x}" y2="${y+8}" stroke="${NIGHT}" stroke-width="${small?7:9}"/><line x1="${x}" y1="${y-9}" x2="${x}" y2="${y+9}" stroke="${SOFT}" stroke-width="${small?2:3}" stroke-linecap="round"/>`;
+    if(!small)lab+=`<text x="${x+ (c.dir>0?-1:1)*dx*0.28}" y="${y-8}" text-anchor="middle" font-size="12" font-weight="600" fill="${on?(i===shown-1?SIG:CH):SOFT}" font-family="Geist Mono,monospace">${c.skip?"("+c.v+")":c.v}</text>`;
+    if(c.skip)under+=`<circle cx="${x}" cy="${y}" r="${small?5:7}" fill="none" stroke="${SOFT}" stroke-dasharray="2 2"/>`});
+  M.cross.filter(c=>c.colon).forEach(c=>{const x=X(c.pos)+dx*0.5;lab+=`<text x="${x}" y="${Y(c.level)+4}" font-size="14" fill="${SOFT}" text-anchor="middle">:</text>`});
+  // progress: full path faint, then the walked part bright (approx by dash)
+  const svg=`${strands}<path id="pp" d="${d}" fill="none" stroke="${CH}" stroke-opacity=".25" stroke-width="${small?2.4:3.4}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${CH}" stroke-width="${small?2.4:3.4}" stroke-linecap="round" stroke-linejoin="round" class="walk" data-frac="${xs.length?shown/xs.length:1}"/>${under}${lab}`+
+    (small?"":`<text x="${X(M.max)+dx*0.4}" y="${H-8}" font-size="10" fill="${SOFT}" font-family="Geist Mono,monospace" text-anchor="start">OLDEST LOOP →</text>`);
+  return{svg,vb:`0 0 ${W} ${H}`,n:xs.length}}
+function applyWalk(svg){svg.querySelectorAll(".walk").forEach(p=>{let L=0;try{L=p.getTotalLength()}catch(e){}if(!L)return;const f=+p.dataset.frac;p.style.strokeDasharray=`${L*f} ${L}`})}
+
+/* ---------- fabric schematic ---------- */
+function drawFabric(code,conn,rows,sts){const st=stats(code,conn);if(!st)return{svg:"",vb:"0 0 10 10"};
+  const back=st.before.length,fwd=st.after.length;const sw=16+back*3,rh=22+fwd*1.6;const pad=20;const W=pad*2+sts*sw+sw,H=pad*2+rows*rh;let h="";
+  const F=/^F/.test(conn),B=/^B/.test(conn),Mid=/^M/.test(conn);const two=/2/.test(conn)||/\+1/.test(conn);
+  for(let r=0;r<rows;r++){const y=H-pad-r*rh;const off=(r%2)*sw*0.5;
+    for(let i=0;i<sts;i++){const x=pad+off+i*sw;const w=sw*(1+back*0.45),hgt=rh*0.9;
+      // loop body: strands = number of over-passes in return pass, slanted
+      const k=Math.max(2,Math.min(6,(st.after.match(/O/g)||[]).length+1));
+      for(let j=0;j<k;j++){const t=j/(k-1)-0.5;const sx=x+t*sw*0.5;h+=`<path d="M${sx-w*0.25} ${y}C${sx-w*0.3} ${y-hgt*0.7} ${sx+w*0.35} ${y-hgt*0.95} ${sx+w*0.4} ${y-hgt*0.4}" fill="none" stroke="${CH}" stroke-opacity="${0.5+0.5*(j%2)}" stroke-width="1.5"/>`}
+      if(st.turns>1)h+=`<circle cx="${x+w*0.1}" cy="${y-hgt*0.55}" r="2.2" fill="none" stroke="${CH}" stroke-width="1.2"/>`;
+      if(r>0){const ly=y+2;const targets=two?[-0.25,0.25]:[0];targets.forEach(t=>{const tx=x+t*sw;h+=`<path d="M${tx} ${y-hgt*0.15}L${tx-sw*0.15} ${ly+rh*0.35}" stroke="${F?SIG:B?SOFT:CH}" stroke-width="${F?1.6:1.3}" ${B?'stroke-dasharray="2 2"':Mid?'stroke-dasharray="5 2"':""} fill="none"/>`})}}}
+  return{svg:h,vb:`0 0 ${W} ${H}`}}
+
+/* ---------- instructions ---------- */
+function steps(code,conn){const P=parse(code);if(!P.ok)return[];const out=[];let loopN=1;
+  P.passes.forEach((pass,pi)=>{const xs=pass.filter(t=>t.t==="x");const words=xs.map(t=>(t.skip?"skip ":"")+(t.v==="U"?"under":"over")).join(", ");
+    out.push(pi===0?`Pass the needle ${words}: ${xs.length} loop strand${xs.length>1?"s":""}, starting with the loop round your thumb.`:`${pi===P.passes.length-1?"Turn and come back":"Turn again"}: ${words}.`)});
+  out.push("Draw the yarn through and tighten, leaving the new loop round your thumb.");
+  out.push(`Connect to the row below (${conn}): ${CONN[conn]||"as your source describes."}`);
+  return out}
+
+/* ---------- UI ---------- */
+function render(){const st=stats(S.code,S.conn);
+  const D=drawPath(S.code,S.step,false);const svg=$("path");svg.setAttribute("viewBox",D.vb);svg.innerHTML=D.svg;applyWalk(svg);
+  $("step").max=D.n;$("step").value=Math.min(S.step,D.n);$("stepT").textContent=D.n?`${Math.min(S.step,D.n)} / ${D.n}`:"";
+  const F=drawFabric(S.code,S.conn,S.rows,S.sts);$("fab").setAttribute("viewBox",F.vb);$("fab").innerHTML=F.svg;
+  $("code").value=S.code;$("conn").value=S.conn;
+  $("lib").innerHTML=LIB.map(s=>`<button class="${S.name===s.name?"on":""}" data-lib="${esc(s.name)}">${esc(s.name)}</button>`).join("");
+  const li=LIB.find(s=>s.name===S.name&&s.code===S.code&&s.conn===S.conn);
+  $("title").textContent=li?li.name:"Your stitch";
+  $("hansen").textContent=`${S.code} ${S.conn}`;
+  $("err").textContent=parse(S.code).ok?"":"A stitch needs at least one / where the needle turns, with passes on both sides.";
+  const fg=(v,l)=>`<div><b>${esc(v)}</b><span>${l}</span></div>`;
+  $("figs").innerHTML=st?fg(`${S.code} ${S.conn}`,"Hansen")+fg(st.simple?st.nord:"n/a","Nordland")+fg(st.kauk,"Finnish (Kaukonen)")+fg(st.cross,"loop strands crossed")+fg(st.turns,`turn${st.turns>1?"s":""}`):"";
+  $("figNote").textContent=st&&!st.simple?"Nordland's numbers only cover stitches with one turn and no skipped loops, so none is given here.":"Nordland's number is given as for an F1 connection; one source lowers its last digit by one for F2, others don't. His system can also give one number to different stitches, so Hansen's code is the one to share.";
+  $("about").innerHTML=li?`${esc(li.note)} <a href="${SRC[li.src]}">Source</a>`:"A stitch of your own. Check it on a short chain before a whole project.";
+  $("steps").innerHTML=steps(S.code,S.conn).map(t=>`<li>${esc(t)}</li>`).join("");
+  $("connHow").textContent=CONN[S.conn]||"";
+  compare()}
+function compare(){const sel=S.cmp.map(n=>LIB.find(s=>s.name===n)).filter(Boolean);
+  $("cmpPick").innerHTML=LIB.map(s=>`<button class="${S.cmp.includes(s.name)?"on":""}" data-cmp="${esc(s.name)}">${esc(s.name)}</button>`).join("");
+  $("cmp").innerHTML=sel.map(s=>{const st=stats(s.code,s.conn);const D=drawPath(s.code,99,true),F=drawFabric(s.code,s.conn,3,6);
+    return`<article class="cc"><h3>${esc(s.name)}</h3><p class="code">${esc(s.code)} ${esc(s.conn)}</p><svg viewBox="${D.vb}" class="mini">${D.svg}</svg><svg viewBox="${F.vb}" class="mini">${F.svg}</svg>
+<dl><dt>Strands crossed</dt><dd>${st.cross}</dd><dt>Finnish</dt><dd>${esc(st.kauk)}</dd><dt>Nordland</dt><dd>${st.simple?esc(st.nord):"n/a"}</dd></dl></article>`}).join("");
+  document.querySelectorAll("#cmp svg").forEach(applyWalk)}
+$("lib").addEventListener("click",e=>{const n=e.target.dataset.lib;if(!n)return;const s=LIB.find(x=>x.name===n);S.name=s.name;S.code=s.code;S.conn=s.conn;S.step=99;render()});
+$("code").addEventListener("input",e=>{S.code=e.target.value.replace(/[^UOuo/():\s]/g,"").toUpperCase();S.name=null;S.step=99;render()});
+$("conn").addEventListener("change",e=>{S.conn=e.target.value;S.name=LIB.find(s=>s.code===S.code&&s.conn===S.conn)?.name||null;render()});
+$("keys").addEventListener("click",e=>{const k=e.target.dataset.k;if(!k)return;if(k==="del")S.code=S.code.slice(0,-1);else if(k==="clr")S.code="";else S.code+=k;S.name=null;S.step=99;render()});
+$("step").addEventListener("input",e=>{S.step=+e.target.value;const D=drawPath(S.code,S.step,false);$("path").innerHTML=D.svg;applyWalk($("path"));$("stepT").textContent=`${S.step} / ${D.n}`;
+  const xs=pathModel(S.code).cross.filter(c=>!c.colon);const c=xs[S.step-1];$("stepSay").textContent=c?`Step ${S.step}: ${c.skip?"skip, ":""}${c.v==="U"?"under":"over"} ${c.pos<0?"the new loop":"loop "+(c.pos+1)}.`:""});
+let timer=null;$("play").addEventListener("click",()=>{if(timer){clearInterval(timer);timer=null;$("play").textContent="Play";return}const n=+$("step").max;S.step=0;$("play").textContent="Stop";
+  timer=setInterval(()=>{S.step++;$("step").value=S.step;$("step").dispatchEvent(new Event("input"));if(S.step>=n){clearInterval(timer);timer=null;$("play").textContent="Play"}},650)});
+$("rows").addEventListener("change",e=>{const v=+e.target.value;if(v>=2&&v<=10){S.rows=v;render()}});
+$("sts").addEventListener("change",e=>{const v=+e.target.value;if(v>=3&&v<=20){S.sts=v;render()}});
+$("cmpPick").addEventListener("click",e=>{const n=e.target.dataset.cmp;if(!n)return;S.cmp=S.cmp.includes(n)?S.cmp.filter(x=>x!==n):[...S.cmp,n].slice(-4);compare()});
+$("conn").innerHTML=Object.keys(CONN).map(k=>`<option>${k}</option>`).join("");
+$("rows").value=S.rows;$("sts").value=S.sts;
+render();
+}
+
+
+/* ===================================================== GARMENTS */
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const f1=n=>(Math.round(n*10)/10).toLocaleString();
+const CH="#141414",SOFT="#55554F",SIG="#FF4F1F";
+const N=(id)=>+$(id).value;
+const STITCHES={"Oslo (UO/UOO F1)":"UO/UOO F1","York (UU/OOO F2)":"UU/OOO F2","Mammen (UOO/UUOO F2)":"UOO/UUOO F2","Finnish 2+2 (UUOO/UUOOO F1)":"UUOO/UUOOO F1","Dalby (UOU/OUOO F2)":"UOU/OUOO F2","Åsle (U(U)O/UO:UO O F1+1)":"U(U)O/UO:UO O F1+1"};
+const G={
+mitten:{name:"Mitten, top down",fields:[["hc","Hand round the knuckles, cm",19],["hl","Wrist to middle fingertip, cm",18.5],["tw","Wrist to thumb fork, cm",6.5],["tl","Thumb length, cm",6.5],["cuff","Cuff below wrist, cm",6]],opts:[["top","Top",["Square","Round"]],["cuffshape","Cuff",["Straight","Widening","Bell"]]]},
+sock:{name:"Sock, ankle to toe",fields:[["A","A: round heel and front of ankle, cm",31],["B","B: round the instep, cm",23],["C","C: round the toe joints, cm",22],["fl","Foot length, standing, cm",24],["leg","Cuff (leg) height, cm",8],["toe","Toe section, cm",5]],opts:[]},
+hat:{name:"Cap, crown down",fields:[["hc","Head circumference, cm",56],["depth","Crown to brim, cm",19],["ease","Ease, cm (negative = snug)",-1]],opts:[["sect","Increase sections",["Auto","6","8","10","12","15"]]]},
+pouch:{name:"Pouch, base up",fields:[["dia","Base diameter, cm",10],["depth","Depth, cm",12]],opts:[["sect","Increase sections",["Auto","6","8","10"]]]},
+cowl:{name:"Cowl or headband",fields:[["circ","Circumference, cm",60],["ht","Height, cm",20],["ease","Ease, cm",0]],opts:[]}
+};
+let cur="mitten",sel=-1;
+function gauge(){return{sx:N("gs")/10,ry:N("gr")/10,shr:N("gshr")/100,gw:N("gw")}}
+// shrinkage: work bigger so washed size fits
+const pre=(cm,g)=>cm/(1-g.shr);
+function fieldsUI(){const g=G[cur];
+  $("gFields").innerHTML=g.fields.map(([k,l,v])=>`<label for="f_${k}">${esc(l)}<input id="f_${k}" type="number" step="0.5" value="${v}"></label>`).join("")+g.opts.map(([k,l,os])=>`<label for="f_${k}">${esc(l)}<select id="f_${k}">${os.map(o=>`<option>${o}</option>`).join("")}</select></label>`).join("");
+  document.querySelectorAll("#gTabs button").forEach(b=>b.classList.toggle("on",b.dataset.g===cur))}
+const F=k=>{const el=$("f_"+k);return el.tagName==="SELECT"?el.value:+el.value};
+
+/* ---------- planners: return {rows:[{r,sts,txt,part}], shape:{...}, area cm2, notes:[]} ---------- */
+function planMitten(g){
+  const circ=pre(F("hc")+1.5,g),len=pre(F("hl"),g),tw=pre(F("tw"),g),tl=pre(F("tl"),g),cuff=pre(F("cuff"),g);
+  const T=Math.round(circ*g.sx);const square=F("top")==="Square";
+  const chainCm=square?Math.min(9,Math.max(7,circ/2-1.5)):Math.min(5,Math.max(3,circ/2*0.35));const c=Math.max(3,Math.round(chainCm*g.sx));
+  const rows=[];let r=0,sts=2*c+2;
+  rows.push({r:"Start",sts:c,part:"top",txt:`Chain of ${c} stitches (about ${f1(chainCm)} cm). Pivot at the end and work back along the bottom edge of the chain, then carry on clockwise in a spiral.`});
+  r=1;rows.push({r,sts,part:"top",txt:"First round round both sides of the chain."});
+  const perSide=square?3:5;let first=true;
+  while(sts<T){const inc=square?Math.min(perSide,Math.ceil((T-sts)/2)):(first?5:1);sts=Math.min(T,sts+2*inc);r++;rows.push({r,sts,part:"top",txt:`Increase ${inc} at each side (${2*inc} in the round).`});first=false;if(r>200)break}
+  const topRows=r;const rowsToThumb=Math.max(1,Math.round((len-tw)*g.ry)-topRows);
+  for(let i=0;i<rowsToThumb;i++){r++;rows.push({r,sts,part:"hand",txt:i===0?"Work even, one stitch into each stitch of the round below. Check the width against your hand now and then.":""})}
+  const open=Math.max(4,Math.round(Math.min(5.5,Math.max(3,4*(F("hc")/19)))*g.sx));const widen=Math.max(2,Math.round(g.sx*0.5));
+  r++;rows.push({r,sts:sts+widen,part:"thumb",txt:`Thumb opening: work ${open} stitches without connecting them to the round below (about ${f1(open/g.sx)} cm), then connect again. Make this chain ${widen} stitches longer than the gap so the hand widens below the thumb.`});sts+=widen;
+  const rowsWrist=Math.max(1,Math.round(tw*g.ry));for(let i=0;i<rowsWrist;i++){r++;rows.push({r,sts,part:"palm",txt:i===0?"Work even to the wrist.":""})}
+  const cuffRows=Math.max(1,Math.round(cuff*g.ry));const shape=F("cuffshape");
+  for(let i=0;i<cuffRows;i++){r++;let txt="",d=0;
+    if(shape==="Widening"&&i%2===1){d=2;txt="Increase 1 at each side."}
+    if(shape==="Bell"){if(i<2){d=-1;txt="Decrease 1 just below the thumb line (pulls the cuff in)."}else if(i%2===0){d=2;txt="Increase 1 at each side for the bell."}}
+    sts+=d;rows.push({r,sts,part:"cuff",txt:txt||(i===0?"Cuff: work even.":"")})}
+  r++;rows.push({r,sts,part:"edge",txt:"Finish the edge: pull the last stitches smaller and pick up fewer loops behind the thumb, stepping the stitch down a couple of stitches at a time (for example 1+3, then 1+2, 1+1, 1+0), then sew over the edge and weave in on the reverse."});
+  const thumbSts=Math.round(2*open*0.95);const thumbRows=Math.max(2,Math.round(tl*g.ry));
+  const thumb=[{r:"T1",sts:thumbSts,part:"thumbx",txt:`Thumb: start at one edge of the opening, working round the opening (top and bottom edges): about ${thumbSts} stitches. Some start at the upper edge so the first sloped row doesn't show.`}];
+  for(let i=2;i<=thumbRows;i++)thumb.push({r:"T"+i,sts:thumbSts,part:"thumbx",txt:i===2?"Work even round the thumb.":""});
+  thumb.push({r:"T"+(thumbRows+1),sts:Math.ceil(thumbSts/2),part:"thumbx",txt:"Close the tip: decrease every second stitch until a fingertip-sized opening remains, then sew it shut."});
+  const area=circ*(len+cuff)+2*open/g.sx*tl;
+  return{rows:rows.concat(thumb),area,shape:{type:"mitten",circ,len,tw,tl,cuff,open:open/g.sx,square,chainCm,shape},notes:["Make both mittens at once and count the stitches in both foundation rows, so the pair matches.","Nålbinding stretches lengthwise and narrows widthwise: try it on every few rows.",`Target ${T} stitches round the hand (${f1(F("hc"))} cm plus 1.5 cm ease${g.shr?`, plus ${Math.round(g.shr*100)}% for shrinkage`:""}).`]}}
+function planSock(g){
+  const A=pre(F("A")+1,g),B=pre(F("B")+1,g),C=pre(F("C")+1,g),SL=pre(F("fl")+2.5,g),leg=pre(F("leg"),g),toe=pre(F("toe"),g);
+  const rows=[];let r=0;const a=Math.round(A*g.sx),b=Math.round(B*g.sx),c=Math.round(C*g.sx);
+  rows.push({r:"Start",sts:a,part:"leg",txt:`Chain of ${a} stitches (${f1(A)} cm), long enough to slide over the heel without stretching. Join into a ring without twisting.`});
+  const legRows=Math.max(2,Math.round(leg*g.ry));for(let i=1;i<=legRows;i++){r++;rows.push({r,sts:a,part:"leg",txt:i===1?"Work the cuff even. It often tightens a little after 2 or 3 rounds.":""})}
+  const slit=Math.round(a/2)+4;r++;rows.push({r,sts:a,part:"heelslit",txt:`Heel opening: ${slit} stitches left unconnected (just over half the round, plus a couple of stitches at each end), like a thumb opening.`});
+  let sts=a;while(sts>b){const d=Math.min(4,sts-b);r++;sts-=d;rows.push({r,sts,part:"instep",txt:`Narrow to the instep: decrease ${d/2|0||1} at each side.`});if(r>400)break}
+  const toeStart=SL-toe;const heelDepth=Math.max(4,A*0.18);const footRows=Math.max(2,Math.round((toeStart-heelDepth)*g.ry));
+  for(let i=0;i<footRows;i++){const t=i/Math.max(1,footRows-1);const target=Math.round(b+(c-b)*t);if(target!==sts){sts=target}r++;rows.push({r,sts,part:"foot",txt:i===0?`Work the foot even${c!==b?`, easing from ${b} to ${c} stitches towards the toe joints`:""}. Try it on every couple of rows.`:""})}
+  const tall=1/g.ry>1/g.sx;r++;rows.push({r,sts,part:"toe",txt:`Toe: start decreasing once the little toe is covered. Your rows are ${tall?"tall, so decrease every stitch":"shallow, so decrease every second stitch"}.`});
+  while(sts>Math.max(4,Math.round(3*g.sx))){sts=tall?Math.ceil(sts/2):Math.ceil(sts*2/3);r++;rows.push({r,sts,part:"toe",txt:""})}
+  r++;rows.push({r,sts,part:"toe",txt:"Close: a few sewing stitches, or thread a thin darning needle through the last loops, pull up and secure."});
+  // heel cup
+  let hs=slit*2;const heel=[{r:"H1",sts:hs,part:"heel",txt:`Heel cup (do this before the toe): start in the slit as for a thumb and spiral round it: about ${hs} stitches. No corner decreases for the first row or two.`},{r:"H2",sts:hs,part:"heel",txt:""}];let k=3,per=4;
+  while(hs/g.sx>8){hs-=2*per;heel.push({r:"H"+k,sts:hs,part:"heel",txt:k===3?"Decrease 4 at each corner, on both sides of an imagined corner line, so the cup keeps its shape.":k===5?"Now decrease 5 to 7 at each corner.":""});k++;if(k>=5)per=6;if(k>60)break}
+  heel.push({r:"H"+k,sts:Math.ceil(hs/2),part:"heel",txt:"About 4 cm of opening left: decrease every stitch, then close as for the toe. If the cup is too shallow the sock will be tight over the instep: undo a few rows and decrease less."});
+  const area=A*leg+((B+C)/2)*SL+A*heelDepth;
+  return{rows:rows.concat(heel),area,shape:{type:"sock",A,B,C,SL,leg,toe,heelDepth},notes:["Sock length is foot length plus 2.5 cm (2 cm for small children, more for large men's socks). Circumferences have about 1 cm ease.","Do the heel before the toe: the heel cup changes the final size, and you can still adjust the foot after it."]}}
+function circleRounds(T,g,sectSel){const auto=Math.round(2*Math.PI*g.sx/g.ry);const n=sectSel==="Auto"?Math.max(5,Math.min(16,auto)):+sectSel;const rows=[];let k=1,sts=n;
+  rows.push({r:"Start",sts:n,part:"crown",txt:`Round start: ${n} stitches into a small closed loop.`});
+  while(sts<T){k++;const nx=Math.min(T,n*k);const every=k-1;rows.push({r:k,sts:nx,part:"crown",txt:nx<n*k?`Increase ${nx-sts} evenly to reach ${T}.`:every===1?"Increase in every stitch (2 into each).":`Increase in every ${every===2?"second":every===3?"third":every+"th"} stitch.`});sts=nx;if(k>200)break}
+  return{rows,n,auto,sts,k}}
+function planHat(g){const circ=pre(F("hc")+F("ease"),g),depth=pre(F("depth"),g);const T=Math.round(circ*g.sx);const C=circleRounds(T,g,F("sect"));let r=C.k;const rows=C.rows;
+  const crownH=C.k/g.ry;const even=Math.max(1,Math.round((depth-crownH)*g.ry));for(let i=0;i<even;i++){r++;rows.push({r,sts:T,part:"side",txt:i===0?"Work even, one into each stitch, down to the brim.":""})}
+  r++;rows.push({r,sts:T,part:"edge",txt:"Brim: finish as for a cuff, stepping the stitch down a couple of stitches at a time, then sew over the edge."});
+  return{rows,area:circ*depth,shape:{type:"hat",circ,depth,crownH},notes:[`${C.n} increase sections${C.n===Math.max(5,Math.min(16,C.auto))?" (worked out from your gauge so the crown lies flat)":""}: more sections give a flatter, beret-like top; fewer, a pointed cap.`,`Target ${T} stitches round the head.`]}}
+function planPouch(g){const dia=pre(F("dia"),g),depth=pre(F("depth"),g);const T=Math.round(Math.PI*dia*g.sx);const C=circleRounds(T,g,F("sect"));let r=C.k;const rows=C.rows;
+  const even=Math.max(1,Math.round(depth*g.ry));for(let i=0;i<even;i++){r++;rows.push({r,sts:T,part:"side",txt:i===0?"Work even up the sides.":i===even-3?"Leave a few eyelets for a drawstring: skip connecting 2 stitches, every 6 or so.":""})}
+  r++;rows.push({r,sts:T,part:"edge",txt:"Finish the edge and thread a cord through."});
+  return{rows,area:Math.PI*dia*dia/4+Math.PI*dia*depth,shape:{type:"pouch",dia,depth,crownH:C.k/g.ry},notes:["A pouch is a good first project: rounds, increases and an edge, with nothing to fit."]}}
+function planCowl(g){const circ=pre(F("circ")+F("ease"),g),ht=pre(F("ht"),g);const T=Math.round(circ*g.sx);const rows=[{r:"Start",sts:T,part:"side",txt:`Chain of ${T} stitches (${f1(circ)} cm). Join into a ring without twisting.`}];
+  const n=Math.max(1,Math.round(ht*g.ry));for(let i=1;i<=n;i++)rows.push({r:i,sts:T,part:"side",txt:i===1?"Work round and round, one into each stitch.":""});
+  rows.push({r:n+1,sts:T,part:"edge",txt:"Finish both edges by stepping the stitch down, then sew over the edge."});
+  return{rows,area:circ*ht,shape:{type:"cowl",circ,ht},notes:["The foundation chain often tightens after 2 or 3 rounds; check it still goes over your head."]}}
+const PLAN={mitten:planMitten,sock:planSock,hat:planHat,pouch:planPouch,cowl:planCowl};
+
+/* ---------- pattern chart: every row drawn at its true width ---------- */
+function diagram(P,g){const sc=9;const main=[],side=[];P.rows.forEach((x,i)=>{(x.part==="thumbx"||x.part==="heel"?side:main).push({...x,i})});
+  const rowH=Math.max(5,10/g.ry*sc/10*1.0*1);const RH=Math.max(6,Math.min(16,(1/g.ry)*sc));
+  const wOf=x=>Math.max(4,x.sts/g.sx/2*sc);const maxW=Math.max(...P.rows.map(wOf));
+  const colX=[60+maxW/2,60+maxW+130+Math.max(0,...side.map(wOf))/2];let h="";
+  const lab=(x,y,t,a="start",c="#55554F",sz=10)=>`<text x="${x}" y="${y}" font-size="${sz}" fill="${c}" font-family="Geist Mono,monospace" text-anchor="${a}">${esc(t)}</text>`;
+  const draw=(list,cx,title)=>{let y=40;h+=lab(cx,22,title,"middle","#141414",11);let prev=null;
+    list.forEach((x,k)=>{const w=wOf(x),on=x.i===sel;const chain=x.r==="Start";const top=y;
+      if(chain){h+=`<line x1="${cx-w/2}" y1="${y+RH/2}" x2="${cx+w/2}" y2="${y+RH/2}" stroke="${on?SIG:CH}" stroke-width="3" stroke-dasharray="3 2"/>`}
+      else{const open=x.part==="thumb"||x.part==="heelslit";
+        h+=`<rect data-pi="${x.i}" x="${cx-w/2}" y="${y}" width="${w}" height="${RH-1.5}" fill="${on?SIG:CH}" fill-opacity="${on?.9:x.part==="cuff"||x.part==="edge"?.22:.38}" stroke="${on?SIG:"none"}" style="cursor:pointer"/>`;
+        if(open){const ow=x.part==="thumb"?Math.min(w*0.8,(P.shape.open||4)*sc/1):w*0.55;const ox=x.part==="thumb"?cx+w/2-ow:cx-ow/2;h+=`<rect x="${ox}" y="${y-0.5}" width="${ow}" height="${RH}" fill="#FFFFFF" stroke="${SIG}" stroke-dasharray="3 2"/>`+lab(cx+w/2+8,y+RH-3,x.part==="thumb"?"THUMB OPENING":"HEEL OPENING","start",SIG)}}
+      if(prev&&!chain&&prev.r!=="Start"){const d=x.sts-prev.sts;if(d){const t=(d>0?"+":"−")+Math.abs(d);h+=lab(cx-w/2-6,y+RH-3,t,"end",d>0?SIG:"#141414")}}
+      if(chain||k===list.length-1||!prev||x.sts!==prev.sts||x.txt||k%5===0)h+=lab(cx+w/2+(x.part==="thumb"||x.part==="heelslit"?110:8),y+RH-3,`${x.r} · ${x.sts}`,"start",on?SIG:"#55554F",9);
+      prev=x;y+=RH});return y};
+  const y1=draw(main,colX[0],P.shape.type==="mitten"?"HAND · TOP DOWN":P.shape.type==="sock"?"SOCK · CUFF TO TOE":P.shape.type==="cowl"?"TUBE":"FROM THE CENTRE OUT");
+  let y2=0;if(side.length)y2=draw(side,colX[1],P.shape.type==="mitten"?"THUMB":"HEEL CUP");
+  const H=Math.max(y1,y2)+40;const W=(side.length?colX[1]+Math.max(...side.map(wOf))/2+90:colX[0]+maxW/2+150);
+  h+=lab(10,H-20,"EACH BAR = ONE ROW AT ITS REAL WIDTH (FLAT)","start","#55554F",9)+lab(10,H-8,"+/− = STITCHES GAINED OR LOST","start","#55554F",9);
+  return{svg:h,vb:`0 0 ${Math.max(W,300)} ${H}`}}
+
+function renderG(){const g=gauge();let P;try{P=PLAN[cur](g)}catch(e){$("gWarn").textContent="Check the numbers.";return}
+  const D=diagram(P,g);$("gDia").setAttribute("viewBox",D.vb);$("gDia").innerHTML=D.svg;
+  if(!$("px").hidden){const px=$("pxSvg");px.setAttribute("viewBox",D.vb);px.innerHTML=D.svg;const[, , vw,vh]=D.vb.split(" ").map(Number);px.style.width=(vw*pxZoom)+"px";px.style.height=(vh*pxZoom)+"px";$("pxTitle").textContent=`YOUR PATTERN · ${G[cur].name.toUpperCase()} · ${$("gst").value}`;}
+  $("gRows").innerHTML=P.rows.map((x,i)=>`<tr data-i="${i}" class="${i===sel?"hi":""}${x.txt?"":" quiet"}"><td class="n">${esc(x.r)}</td><td class="n">${x.sts}</td><td>${esc(x.txt||"—")}</td></tr>`).join("");
+  const grams=P.area/100*g.gw;const rowsN=P.rows.length;const maxSts=Math.max(...P.rows.map(x=>x.sts));
+  const fg=(v,l)=>`<div><b>${v}</b><span>${l}</span></div>`;
+  $("gFigs").innerHTML=fg(maxSts,"stitches at the widest")+fg(rowsN,"rows and steps")+fg(`${Math.round(grams)} g`,cur==="sock"||cur==="mitten"?"yarn for one (double for a pair)":"yarn, about")+fg(`${Math.round(P.area)} cm²`,"fabric area");
+  $("gNotes").innerHTML=P.notes.map(n=>`<li>${esc(n)}</li>`).join("");
+  $("gStitch").textContent=$("gst").value;
+  const sr=P.rows[sel];if(!$("px").hidden)writePattern(P,g,grams);$("pHow").innerHTML=sr?`<b>Row ${esc(sr.r)} · ${sr.sts} stitches.</b> ${esc(sr.txt||"Work even, one into each stitch.")}`:"Tap a row bar, or a row in the table below, to read its instruction.";
+  const w=[];if(g.sx<0.6||g.sx>4)w.push("Check the stitch gauge: it's per 10 cm.");if(g.gw<=0)w.push("Weigh a 10 × 10 cm swatch to get a yarn estimate.");$("gWarn").textContent=w.join(" ")}
+$("gTabs").innerHTML=Object.entries(G).map(([k,v])=>`<button data-g="${k}">${esc(v.name)}</button>`).join("");
+$("gst").innerHTML=Object.entries(STITCHES).map(([n,c])=>`<option value="${esc(c)}">${esc(n)}</option>`).join("");
+$("gTabs").addEventListener("click",e=>{const k=e.target.dataset.g;if(!k)return;cur=k;sel=-1;fieldsUI();renderG()});
+$("garm").addEventListener("input",e=>{if(e.target.closest("#gFields")||e.target.closest("#gGauge"))renderG()});
+$("garm").addEventListener("change",e=>{if(e.target.closest("#gFields")||e.target.closest("#gGauge"))renderG()});
+$("gRows").addEventListener("click",e=>{const tr=e.target.closest("tr");if(!tr)return;sel=+tr.dataset.i===sel?-1:+tr.dataset.i;renderG()});
+let pxZoom=2;
+const PART={top:"Top",hand:"Hand",thumb:"Thumb opening",palm:"Palm, to the wrist",cuff:"Cuff",edge:"Edge",thumbx:"Thumb",leg:"Cuff (leg)",heelslit:"Heel opening",instep:"Instep",foot:"Foot",toe:"Toe",heel:"Heel cup (work before the toe)",crown:"Crown",side:"Sides"};
+function groups(P){const out=[];P.rows.forEach((x,i)=>{const last=out[out.length-1];const even=!x.txt;
+  if(last&&last.part===x.part&&even&&x.sts===last.sts&&!last.single){last.to=x.r;last.toI=i;return}
+  out.push({part:x.part,from:x.r,to:x.r,fromI:i,toI:i,sts:x.sts,txt:x.txt||(x.r==="Start"?"":"Work even, one into each stitch."),single:false})});
+  out.forEach(g=>{if(g.from===g.to)g.single=true});return out}
+function writePattern(P,g,grams){const gr=groups(P);const fields=G[cur].fields.map(([k,l])=>`${l.replace(/, cm$/,"")}: ${F(k)} cm`).concat(G[cur].opts.map(([k,l])=>`${l}: ${F(k)}`));
+  let h=`<h2>${esc(G[cur].name)}</h2><p class="meta">${esc($("gst").options[$("gst").selectedIndex].text)} · nålbinding</p>
+<dl><dt>Gauge</dt><dd>${N("gs")} stitches and ${N("gr")} rows per 10 cm, measured after washing${N("gshr")?` (sizes allow ${N("gshr")}% shrinkage)`:""}</dd>
+<dt>Yarn</dt><dd>About ${Math.round(grams)} g${cur==="sock"||cur==="mitten"?" for one, so about "+Math.round(grams*2)+" g for a pair":""}, from your swatch weight</dd>
+<dt>Size</dt><dd>${fields.map(esc).join(" · ")}</dd></dl>`;
+  let part=null;gr.forEach(x=>{if(x.part!==part){if(part)h+="</ol>";h+=`<h3>${esc(PART[x.part]||x.part)}</h3><ol>`;part=x.part}
+    const on=sel>=x.fromI&&sel<=x.toI;const lab=x.from==="Start"?"Start":x.single?`Row ${x.from}`:`Rows ${x.from}–${x.to}`;
+    h+=`<li class="${on?"on":""}" data-pi="${x.fromI}"><span class="r">${esc(lab)}</span><span class="s">${x.sts} sts</span><span>${esc(x.txt||"—")}</span></li>`});
+  h+="</ol>";h+=`<h3>Notes</h3><ul class="nt">${P.notes.map(n=>`<li style="display:list-item;border:0;padding:2px 0;cursor:default">${esc(n)}</li>`).join("")}</ul>`;
+  $("pxPat").innerHTML=h;const on=$("pxPat").querySelector("li.on");if(on)on.scrollIntoView({block:"nearest"})}
+$("pxPat").addEventListener("click",e=>{const li=e.target.closest("li[data-pi]");if(!li)return;sel=+li.dataset.pi;renderG();const r=$("pxSvg").querySelector(`[data-pi="${sel}"]`);if(r)r.scrollIntoView({block:"center",inline:"center"})});
+$("pxPrint").addEventListener("click",()=>{document.body.classList.add("pxprint");window.print();setTimeout(()=>document.body.classList.remove("pxprint"),500)});
+const fitZoom=()=>{const vb=($("gDia").getAttribute("viewBox")||"0 0 400 400").split(" ").map(Number);const sc=$("pxScroll");return Math.max(1,(sc.clientWidth-40)/vb[2])};
+$("pExpand").addEventListener("click",()=>{$("px").hidden=false;document.body.style.overflow="hidden";pxZoom=1;renderG();pxZoom=fitZoom();renderG();$("pxClose").focus()});
+const closePx=()=>{$("px").hidden=true;document.body.style.overflow="";$("pExpand").focus()};
+$("pxClose").addEventListener("click",closePx);addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("px").hidden)closePx()});
+$("pxIn").addEventListener("click",()=>{pxZoom=Math.min(8,pxZoom*1.3);renderG()});
+$("pxOut").addEventListener("click",()=>{pxZoom=Math.max(0.4,pxZoom/1.3);renderG()});
+$("pxFit").addEventListener("click",()=>{pxZoom=fitZoom();renderG()});
+$("pxSvg").addEventListener("click",e=>{const r=e.target.closest("[data-pi]");if(!r)return;sel=+r.dataset.pi;renderG()});
+$("gDia").addEventListener("click",e=>{const r=e.target.closest("[data-pi]");if(!r)return;sel=+r.dataset.pi===sel?-1:+r.dataset.pi;renderG();const tr=document.querySelector(`#gRows tr[data-i="${sel}"]`);if(tr)tr.scrollIntoView({block:"nearest"})});
+$("gCopy").addEventListener("click",async()=>{const g=gauge();const P=PLAN[cur](g);const t=`${G[cur].name} — ${$("gst").value}\nGauge ${N("gs")} sts and ${N("gr")} rows per 10 cm\n`+P.rows.map(x=>`${x.r}\t${x.sts}\t${x.txt}`).join("\n");try{await navigator.clipboard.writeText(t);$("gMsg").textContent="Copied."}catch(err){$("gMsg").textContent="Copy was blocked here."}});
+
+/* ---------- historic finds ---------- */
+const FINDS=[
+{n:"Coppergate sock",d:"10th century",p:"York, England",st:"York stitch",t:"A slipper-like sock about 26 cm long with a gently pointed toe, a red band at the ankle, and darns at the heel. Worn and felted from use.",u:"https://research.yorkarchaeology.co.uk/winter-in-jorvik/",plan:{g:"sock",st:"UU/OOO F2"}},
+{n:"Oxyrhynchus socks",d:"3rd–5th century",p:"Egypt (V&A)",st:"Coptic (cross-knit looping)",t:"Red wool socks begun at the toe and finished at the ankle, with a turned heel and a divided big toe for wearing with sandals.",u:"https://collections.vam.ac.uk/item/O107787/pair-of-socks-unknown",plan:{g:"sock",st:"UO/UOO F1"}},
+{n:"Åsle mitten",d:"16th century (bog find, 1918)",p:"Västergötland, Sweden",st:"Åsle stitch",t:"A left-hand mitten about 27 cm long with an expanded cuff and the remains of a fringe striped in red, green and white.",u:"https://historiska.se/en/explore-history/history-hub/the-asle-mitten-and-needle-binding/",plan:{g:"mitten",st:"U(U)O/UO:UO O F1+1",cuff:"Widening"}},
+{n:"Oslo mitten",d:"11th century",p:"Oslo, Norway",st:"Oslo stitch",t:"From the lowest levels of the Oslo excavations, and one of the mittens that gave the Oslo stitch its name.",u:"https://cs.vassar.edu/~capriest/nalebind.html",plan:{g:"mitten",st:"UO/UOO F1"}},
+{n:"Arnheiðarstaðir mitten",d:"10th century",p:"Iceland",st:"Oslo stitch",t:"One of the Viking-age Icelandic mittens; worked in the same stitch as the Oslo and Lund mittens.",u:"https://cs.vassar.edu/~capriest/nalebind.html",plan:{g:"mitten",st:"UO/UOO F1"}},
+{n:"Lund mitten",d:"1100–1250 AD",p:"Lund, Sweden",st:"Oslo stitch",t:"A mitten (Kulturen, Lund, KM 64242) dated to 1100–1250, worked in UO/UOO, the stitch also called the Lund stitch.",u:"https://journals.oslomet.no/index.php/formakademisk/article/view/5419",plan:{g:"mitten",st:"UO/UOO F1"}},
+{n:"Mammen tunic panels",d:"970/71 AD",p:"Mammen, Denmark",st:"Mammen stitch",t:"Openwork needle binding in gold and silver thread from a high-status grave, part of a shirt or tunic. The Mammen stitch takes its name from here.",u:"https://source.museum.ie/getmedia/b8aeee1a-18e9-41e2-a329-a52b702ae922/Needle-binding-short-guide-UPDATED.pdf",plan:{g:"cowl",st:"UOO/UUOO F2"}},
+{n:"Cherchen Man's hat",d:"about 1000 BCE",p:"Tarim Basin, China",st:"Coptic / Tarim stitch",t:"A beret-shaped hat found with the Cherchen Man mummy.",u:"https://pieceworkmagazine.com/the-ancient-craft-of-nalbinding-now-and-then/",plan:{g:"hat",st:"UO/UOO F1"}},
+{n:"Delémont stockings",d:"12th century",p:"Switzerland",st:"Nålbinding",t:"A pair of 70 cm long linen stockings, complete with tapes.",u:"https://www.oocities.org/sigridkitty/history.html",plan:{g:"sock",st:"UO/UOO F1"}},
+{n:"Swedish work mittens",d:"19th century",p:"Sweden",st:"Regional stitches",t:"White woollen mittens in thick single-ply yarn: nålbinding stayed in use for socks and mittens in the Nordic countries into the early 20th century.",u:"https://www.ikfoundation.org/itextilis/historical-reproductions-8.html",plan:{g:"mitten",st:"UUOO/UUOOO F1"}}
+];
+$("finds").innerHTML=FINDS.map((f,i)=>`<article class="cc"><p class="code">${esc(f.d)} · ${esc(f.p)}</p><h3>${esc(f.n)}</h3><p>${esc(f.t)}</p><p class="code">${esc(f.st)}</p><div class="row" style="margin:auto 0 0"><a href="${f.u}">Source</a><button data-find="${i}">Plan one like this</button></div></article>`).join("");
+$("finds").addEventListener("click",e=>{const i=e.target.dataset.find;if(i===undefined)return;const f=FINDS[+i];cur=f.plan.g;fieldsUI();
+  const opt=[...$("gst").options].find(o=>o.value===f.plan.st);if(opt)$("gst").value=opt.value;if(f.plan.cuff)$("f_cuffshape").value=f.plan.cuff;sel=-1;renderG();$("garm").scrollIntoView({behavior:"smooth"})});
+fieldsUI();renderG();
+}
+
+
+/* ===================================================== HOW TO MEASURE */
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const CH="#141414",SOFT="#55554F",SIG="#FF4F1F",NI="#FFFFFF";
+const HOW={
+mitten:{hc:"Wrap the tape round the widest part of the hand, across the knuckles at the base of the fingers. Keep the thumb against the side, outside the tape.",hl:"From the crease where the wrist bends to the tip of the middle finger, hand flat.",tw:"From the wrist crease up the side of the hand to the fork between thumb and index finger. This places the thumb opening.",tl:"From the thumb fork to the tip of the thumb, along the thumb.",cuff:"How far below the wrist crease you want the mitten to reach."},
+sock:{A:"Diagonally round the back of the heel and over the front of the ankle, at the bend. The cuff has to pass over this.",B:"Round the foot at the highest point of the instep.",C:"Round the foot at its widest, across the joints at the base of the toes.",fl:"From the back of the heel to the tip of the longest toe, standing on both feet: feet lengthen under weight.",leg:"How high above the ankle bend you want the sock to reach.",toe:"From the base of the little toe to the tip of the longest toe: where the toe decreases start."},
+hat:{hc:"Round the head across the forehead, just above the ears and round the back of the head.",depth:"From the crown, at the top of the head, down to where the brim should sit.",ease:"Not a measurement: a little minus makes a snug cap, plus a looser one."},
+pouch:{dia:"Across the flat base of the pouch you want.",depth:"From the base to the top edge."},
+cowl:{circ:"Round where it will sit: the neck for a cowl, the head for a headband. A cowl must also pass over the head.",ht:"From the lower edge to the upper edge.",ease:"Extra round, added to the circumference."}
+};
+let active=null,view="meas";
+const val=k=>{const el=document.getElementById("f_"+k);return el?el.value:""};
+const lbl=k=>{const l=document.querySelector(`label[for="f_${k}"]`);return l?l.childNodes[0].textContent.replace(/, cm$/,""):k};
+const SHORT={hc:"Round",hl:"Length",tw:"To thumb fork",tl:"Thumb",cuff:"Cuff",A:"A · heel–ankle",B:"B · instep",C:"C · toe joints",fl:"Foot length",leg:"Leg",toe:"Toe",depth:"Depth",dia:"Base",circ:"Round",ht:"Height",ease:"Ease"};
+function tag(k,x,y,anchor="start"){const on=k===active;const t=`${SHORT[k]||lbl(k)} ${val(k)} cm`;return`<g class="mt" data-k="${k}" style="cursor:pointer"><text x="${x}" y="${y}" text-anchor="${anchor}" font-size="13" font-family="Geist Mono,monospace" letter-spacing=".04em" fill="${on?SIG:CH}" ${on?'font-weight="600"':""}>${esc(t.toUpperCase())}</text></g>`}
+const st=k=>k===active?`stroke="${SIG}" stroke-width="2.6"`:`stroke="${CH}" stroke-opacity=".75" stroke-width="1.4"`;
+const dim=(k,x1,y1,x2,y2)=>{const a=Math.atan2(y2-y1,x2-x1),nx=-Math.sin(a)*6,ny=Math.cos(a)*6;return`<g ${st(k)} fill="none"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><line x1="${x1+nx}" y1="${y1+ny}" x2="${x1-nx}" y2="${y1-ny}"/><line x1="${x2+nx}" y1="${y2+ny}" x2="${x2-nx}" y2="${y2-ny}"/></g>`};
+const tape=(k,cx,cy,rx,ry,rot=0)=>`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" transform="rotate(${rot} ${cx} ${cy})" fill="none" ${st(k)} stroke-dasharray="${k===active?"":"5 3"}"/>`;
+const body=`fill="${NI}" stroke="${SOFT}" stroke-width="1.4"`;
+const guide=(x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${SOFT}" stroke-opacity=".5" stroke-dasharray="2 3"/>`;
+const DRAW={
+mitten:()=>{let h="";
+  h+=`<rect x="105" y="330" width="110" height="110" ${body}/>`;
+  [[90,72,32],[126,40,32],[162,55,32],[198,95,28]].forEach(([x,y,w])=>h+=`<rect x="${x}" y="${y}" width="${w}" height="${200-y}" rx="${w/2}" ${body}/>`);
+  h+=`<rect x="-17" y="0" width="34" height="108" rx="17" transform="translate(218 322) rotate(217)" ${body}/>`;
+  h+=`<path d="M90 190 L230 190 L230 320 Q215 340 205 340 L115 340 Q90 335 90 310 Z" ${body}/>`;
+  h+=`<line x1="105" y1="345" x2="215" y2="345" stroke="${SOFT}" stroke-dasharray="3 3"/>`;
+  h+=tape("hc",160,196,80,11)+`<line x1="236" y1="190" x2="262" y2="126" stroke="${active==="hc"?SIG:SOFT}" stroke-width="1"/>`;h+=tag("hc",266,120);
+  h+=guide(40,40,142,40)+guide(40,345,105,345)+dim("hl",40,345,40,40);h+=tag("hl",32,195,"end");
+  h+=guide(232,252,350,252)+dim("tw",350,345,350,252);h+=tag("tw",358,302);
+  h+=dim("tl",250,262,300,196);h+=tag("tl",306,206);
+  h+=guide(215,425,350,425)+dim("cuff",350,345,350,425)+tag("cuff",358,392);
+  h+=`<text x="160" y="470" text-anchor="middle" font-size="10" fill="${SOFT}" font-family="Geist Mono,monospace">BACK OF RIGHT HAND · WRIST CREASE DASHED</text>`;
+  return{h,vb:"-90 10 640 475"}},
+sock:()=>{let h="";
+  h+=`<path d="M70 30 L70 240 Q58 292 92 300 L360 300 Q398 298 392 272 Q386 250 352 246 L250 210 Q190 182 160 150 L150 30" ${body}/>`;
+  h+=`<line x1="150" y1="140" x2="70" y2="140" stroke="${SOFT}" stroke-dasharray="3 3"/>`;
+  h+=tape("A",112,222,92,14,-58);h+=tag("A",30,262,"end");
+  h+=tape("B",205,248,13,58);h+=tag("B",214,166);
+  h+=tape("C",318,272,10,30);h+=tag("C",334,214);
+  h+=guide(60,300,60,330)+guide(394,280,394,330)+dim("fl",60,330,394,330);h+=tag("fl",227,350,"middle");
+  h+=guide(40,140,70,140)+guide(40,30,70,30)+dim("leg",40,140,40,30);h+=tag("leg",34,90,"end");
+  h+=guide(318,300,318,372)+dim("toe",318,372,394,372);h+=tag("toe",394,392,"end");
+  h+=`<text x="230" y="420" text-anchor="middle" font-size="10" fill="${SOFT}" font-family="Geist Mono,monospace">SIDE OF RIGHT FOOT · ANKLE BEND DASHED</text>`;
+  return{h,vb:"-150 10 680 425"}},
+hat:()=>{let h="";
+  h+=`<path d="M200 70 C300 70 330 150 322 210 Q318 240 330 262 L312 268 Q314 300 288 312 Q250 320 232 340 L140 345 Q120 300 92 276 Q70 240 76 180 C84 110 130 70 200 70 Z" ${body}/>`;
+  h+=`<ellipse cx="185" cy="230" rx="14" ry="24" ${body}/>`;
+  h+=tape("hc",200,190,128,26,-8);h+=tag("hc",200,145,"middle");
+  h+=guide(40,70,200,70)+guide(40,205,80,205)+dim("depth",40,70,40,205);h+=tag("depth",34,140,"end");
+  h+=`<g class="mt" data-k="ease" style="cursor:pointer"><text x="200" y="385" text-anchor="middle" font-size="11" font-family="Geist Mono,monospace" fill="${active==="ease"?SIG:SOFT}">EASE ${esc(val("ease"))} CM · − SNUG / + LOOSE</text></g>`;
+  return{h,vb:"-160 40 560 360"}},
+pouch:()=>{let h="";
+  h+=`<path d="M110 90 L110 300 A90 22 0 0 0 290 300 L290 90" ${body}/><ellipse cx="200" cy="90" rx="90" ry="22" ${body}/>`;
+  for(let x=125;x<290;x+=28)h+=`<circle cx="${x}" cy="${108+Math.sin((x-110)/180*Math.PI)*16}" r="3" fill="none" stroke="${SOFT}"/>`;
+  h+=tape("dia",200,300,90,22).replace("ellipse","ellipse");h+=dim("dia",110,345,290,345);h+=tag("dia",200,365,"middle");
+  h+=dim("depth",330,90,330,300);h+=tag("depth",338,200);
+  return{h,vb:"-40 50 520 340"}},
+cowl:()=>{let h="";
+  h+=`<path d="M90 120 L90 290 A110 26 0 0 0 310 290 L310 120" ${body}/><ellipse cx="200" cy="120" rx="110" ry="26" ${body}/>`;
+  h+=tape("circ",200,205,112,27);h+=tag("circ",200,170,"middle");
+  h+=dim("ht",350,120,350,290);h+=tag("ht",358,210);
+  h+=`<g class="mt" data-k="ease" style="cursor:pointer"><text x="200" y="350" text-anchor="middle" font-size="11" font-family="Geist Mono,monospace" fill="${active==="ease"?SIG:SOFT}">EASE ${esc(val("ease"))} CM ADDED ROUND</text></g>`;
+  return{h,vb:"-60 70 540 300"}}
+};
+function cur(){const b=document.querySelector("#gTabs button.on");return b?b.dataset.g:"mitten"}
+function renderM(){const g=cur();const box=$("mDia"),out=$("gDia");
+  document.querySelectorAll("#gView button").forEach(b=>b.classList.toggle("on",b.dataset.v===view));
+  box.toggleAttribute("hidden",view!=="meas");$("mLeg").hidden=view!=="meas";out.toggleAttribute("hidden",view!=="out");$("mHow").hidden=view!=="meas";$("gCap").textContent=view==="meas"?"How to measure · tap a label":"Your pattern · tap a row";$("pHow").hidden=view!=="out";$("pTools").hidden=view!=="out";
+  if(view!=="meas")return;const D=DRAW[g]();box.setAttribute("viewBox",D.vb);box.innerHTML=D.h;
+  const ks=Object.keys(HOW[g]);if(!ks.includes(active))active=null;
+  $("mLeg").innerHTML=ks.map(k=>`<button class="${k===active?"on":""}" data-mk="${k}">${esc(lbl(k))} · ${esc(val(k))} cm</button>`).join("");
+  $("mHow").innerHTML=active?`<b>${esc(lbl(active))}.</b> ${esc(HOW[g][active])}`:`Tap a measurement in the picture, or click into a box on the left, to see how to take it.`;
+  document.querySelectorAll("#gFields input").forEach(i=>i.classList.toggle("act",i.id==="f_"+active))}
+$("gView").addEventListener("click",e=>{const v=e.target.dataset.v;if(!v)return;view=v;renderM()});
+$("mLeg").addEventListener("click",e=>{const k=e.target.dataset.mk;if(!k)return;active=k;renderM();const el=$("f_"+k);if(el)el.focus({preventScroll:true})});
+$("mDia").addEventListener("click",e=>{const t=e.target.closest(".mt");if(!t)return;active=t.dataset.k;renderM();const el=$("f_"+active);if(el)el.focus({preventScroll:true})});
+$("gFields").addEventListener("focusin",e=>{const k=(e.target.id||"").replace(/^f_/,"");if(HOW[cur()][k]){active=k;renderM()}});
+$("gFields").addEventListener("input",()=>renderM());
+$("gTabs").addEventListener("click",()=>{active=null;setTimeout(renderM,0)});
+renderM();
+}
+
+document.getElementById("gRows").addEventListener("click",()=>{const b=document.querySelector('#gView [data-v="out"]');if(b&&!b.classList.contains("on"))b.click()});
+</script>
+<button id="dkT" type="button" style="background:#FFFFFF;color:#141414" aria-pressed="false">Dark view</button>
+<script>(function(){var b=document.getElementById("dkT"),K="dsgn.darkview",on=false;try{on=localStorage.getItem(K)==="1"}catch(e){}function set(v){on=v;document.documentElement.classList.toggle("dkv",v);b.textContent=v?"Light view":"Dark view";b.setAttribute("aria-pressed",v?"true":"false");try{localStorage.setItem(K,v?"1":"0")}catch(e){}}set(on);b.addEventListener("click",function(){set(!on)})})();</script>
+</body>
+</html>

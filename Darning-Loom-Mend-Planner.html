@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Darning Loom Mend Planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jura:wght@300;400;700&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE practical mending tool, plain and exact
+   IDEA from a photo of the actual hole to a cut-to-size plan for a small darning loom
+   PICTURE the garment with the planned mend drawn on it at true size
+   COLOUR white ground, denim field, mending yarns, coral accent
+   TYPE Young Serif + Inter
+   LAYOUT laptop: garment left, steps right; below, close-up and row cards; phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1218);--ink:light-dark(#151b24,#e7ecf3);--soft:light-dark(#5a6675,#9aa7b8);--line:light-dark(#d8dee6,#27303c);--panel:light-dark(#f3f5f8,#151b24);--denim:#2c4a72;--accent:#FF4F1F;--warn:light-dark(#b42d22,#ff8c80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Young Serif",Georgia,serif;font-weight:400;line-height:1.08;margin:0}
+h1{font-size:clamp(32px,4.4vw,46px);text-wrap:balance}
+h2{font-size:24px;margin-bottom:10px}
+h3{font-size:19px;margin:0 0 8px}
+.band{padding:clamp(20px,3vw,40px) max(5vw,16px)}
+.band+.band{border-top:1px solid var(--line)}
+.wrap{max-width:1240px;margin:0 auto}
+.lead{margin:6px 0 18px;color:var(--soft);max-width:66ch}
+.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;align-items:start}
+.stage{background:var(--denim);border-radius:18px;padding:10px;position:sticky;top:12px}
+.stage svg{display:block;width:100%;height:auto;max-height:72vh;border-radius:10px;touch-action:none;background:#1b2b40}
+.tools{display:flex;flex-wrap:wrap;gap:6px;padding:8px 2px 2px}
+.tools button{background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.25)}
+.tools button.on{background:#fff;color:var(--denim);border-color:#fff}
+.status{color:#e6edf7;font-size:14px;padding:6px 4px 2px;min-height:1.5em}
+.status b{color:#fff}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.step{padding-bottom:14px;margin-bottom:14px;border-bottom:1px solid var(--line)}
+.step:last-child{border:0;margin:0;padding:0}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:10px}
+label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--soft)}
+select,input,button{font:inherit;font-size:16px;color:var(--ink)}
+select,input[type=number]{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:44px}
+input[type=number]{width:5.5em}
+input[type=text]{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:44px;width:6em;text-transform:uppercase}
+button{min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer}
+button:hover{border-color:var(--accent)}
+button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 60%,transparent);outline-offset:2px}
+.file{position:relative;overflow:hidden;display:inline-flex;align-items:center}
+.file input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.edit{display:flex;flex-wrap:wrap;gap:12px;align-items:start}
+.edit .chips{flex:1;min-width:12em}
+.rep{display:inline-grid;gap:3px;margin:4px 0 8px}
+.mine-del{min-width:44px;padding:8px 10px}
+.rep button{width:30px;height:30px;min-height:0;padding:0;border-radius:6px}
+.rep button.up{background:var(--ink)}
+.sub{font-size:14px;color:var(--soft);margin:0 0 6px}
+.seq{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px}
+.seq button.sw{width:32px;height:32px;min-height:0;padding:0;border-radius:50%;border:2px solid var(--line)}
+.seq button.sw.sel{border-color:var(--ink);box-shadow:0 0 0 2px var(--bg) inset}
+.pal{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px;align-items:center}
+.pal button{width:30px;height:30px;min-height:0;padding:0;border-radius:6px}
+.pal .lab{font-size:13px;color:var(--soft);margin-right:4px}
+.warn{color:var(--warn);font-size:14px;margin:8px 0 0}
+.out{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:start}
+.zoom{background:#1b2b40;border-radius:14px;overflow:hidden}
+.zoom svg{display:block;width:100%;height:auto;max-height:70vh;touch-action:none}
+.card{overflow-x:auto;border:1px solid var(--line);border-radius:12px;max-height:520px;overflow-y:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{font-weight:600;color:var(--soft);position:sticky;top:0;background:var(--bg)}
+td.h{font-family:ui-monospace,Menlo,monospace;letter-spacing:.04em}
+tr.hi td{background:color-mix(in srgb,var(--accent) 14%,transparent)}
+tr{cursor:pointer}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:6px;border:1px solid rgba(0,0,0,.2)}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(8em,1fr));gap:12px;margin-bottom:14px}
+.figs div{border-top:2px solid var(--ink);padding-top:6px}
+.figs b{display:block;font-family:"Young Serif",Georgia,serif;font-size:28px;font-weight:400;white-space:nowrap}
+.figs span{font-size:14px;color:var(--soft)}
+.note{font-size:14px;color:var(--soft)}
+.tplbox{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px}
+.tplbox svg{display:block;width:100%;height:auto;max-height:360px}
+#tplPrint{display:none}
+a{color:inherit}
+[hidden]{display:none!important}
+@media(max-width:900px){.grid,.out{grid-template-columns:minmax(0,1fr)}.stage{position:static}}
+@media print{.noprint{display:none!important}#tplPrint{display:block}body{background:#fff}}
+/* DSGN design system: paper/ink and night/chalk grounds, one Signal-orange accent,
+   Jura display, Geist Mono labels, Geist body; 0 corners, hairlines, no cards or shadows */
+:root{--ds-paper:#FFFFFF;--ds-ink:#141414;--ds-night:#FFFFFF;--ds-chalk:#141414;--ds-signal:#FF4F1F;--ds-signal-ink:#E0461A;--ds-marker:#C8C8C5;
+  --bg:light-dark(var(--ds-paper),var(--ds-night));--ink:light-dark(var(--ds-ink),var(--ds-chalk));--soft:light-dark(#55554f,#55554F);
+  --line:light-dark(rgba(20,20,20,.28),rgba(237,237,234,.24));--panel:transparent;--accent:var(--ds-signal);--warn:var(--ds-signal-ink)}
+body{background:var(--bg);color:var(--ink);font-family:Geist,system-ui,sans-serif}
+h1,h2,h3{font-family:Jura,"Geist Mono",sans-serif!important;font-weight:700!important;text-transform:uppercase;letter-spacing:.02em}
+h1{font-size:clamp(34px,4.6vw,52px)!important;line-height:1}
+h2{font-size:22px!important}
+h3{font-size:16px!important;letter-spacing:.06em}
+.lead,.note,.sub{font-family:Geist,system-ui,sans-serif}
+label{font-family:"Geist Mono",monospace;font-size:12px!important;text-transform:uppercase;letter-spacing:.06em;color:var(--soft)}
+button{font-family:"Geist Mono",monospace!important;font-size:13px!important;text-transform:uppercase;letter-spacing:.04em;border-radius:0!important;border:1px solid var(--ink)!important;transition:none}
+button:not([style*="background"]){background:transparent!important;color:var(--ink)!important}
+button:not([style*="background"]):hover,button.on:not([style*="background"]){background:var(--ink)!important;color:var(--bg)!important}
+.rep button.up{background:var(--ink)!important}
+button[style*="background"]{border-color:var(--line)!important}
+button[style*="background"].sel,button[style*="background"].on{outline:2px solid var(--ds-signal)!important;outline-offset:1px}
+.rr,.r,.ed{border-radius:0!important}
+.rr.sel,.r.sel{border-color:var(--ds-signal)!important;box-shadow:none!important}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:1px solid var(--ink)!important;outline-offset:2px!important}
+.chips button,.presets button,.tabs button{border-radius:999px!important}
+select,input[type=number],input[type=text],textarea{border-radius:0!important;border:1px solid var(--ink)!important;background:transparent!important;color:var(--ink)!important;font-family:"Geist Mono",monospace!important}
+select option{background:var(--bg);color:var(--ink)}
+.panel,.ed,.card,.gauge,.tplbox{border-radius:0!important;box-shadow:none!important}
+.panel{background:transparent!important;border:0!important;border-top:1px solid var(--ink)!important;padding:16px 0 0!important}
+.ed{background:transparent!important;border:1px solid var(--line)!important}
+.step{border-color:var(--line)!important}
+.card{background:transparent!important;border:1px solid var(--line)!important}
+th{font-family:"Geist Mono",monospace;font-size:11px;text-transform:uppercase;letter-spacing:.08em;background:var(--bg)!important;color:var(--soft)}
+th,td{border-color:var(--line)!important}
+tr.hi td{background:var(--ds-marker)!important;color:var(--ds-ink)}
+.figs div{border-top:1px solid var(--ink)!important}
+.figs b{font-family:Jura,sans-serif!important;font-weight:700!important}
+.figs span{font-family:"Geist Mono",monospace;font-size:11px!important;text-transform:uppercase;letter-spacing:.06em}
+.warn{font-family:"Geist Mono",monospace;font-size:12px!important;text-transform:uppercase;letter-spacing:.03em;color:var(--warn)!important}
+.band+.band{border-top:1px solid var(--line)!important}
+/* stages: always on night */
+.stage,.board,.cloth,.zoom{background:var(--ds-night)!important;border-radius:0!important;background-image:none!important;color:var(--ds-chalk)}
+.stage button:not([style*="background"]),.board button,.cloth button,.tools button,.stagebar button{border-color:var(--ds-chalk)!important;color:var(--ds-chalk)!important;background:transparent!important}
+.stage button:hover,.stage button.on,.tools button.on,.tools button:hover,.stagebar button.on,.stagebar button:hover{background:var(--ds-chalk)!important;color:var(--ds-night)!important}
+.readout,.status,.scrub{font-family:"Geist Mono",monospace;font-size:12px!important;text-transform:uppercase;letter-spacing:.05em;color:#55554F!important}
+.readout b,.status b{color:var(--ds-chalk)!important}
+.stage svg,.zoom svg,.board svg,.cloth svg{border-radius:0!important}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:2px}
+code{border-radius:0!important}
+.dot{border-radius:50%}
+
+
+/* ---- light theme and polish (v2) ---- */
+:root{color-scheme:only light;--rad:12px;--lift:0 1px 2px rgba(20,20,20,.05),0 8px 24px rgba(20,20,20,.07);--tint:#F5F5F2}
+html,body{background:#FFFFFF!important}
+.stage,.board,.cloth,.zoom{border:1px solid var(--line)!important;border-radius:var(--rad)!important;box-shadow:var(--lift);overflow:hidden}
+button{transition:background-color .15s,color .15s,box-shadow .15s,transform .08s;font-weight:500}
+button:not(.gt):active{transform:translateY(1px)}
+button:not([style*="background"]):not(.gt){border-radius:999px!important}
+button.go:not([style*="background"]),#genB:not([style*="background"]),#svBtn:not([style*="background"]),#buildB:not([style*="background"]){background:var(--ds-signal)!important;color:#FFFFFF!important;border-color:var(--ds-signal)!important;box-shadow:0 2px 10px rgba(255,79,31,.28)}
+button.go:not([style*="background"]):hover,#genB:not([style*="background"]):hover,#svBtn:not([style*="background"]):hover,#buildB:not([style*="background"]):hover{background:#C93A12!important;color:#FFFFFF!important;border-color:#C93A12!important}
+button:disabled{opacity:.45;box-shadow:none!important}
+select,input[type=number],input[type=text],textarea{border-radius:10px!important;background-color:#FFFFFF!important;border:1px solid rgba(20,20,20,.3)!important;color:var(--ds-ink)!important}
+select{appearance:none;-webkit-appearance:none;padding-right:38px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23141414' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 13px center!important}
+select:hover,input:hover{border-color:rgba(20,20,20,.55)!important}
+:focus-visible{outline:2px solid var(--ds-signal)!important;outline-offset:2px}
+.tabs,#tabs{background:var(--tint);border-radius:999px;padding:4px;gap:2px!important;border:0!important;display:flex;flex-wrap:wrap}
+.tabs button:not([style*="background"]),#tabs button:not([style*="background"]){border:0!important;flex:1 1 auto}
+.gt{border-radius:var(--rad)!important;overflow:hidden;transition:transform .12s,box-shadow .15s,border-color .15s!important;box-shadow:0 1px 2px rgba(20,20,20,.05)}
+.gt:hover{transform:translateY(-2px);box-shadow:var(--lift);border-color:#141414!important}
+.gt.on{border-color:var(--ds-signal)!important;box-shadow:0 0 0 2px var(--ds-signal)!important}
+.tw{border:1px solid var(--line);border-radius:var(--rad);overflow:auto;background:#FFFFFF}
+.tw table{margin:0}.tw tr:last-child td{border-bottom:0}.tw tbody tr:hover td,.tw tr:hover td{background:var(--tint)}
+details.about{border:1px solid var(--line);border-radius:var(--rad);padding:6px 14px;background:#FFFFFF}details.about[open]{padding-bottom:12px}
+details.about summary{font-weight:500;color:var(--ds-ink)!important}
+.band{background:#FFFFFF}
+h3.st{letter-spacing:.08em}
+.legend{color:#55554F!important}.legend .ki b{color:#141414!important}
+ol.rnds li{border-radius:8px}
+.note a,.sgh a,ul.src a{text-decoration-color:var(--ds-signal);text-underline-offset:3px}
+@media print{.stage,.board{box-shadow:none}}
+
+/* light v2b */
+.stage select,.stage .tools select,.tools select,.board select,.stagebar select{background-color:#FFFFFF!important;color:#141414!important;border:1px solid rgba(20,20,20,.3)!important}
+.stage input[type=number],.stage input[type=text]{background-color:#FFFFFF!important;color:#141414!important}
+
+/* dark view switch */
+html{background:#FFFFFF}
+html.dkv{filter:invert(1) hue-rotate(180deg)}
+html.dkv img,html.dkv canvas,html.dkv video,html.dkv input[type=color]{filter:invert(1) hue-rotate(180deg)}
+#dkT{position:fixed;right:14px;bottom:14px;z-index:90;min-height:40px;padding:8px 16px;border-radius:999px!important;border:1px solid #141414!important;font:500 12px "Geist Mono",ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;box-shadow:0 2px 10px rgba(20,20,20,.18)}
+@media print{#dkT{display:none!important}html.dkv{filter:none!important}}
+</style>
+</head>
+<body>
+<section class="band noprint"><div class="wrap">
+<h1>Darning loom mend planner</h1>
+<p class="lead">Photograph the hole, trace its edge and set the scale. The planner sizes the mend to the hole, splits it into sections your loom can hold, and works out which way the warps should run. You get a row card for every section, a true-size stitching template, yarn amounts, and a preview of the finished mend on your own garment. You can also add initials or a small motif.</p>
+<div class="grid">
+<div class="stage">
+<svg id="garment" role="img" aria-label="Garment with the hole and the planned mend"></svg>
+<div class="tools" id="tools">
+<button data-m="hole">Trace hole</button><button data-m="scale">Set scale</button><button data-m="pick">Pick fabric colour</button>
+<span style="flex:1"></span>
+<button data-l="hole">Hole</button><button data-l="plan">Plan</button><button data-l="mend">Mend</button>
+</div>
+<div class="status" id="status"></div>
+</div>
+<div class="panel">
+<div class="step">
+<h3>1 · Garment</h3>
+<div class="chips" id="fabrics"></div>
+<div class="row" id="scalerow" hidden><label for="calmm">Distance between your two points, mm<input id="calmm" type="number" min="1" max="2000" value="50"></label><button id="calok">Use this scale</button></div>
+<div class="row" id="holerow" hidden><button id="ptundo">Remove last point</button><button id="holedone">Done</button></div>
+</div>
+<div class="step">
+<h3>2 · Loom</h3>
+<div class="row">
+<label for="hooks">Hooks<select id="hooks"><option>10</option><option>14</option><option>21</option><option>28</option><option>42</option></select></label>
+<label for="pitch">Warp spacing, mm<input id="pitch" type="number" min="1" max="8" step="0.1"></label>
+<label for="margin">Into sound fabric, mm<input id="margin" type="number" min="0" max="20" step="0.5"></label>
+</div>
+<div class="row">
+<label for="orient">Warps run<select id="orient"><option value="auto">Best fit</option><option value="v">Up and down</option><option value="h">Side to side</option></select></label>
+<label for="dens">Weft packing<select id="dens"><option value="80">Open</option><option value="100">Square</option><option value="125">Dense</option></select></label>
+</div>
+</div>
+<div class="step">
+<h3>3 · Look</h3>
+<p class="sub">Weave structures</p>
+<div class="chips" id="weaves"></div>
+<p class="sub">Colour-and-weave: the pattern comes from the weave and the colour order working together</p>
+<div class="chips" id="cways"></div>
+<div class="chips" id="mine"></div>
+<p class="sub" style="margin-top:6px"><b>Design your own:</b> tap squares to switch a warp between up (dark) and down. Rows are passes, columns are warps, and the block repeats across the whole mend.</p>
+<div class="row">
+<label for="rw">Repeat width<select id="rw"></select></label>
+<label for="rh">Repeat height<select id="rh"></select></label>
+</div>
+<div class="edit">
+<div class="rep" id="rep"></div>
+<div class="chips" id="edtools"><button data-t="clear">Clear</button><button data-t="invert">Swap up/down</button><button data-t="mirror">Mirror</button><button data-t="flipv">Flip</button><button data-t="shift">Shift →</button><button data-t="roll">Shift ↑</button><button data-t="rand">Surprise me</button></div>
+</div>
+<div class="row"><label for="wname">Name it<input id="wname" type="text" maxlength="24" placeholder="My weave" style="width:10em;text-transform:none"></label><button id="wsave">Save to my weaves</button><span class="note" id="wsaved"></span></div>
+<p class="sub">Warp colours, then weft colours. Tap a swatch, then a colour below.</p>
+<div class="seq" id="wseq"></div>
+<div class="seq" id="fseq"></div>
+<div class="pal" id="sugg"></div>
+<div class="pal" id="pal"></div>
+<p class="sub" style="margin-top:10px">Motif: initials, a shape or your own painting, filled with a solid colour (tied down so nothing floats more than three threads) or with a second weave, such as a basket-weave heart on a twill ground.</p>
+<div class="row">
+<label for="txt">Initials<input id="txt" type="text" maxlength="3" placeholder="ABC"></label>
+<button id="txtgo">Add</button>
+<select id="shape" aria-label="Shape"><option value="">Shape…</option><option>Heart</option><option>Star</option><option>Flower</option><option>Dot</option></select>
+<button id="paint">Paint on close-up</button><button id="clrm">Clear motif</button>
+</div>
+<div class="row">
+<label for="face">Fill the motif with<select id="face"></select></label>
+<button id="undo">Undo</button>
+</div>
+<p class="warn" id="warn"></p>
+</div>
+</div>
+</div>
+</div></section>
+
+<section class="band noprint"><div class="wrap out">
+<div>
+<h2>Close-up</h2>
+<p class="note" id="zoomnote">Tap a pass to follow it on the row card.</p>
+<div class="zoom"><svg id="zoom" role="img" aria-label="Close-up of the planned woven mend"></svg></div>
+</div>
+<div>
+<h2>Row cards</h2>
+<div class="chips" id="secs"></div>
+<p class="note" id="secnote"></p>
+<div class="card"><table><thead><tr><th>Pass</th><th>Weft</th><th id="hookhead">Hooks</th><th>Bar</th></tr></thead><tbody id="card"></tbody></table></div>
+<div class="row" style="margin-top:10px"><button id="copy">Copy this card</button><span class="note" id="copied"></span></div>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap out">
+<div class="noprint">
+<h2>Numbers</h2>
+<div class="figs" id="figs"></div>
+<div class="card" style="max-height:none"><table><thead><tr><th>Yarn</th><th>Warp</th><th>Weft</th><th>Total</th></tr></thead><tbody id="yarn"></tbody></table></div>
+<p class="note">Amounts include 10 mm at each end of every thread for anchoring, plus 15% for take-up. Round up when you cut.</p>
+</div>
+<div>
+<h2 class="noprint">Stitching template</h2>
+<p class="note noprint">Print at 100% (no fit-to-page) and check the 10 mm bar with a ruler. Lay it over the hole. Dots mark where each warp is stitched into sound fabric, and the boxes show the sections.</p>
+<div class="tplbox noprint" id="tplView"></div>
+<div id="tplPrint"></div>
+<div class="row noprint" style="margin-top:10px"><button id="print">Print template</button></div>
+<p class="note noprint">How it works: warps are stitched across the hole and held on the loom's hooks; turning hooks lifts some warps and lowers others for each weft pass. Wider holes are woven in sections that share their edge warp, so they lock together. Loom mechanics and hook counts from <a href="https://worthmending.com/pages/swift">Worth Mending</a> and <a href="https://www.ministryofmending.co.uk/product-page/pre-order-speedarner-mending-loom">Ministry of Mending</a>; extending the darn into sound fabric follows standard darning practice. Not affiliated with any loom maker.</p>
+</div>
+</div></section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const f1=n=>(Math.round(n*10)/10).toString();
+const PAL=["#f4efe4","#FF4F1F","#ffc145","#2fb38a","#3d7be0","#8b5cf6","#f28fb8","#1d2430","#c97b3b","#7fd1e8"];
+const NAMES={"#f4efe4":"Cream","#FF4F1F":"Coral","#ffc145":"Mustard","#2fb38a":"Green","#3d7be0":"Blue","#8b5cf6":"Violet","#f28fb8":"Pink","#1d2430":"Charcoal","#c97b3b":"Tan","#7fd1e8":"Sky"};
+const FAB={denim:{name:"Denim",base:"#34557e"},jersey:{name:"Jersey knit",base:"#c9b8a3"},sock:{name:"Wool sock",base:"#7d2f3a"}};
+const gen=(w,h,f)=>[...Array(h)].map((_,r)=>[...Array(w)].map((_,c)=>f(c,r)?1:0));
+const md=(a,n)=>((a%n)+n)%n;
+const tw=(u,d,dir=1)=>gen(u+d,u+d,(c,r)=>md(c-dir*r,u+d)<u);
+const WEAVES={
+"Plain":[[1,0],[0,1]],
+"Basket 2×2":gen(4,4,(c,r)=>(c>>1)%2===(r>>1)%2),
+"Basket 3×3":gen(6,6,(c,r)=>Math.floor(c/3)%2===Math.floor(r/3)%2),
+"Warp rib":gen(2,4,(c,r)=>c%2===(r>>1)%2),
+"Weft rib":gen(4,2,(c,r)=>(c>>1)%2===r%2),
+"Twill 2/1":tw(2,1),"Twill 2/2":tw(2,2),"Twill 3/1":tw(3,1),"Twill left":tw(2,2,-1),
+"Broken twill":[[1,1,0,0],[0,1,1,0],[1,0,0,1],[0,0,1,1]],
+"Herringbone":gen(8,4,(c,r)=>c<4?md(c-r,4)<2:md(-c-r+1,4)<2),
+"Chevron":gen(6,4,(c,r)=>md((c<4?c:6-c)-r,4)<2),
+"Diamond":gen(6,6,(c,r)=>md((c<4?c:6-c)-(r<4?r:6-r),4)<2),
+"Satin 5":gen(5,5,(c,r)=>c!==md(2*r,5)),
+"Seed":[[1,0,1,1],[0,1,0,0],[1,1,0,1],[0,0,1,0]],
+"Checkerboard":gen(8,8,(c,r)=>((c>>2)+(r>>2))%2===0?c%2===r%2:c%2!==r%2)
+};
+const D="#1d2430",L="#f4efe4";
+const CWAYS={
+"Houndstooth":{rep:tw(2,2),warp:[D,D,D,D,L,L,L,L],weft:[D,D,D,D,L,L,L,L]},
+"Shepherd's check":{rep:tw(2,2),warp:[D,D,L,L],weft:[D,D,L,L]},
+"Log cabin":{rep:[[1,0],[0,1]],warp:[D,L,D,L,D,L,L,D,L,D,L,D],weft:[D,L,D,L,D,L,L,D,L,D,L,D]},
+"Gingham":{rep:[[1,0],[0,1]],warp:["#3d7be0","#3d7be0",L,L],weft:["#3d7be0","#3d7be0",L,L]},
+"Pinstripe":{rep:[[1,0],[0,1]],warp:[D,D,D,D,D,L],weft:[D]},
+"Tartan-ish":{rep:tw(2,2),warp:["#2fb38a","#2fb38a","#1d2430","#FF4F1F","#1d2430","#2fb38a"],weft:["#2fb38a","#2fb38a","#1d2430","#FF4F1F","#1d2430","#2fb38a"]},
+"Mini checks":{rep:[[1,0],[0,1]],warp:[D,L],weft:[L,D]},
+"Stripes":{rep:[[1,0],[0,1]],warp:[L],weft:["#FF4F1F","#FF4F1F","#ffc145","#ffc145","#2fb38a","#2fb38a"]}
+};
+const LS="mendplanner.weaves";let MINE={};try{MINE=JSON.parse(localStorage.getItem(LS)||"{}")||{}}catch(err){MINE={}}
+const saveMine=()=>{try{localStorage.setItem(LS,JSON.stringify(MINE));return true}catch(err){return false}};
+const allWeaves=()=>({...WEAVES,...Object.fromEntries(Object.entries(MINE).map(([k,v])=>[k,v.rep]))});
+const SHAPES={Heart:[".XX.XX.","XXXXXXX","XXXXXXX",".XXXXX.","..XXX..","...X..."],Star:["...X...","..XXX..","XXXXXXX",".XXXXX.","..XXX..",".XX.XX.",".X...X."],Flower:[".X.X.","XXXXX",".XXX.","XXXXX",".X.X."],Dot:[".XXX.","XXXXX","XXXXX","XXXXX",".XXX."]};
+const FONT={A:"25755",B:"65656",C:"34443",D:"65556",E:"74647",F:"74644",G:"34553",H:"55755",I:"72227",J:"11152",K:"55655",L:"44447",M:"57755",N:"65555",O:"25552",P:"65644",Q:"25573",R:"65655",S:"34216",T:"72222",U:"55557",V:"55552",W:"55775",X:"55255",Y:"55222",Z:"71247",0:"75557",1:"26227",2:"61247",3:"61216",4:"55711",5:"74616",6:"34652",7:"71122",8:"25252",9:"25316","&":"25257","+":"02720"};
+const name=c=>NAMES[c]||c;
+
+let S={src:"denim",mpu:1,hole:[[34,47],[42,43],[53,44],[64,46],[68,51],[62,56],[49,57],[38,55]],hooks:14,pitch:2.5,margin:4,orient:"auto",dens:100,rep:[[1,0],[0,1]],warp:["#f4efe4"],weft:["#FF4F1F"],motif:null,face:"warp",picked:null};
+let IMG=null,mode=null,layer="mend",cal=[],sel={w:"warp",i:0},sec=0,hi=-1,painting=false,paintVal=1,PL=null;
+const hist=[];const save=()=>{hist.push(clone(S));if(hist.length>60)hist.shift()};
+const viewW=()=>S.src==="photo"&&IMG?IMG.w:100,viewH=()=>S.src==="photo"&&IMG?IMG.h:100;
+
+/* ---------- geometry ---------- */
+function spanAt(pts,a){const bs=[];for(let i=0;i<pts.length;i++){const[a1,b1]=pts[i],[a2,b2]=pts[(i+1)%pts.length];if((a1<=a&&a2>a)||(a2<=a&&a1>a))bs.push(b1+(a-a1)*(b2-b1)/(a2-a1))}return bs.length?[Math.min(...bs),Math.max(...bs)]:null}
+function planFor(o,mm){
+  const pts=o==="v"?mm:mm.map(([x,y])=>[y,x]);const p=S.pitch,m=S.margin,H=S.hooks;
+  const as=pts.map(q=>q[0]);const aMin=Math.min(...as),aMax=Math.max(...as);
+  const N=Math.max(3,Math.ceil((aMax-aMin+2*m)/p)+1);const a0=(aMin+aMax)/2-(N-1)*p/2;
+  const lo=[],hi=[];
+  for(let k=0;k<N;k++){const a=a0+k*p;let l=Infinity,h=-Infinity;for(let j=0;j<=8;j++){const s=spanAt(pts,a-m+j*m/4+1e-6);if(s){l=Math.min(l,s[0]);h=Math.max(h,s[1])}}lo[k]=isFinite(l)?l-m:null;hi[k]=isFinite(h)?h+m:null}
+  for(let k=0;k<N;k++)if(lo[k]===null){let d=1;while(lo[k]===null&&d<N){const c=[k-d,k+d].find(j=>j>=0&&j<N&&lo[j]!==null&&(j<k||j>k));if(c!==undefined){lo[k]=lo[c];hi[k]=hi[c]}d++}}
+  const nSec=N<=H?1:Math.ceil((N-1)/(H-1));const edges=[...Array(nSec+1)].map((_,i)=>Math.round(i*(N-1)/nSec));
+  const q=p*100/S.dens;const bMin=Math.min(...lo),bMax=Math.max(...hi);const R=Math.max(2,Math.ceil((bMax-bMin)/q));
+  const secs=[];for(let i=0;i<nSec;i++){const k0=edges[i],k1=edges[i+1];let l=Infinity,h=-Infinity;for(let k=k0;k<=k1;k++){l=Math.min(l,lo[k]);h=Math.max(h,hi[k])}
+    secs.push({k0,k1,r0:Math.max(0,Math.floor((l-bMin)/q+1e-9)),r1:Math.min(R-1,Math.ceil((h-bMin)/q-1e-9)-1)})}
+  const area=secs.reduce((t,s)=>t+(s.k1-s.k0+1)*(s.r1-s.r0+1),0);
+  return{o,N,R,p,q,a0,bMin,secs,area}}
+function plan(){
+  if(S.hole.length<3)return null;const mm=S.hole.map(([x,y])=>[x*S.mpu,y*S.mpu]);
+  if(S.orient!=="auto")return planFor(S.orient,mm);
+  const v=planFor("v",mm),h=planFor("h",mm);
+  return(h.secs.length<v.secs.length||(h.secs.length===v.secs.length&&h.area<v.area))?h:v}
+
+/* ---------- weave ---------- */
+const wc=k=>S.warp[k%S.warp.length],fc=r=>S.weft[r%S.weft.length];
+function motifAt(k,r){const M=S.motif;if(!M||!PL)return false;const v=PL.o==="v";const ix=v?k:r,iy=v?r:k,X=v?PL.N:PL.R,Y=v?PL.R:PL.N;
+  const row=M.bits[Math.floor(iy*M.h/Y)];return!!row&&row[Math.floor(ix*M.w/X)]==="1"}
+let G=null;
+function rawUp(k,r){if(motifAt(k,r)){const tie=((r+k)%4+4)%4===0;if(S.face==="warp")return!tie;if(S.face==="weft")return tie;const W=allWeaves()[S.face];if(W)return W[r%W.length][k%W[0].length]===1;return!tie}const R=S.rep;return R[r%R.length][k%R[0].length]===1}
+function up(k,r){return G&&G[r]&&G[r][k]!==undefined?G[r][k]:rawUp(k,r)}
+function buildGrid(){G=null;if(!PL)return;const g=[...Array(PL.R)].map((_,r)=>[...Array(PL.N)].map((_,k)=>rawUp(k,r)));
+  if(S.motif){const MAX=4;for(let it=0;it<4;it++){let changed=false;
+    PL.secs.forEach(s=>{for(let r=s.r0;r<=s.r1;r++){let run=0;for(let k=s.k0;k<=s.k1;k++){run=k>s.k0&&g[r][k]===g[r][k-1]?run+1:1;if(run>MAX){g[r][k-1]=!g[r][k-1];run=1;changed=true}}}
+      for(let k=s.k0;k<=s.k1;k++){let run=0;for(let r=s.r0;r<=s.r1;r++){run=r>s.r0&&g[r][k]===g[r-1][k]?run+1:1;if(run>MAX){g[r-1][k]=!g[r-1][k];run=1;changed=true}}}});
+    if(!changed)break}}
+  G=g}
+function secOf(k,r){if(!PL)return-1;return PL.secs.findIndex(s=>k>=s.k0&&k<=s.k1&&r>=s.r0&&r<=s.r1)}
+
+/* frame (a across warps, b along warps) to garment mm, then to svg units */
+function R4(a,b,wa,hb){const v=PL.o==="v";const u=S.mpu;return v?[a/u,b/u,wa/u,hb/u]:[b/u,a/u,hb/u,wa/u]}
+const rect=(a,b,wa,hb,attr)=>{const[x,y,w,h]=R4(a,b,wa,hb);return`<rect x="${x.toFixed(3)}" y="${y.toFixed(3)}" width="${w.toFixed(3)}" height="${h.toFixed(3)}" ${attr}/>`};
+function weaveSVG(){
+  if(!PL)return"";const{p,q,a0,bMin}=PL;const sw=(p*0.05/S.mpu).toFixed(3);let h="";
+  PL.secs.forEach(s=>{for(let r=s.r0;r<=s.r1;r++)for(let k=s.k0;k<=s.k1;k++){const ac=a0+k*p,bt=bMin+r*q;
+    const warp=rect(ac-p*0.4,bt,p*0.8,q,`fill="${esc(wc(k))}" stroke="rgba(0,0,0,.28)" stroke-width="${sw}"`);
+    const weft=rect(ac-p/2,bt+q*0.1,p,q*0.8,`fill="${esc(fc(r))}" stroke="rgba(0,0,0,.28)" stroke-width="${sw}"`);
+    h+=up(k,r)?weft+warp:warp+weft}});
+  return h}
+function planSVG(detail){
+  if(!PL)return"";const{p,q,a0,bMin}=PL;const u=S.mpu;let h="";
+  const pt=(a,b)=>{const[x,y]=R4(a,b,0,0);return[x.toFixed(3),y.toFixed(3)]};
+  const fs=(detail?p*0.55:Math.max(p*0.9,2.4))/u;
+  const txt=(a,b,t,anchor="middle",col="#fff")=>{const[x,y]=pt(a,b);return`<text x="${x}" y="${y}" font-size="${fs.toFixed(3)}" fill="${col}" text-anchor="${anchor}" dominant-baseline="middle" font-family="Inter,sans-serif" font-weight="600" paint-order="stroke" stroke="rgba(0,0,0,.55)" stroke-width="${(fs*0.18).toFixed(3)}">${esc(t)}</text>`};
+  PL.secs.forEach((s,i)=>{const col=i===sec?"#FF4F1F":"#ffc145";const bt=bMin+s.r0*q,bb=bMin+(s.r1+1)*q;
+    h+=rect(a0+s.k0*p-p/2,bt,(s.k1-s.k0+1)*p,bb-bt,`fill="${col}" fill-opacity=".10" stroke="${col}" stroke-width="${(0.45/u).toFixed(3)}" stroke-dasharray="${(1.5/u).toFixed(3)} ${(1/u).toFixed(3)}"`);
+    for(let k=s.k0;k<=s.k1;k++){const ac=a0+k*p;h+=rect(ac-p*0.07,bt,p*0.14,bb-bt,`fill="#f4efe4" opacity=".85"`);
+      [bt,bb].forEach(b=>{const[x,y]=pt(ac,b);h+=`<circle cx="${x}" cy="${y}" r="${(p*0.2/u).toFixed(3)}" fill="#f4efe4" stroke="#000" stroke-width="${(p*0.04/u).toFixed(3)}"/>`});
+      if(detail)h+=txt(ac,i%2?bb+p*0.9:bt-p*0.9,String(k-s.k0+1),"middle",col)}
+    {const[x,y,w]=R4(a0+s.k0*p-p/2,bt,(s.k1-s.k0+1)*p,bb-bt);const off=(detail?p*2.4:p*1.6)/u;
+     h+=`<text x="${(x+w/2).toFixed(3)}" y="${(y-off).toFixed(3)}" font-size="${fs.toFixed(3)}" fill="${col}" text-anchor="middle" dominant-baseline="middle" font-family="Inter,sans-serif" font-weight="600" paint-order="stroke" stroke="rgba(0,0,0,.55)" stroke-width="${(fs*0.18).toFixed(3)}">Section ${i+1}</text>`}
+    if(detail&&i===0)for(let r=s.r0;r<=s.r1;r++){const n=r-s.r0+1;if(n===1||n%5===0)h+=txt(a0+s.k0*p-p*1.3,bMin+(r+.5)*q,String(n),"middle","#e6edf7")}});
+  return h}
+function hiSVG(){if(!PL||hi<0||!PL.secs[sec])return"";const s=PL.secs[sec];const{p,q,a0,bMin}=PL;
+  return rect(a0+s.k0*p-p/2,bMin+hi*q,(s.k1-s.k0+1)*p,q,`fill="none" stroke="#FF4F1F" stroke-width="${(0.6/S.mpu).toFixed(3)}"`)}
+
+/* ---------- garment scene ---------- */
+function fabricSVG(){
+  if(S.src==="photo"&&IMG)return`<image href="${IMG.url}" x="0" y="0" width="${IMG.w}" height="${IMG.h}" preserveAspectRatio="none"/>`;
+  const b=FAB[S.src].base;let pat="";
+  if(S.src==="denim")pat=`<pattern id="fp" width="1.4" height="1.4" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)"><rect width="1.4" height="1.4" fill="${b}"/><rect width="0.6" height="1.4" fill="#4a6f9c"/></pattern>`;
+  if(S.src==="jersey")pat=`<pattern id="fp" width="1.8" height="1.4" patternUnits="userSpaceOnUse"><rect width="1.8" height="1.4" fill="${b}"/><path d="M0.1 0.1 L0.9 1.3 M1.7 0.1 L0.9 1.3" stroke="#b5a38c" stroke-width="0.35" fill="none"/></pattern>`;
+  if(S.src==="sock")pat=`<pattern id="fp" width="2.4" height="1.2" patternUnits="userSpaceOnUse"><rect width="2.4" height="1.2" fill="${b}"/><rect width="1.1" height="1.2" fill="#93404c"/><path d="M0 .6 h2.4" stroke="#6a2531" stroke-width=".15"/></pattern>`;
+  return`<defs>${pat}</defs><rect width="100" height="100" fill="url(#fp)"/>`}
+function holeSVG(fill){if(S.hole.length<3)return"";const pts=S.hole.map(p=>p.join(",")).join(" ");const sw=viewW()/400;
+  return fill?`<polygon points="${pts}" fill="#0b0f14" fill-opacity=".85" stroke="#e8dfcf" stroke-width="${sw}" stroke-dasharray="${sw*1.5} ${sw}" stroke-linejoin="round"/>`
+    :`<polygon points="${pts}" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="${sw}" stroke-dasharray="${sw*3} ${sw*2}"/>`}
+function drawGarment(){
+  const g=$("garment");const W=viewW(),H=viewH();g.setAttribute("viewBox",`0 0 ${W} ${H}`);const r=W/120;
+  let h=fabricSVG()+holeSVG(true);
+  if(layer==="plan")h+=planSVG(false)+hiSVG();
+  if(layer==="mend")h+=weaveSVG()+hiSVG();
+  if(mode==="hole"&&S.hole.length){h+=`<polyline points="${S.hole.map(p=>p.join(",")).join(" ")}" fill="none" stroke="#FF4F1F" stroke-width="${r/2.5}"/>`;S.hole.forEach(p=>h+=`<circle cx="${p[0]}" cy="${p[1]}" r="${r/1.4}" fill="#FF4F1F" stroke="#fff" stroke-width="${r/5}"/>`)}
+  if(mode==="scale"){cal.forEach(p=>h+=`<circle cx="${p[0]}" cy="${p[1]}" r="${r/1.3}" fill="#ffc145" stroke="#000" stroke-width="${r/6}"/>`);if(cal.length===2)h+=`<line x1="${cal[0][0]}" y1="${cal[0][1]}" x2="${cal[1][0]}" y2="${cal[1][1]}" stroke="#ffc145" stroke-width="${r/2.5}"/>`}
+  g.innerHTML=h}
+function bbox(){ // svg units, of plan or hole
+  if(!PL){return null}const{p,q,a0,bMin}=PL;let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;
+  PL.secs.forEach(s=>{const[x,y,w,h]=R4(a0+s.k0*p-p/2,bMin+s.r0*q,(s.k1-s.k0+1)*p,(s.r1-s.r0+1)*q);x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x+w);y1=Math.max(y1,y+h)});
+  return[x0,y0,x1,y1]}
+function drawZoom(){
+  const z=$("zoom");const b=bbox();if(!b){z.setAttribute("viewBox","0 0 100 40");z.innerHTML=`<text x="50" y="22" text-anchor="middle" fill="#e6edf7" font-size="4" font-family="Inter,sans-serif">Trace the hole to see the mend</text>`;return}
+  const pad=(3+PL.p*3.2)/S.mpu;z.setAttribute("viewBox",`${b[0]-pad} ${b[1]-pad} ${b[2]-b[0]+2*pad} ${b[3]-b[1]+2*pad}`);
+  z.innerHTML=fabricSVG()+holeSVG(true)+(layer==="plan"?planSVG(true):weaveSVG()+holeSVG(false))+hiSVG()}
+
+/* ---------- pointer ---------- */
+function toUnits(svg,e){if(!svg.getScreenCTM)return null;const m=svg.getScreenCTM();if(!m)return null;const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const r=pt.matrixTransform(m.inverse());return[r.x,r.y]}
+function cellAt(u){if(!PL||!u)return null;const x=u[0]*S.mpu,y=u[1]*S.mpu;const[a,b]=PL.o==="v"?[x,y]:[y,x];const k=Math.round((a-PL.a0)/PL.p),r=Math.floor((b-PL.bMin)/PL.q);
+  if(k<0||k>=PL.N||r<0||r>=PL.R)return null;return{k,r}}
+function sampleColour(u){
+  if(!(S.src==="photo"&&IMG&&IMG.ctx))return FAB[S.src]?.base||"#888888";
+  const x=Math.max(0,Math.round(u[0])-2),y=Math.max(0,Math.round(u[1])-2);try{const d=IMG.ctx.getImageData(x,y,5,5).data;let r=0,g=0,b=0,n=0;for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2];n++}
+  return"#"+[r,g,b].map(v=>Math.round(v/n).toString(16).padStart(2,"0")).join("")}catch(err){return"#888888"}}
+$("garment").addEventListener("pointerdown",e=>{const u=toUnits($("garment"),e);if(!u)return;
+  if(mode==="hole"){save();S.hole.push([+u[0].toFixed(2),+u[1].toFixed(2)]);render();return}
+  if(mode==="scale"){if(cal.length>=2)cal=[];cal.push(u);status();drawGarment();return}
+  if(mode==="pick"){save();S.picked=sampleColour(u);mode=null;render();return}
+  const c=cellAt(u);if(c){const si=secOf(c.k,c.r);if(si>=0){sec=si;hi=c.r;render()}}});
+function zoomPaint(e,first){const c=cellAt(toUnits($("zoom"),e));if(!c)return;
+  if(!painting){if(first){const si=secOf(c.k,c.r);if(si>=0){sec=si;hi=hi===c.r&&si===sec?-1:c.r;render()}}return}
+  ensureMotif();const v=PL.o==="v";const ix=v?c.k:c.r,iy=v?c.r:c.k;
+  if(first){save();paintVal=S.motif.bits[iy][ix]==="1"?0:1}
+  const row=S.motif.bits[iy];S.motif.bits[iy]=row.slice(0,ix)+(paintVal?"1":"0")+row.slice(ix+1);render()}
+let dragging=false;
+$("zoom").addEventListener("pointerdown",e=>{dragging=true;zoomPaint(e,true)});
+$("zoom").addEventListener("pointermove",e=>{if(dragging&&painting)zoomPaint(e,false)});
+addEventListener("pointerup",()=>{dragging=false});
+
+/* ---------- motif ---------- */
+function gridXY(){const v=PL.o==="v";return[v?PL.N:PL.R,v?PL.R:PL.N]}
+function ensureMotif(){const[X,Y]=gridXY();const M=S.motif;const bits=[...Array(Y)].map((_,y)=>[...Array(X)].map((_,x)=>M&&M.bits[Math.floor(y*M.h/Y)]?.[Math.floor(x*M.w/X)]==="1"?"1":"0").join(""));S.motif={w:X,h:Y,bits}}
+function placeBitmap(rows){if(!PL)return;const[X,Y]=gridXY();const bh=rows.length,bw=Math.max(...rows.map(r=>r.length));
+  const sc=Math.max(1,Math.floor(Math.min((X*0.8)/bw,(Y*0.8)/bh)));const ox=Math.floor((X-bw*sc)/2),oy=Math.floor((Y-bh*sc)/2);
+  save();const bits=[...Array(Y)].map((_,y)=>[...Array(X)].map((_,x)=>{const bx=Math.floor((x-ox)/sc),by=Math.floor((y-oy)/sc);return(by>=0&&by<bh&&bx>=0&&bx<bw&&rows[by][bx]==="X")?"1":"0"}).join(""));
+  S.motif={w:X,h:Y,bits};render()}
+function textBitmap(t){const chars=[...t.toUpperCase()].filter(c=>FONT[c]);if(!chars.length)return null;
+  return[0,1,2,3,4].map(r=>chars.map(c=>{const v=+FONT[c][r];return[4,2,1].map(b=>v&b?"X":".").join("")}).join("."))}
+
+/* ---------- outputs ---------- */
+function cardRows(s){const out=[];let prev=null;for(let r=s.r0;r<=s.r1;r++){let st="";for(let k=s.k0;k<=s.k1;k++)st+=up(k,r)?"▲":"▽";
+  const bar=prev===null?"set up":st===prev?"same as last":[...st].every((c,i)=>c!==prev[i])?"flip whole bar":"turn single hooks";prev=st;out.push({r,st,bar})}return out}
+function drawCards(){
+  if(!PL){$("secs").innerHTML="";$("card").innerHTML="";$("secnote").textContent="Trace the hole to plan the mend.";return}
+  if(sec>=PL.secs.length)sec=0;
+  $("secs").innerHTML=PL.secs.map((s,i)=>`<button class="${i===sec?"on":""}" data-s="${i}">Section ${i+1} · ${s.k1-s.k0+1} × ${s.r1-s.r0+1}</button>`).join("");
+  const s=PL.secs[sec];const n=s.k1-s.k0+1;$("hookhead").textContent=`Hooks 1 → ${n}`;
+  let note=`Section ${sec+1}: ${n} warps on hooks 1–${n} of ${S.hooks}, ${s.r1-s.r0+1} passes. Hook 1 is the warp nearest the ${PL.o==="v"?"left":"top"} of the photo.`;
+  if(PL.secs.length>1)note+=sec>0?` Its first warp is the last warp of section ${sec}: weave through it again so the sections lock.`:` Weave this section first.`;
+  $("secnote").textContent=note;
+  $("card").innerHTML=cardRows(s).map((c,i)=>`<tr data-r="${c.r}" class="${c.r===hi?"hi":""}"><td>${i+1}</td><td><span class="dot" style="background:${esc(fc(c.r))}"></span>${esc(name(fc(c.r)))}</td><td class="h">${c.st}</td><td>${c.bar}</td></tr>`).join("")}
+function floats(){let wf=0,ff=0;if(!PL)return{wf,ff};
+  PL.secs.forEach(s=>{for(let k=s.k0;k<=s.k1;k++){let run=0,st=null;for(let r=s.r0;r<=s.r1;r++){const u=up(k,r);run=u===st?run+1:1;st=u;wf=Math.max(wf,run)}}
+    for(let r=s.r0;r<=s.r1;r++){let run=0,st=null;for(let k=s.k0;k<=s.k1;k++){const u=up(k,r);run=u===st?run+1:1;st=u;ff=Math.max(ff,run)}}});return{wf,ff}}
+function drawFigs(){
+  const w=[];
+  if(S.hole.length<3){$("figs").innerHTML="";$("yarn").innerHTML="";w.push("Trace at least three points around the hole.")}
+  else{const{p,q,a0,bMin}=PL;const yarn={};const add=(c,key,mm)=>{yarn[c]=yarn[c]||{warp:0,weft:0};yarn[c][key]+=mm*1.15};
+    const warpLen=[];PL.secs.forEach(s=>{for(let k=s.k0;k<=s.k1;k++)warpLen[k]=Math.max(warpLen[k]||0,(s.r1-s.r0+1)*q+20);for(let r=s.r0;r<=s.r1;r++)add(fc(r),"weft",(s.k1-s.k0)*p+20)});
+    warpLen.forEach((L,k)=>{if(L)add(wc(k),"warp",L)});
+    const b=bbox();const wmm=(b[2]-b[0])*S.mpu,hmm=(b[3]-b[1])*S.mpu;const passes=PL.secs.reduce((t,s)=>t+s.r1-s.r0+1,0);
+    $("figs").innerHTML=`<div><b>${PL.secs.length}</b><span>section${PL.secs.length>1?"s":""} on a ${S.hooks}-hook loom</span></div><div><b>${PL.N}</b><span>warps, ${PL.o==="v"?"up and down":"side to side"}</span></div><div><b>${passes}</b><span>weft passes in all</span></div><div><b>${Math.round(wmm)}×${Math.round(hmm)}</b><span>mm, the whole mend</span></div>`;
+    $("yarn").innerHTML=Object.entries(yarn).map(([c,v])=>`<tr><td><span class="dot" style="background:${esc(c)}"></span>${esc(name(c))}</td><td>${f1(v.warp/1000)} m</td><td>${f1(v.weft/1000)} m</td><td><b>${f1((v.warp+v.weft)/1000)} m</b></td></tr>`).join("");
+    const f=floats();if(f.wf>4)w.push(`A warp floats over ${f.wf} passes. Long floats snag on a worn spot; keep them to 3 or 4.`);
+    if(f.ff>4)w.push(`A weft floats over ${f.ff} warps. Keep floats to 3 or 4.`);
+    if(S.rep.every(r=>r.every(v=>v===r[0])))w.push("Every hook does the same thing on a pass, so nothing interlaces.")}
+  if(S.margin<3)w.push("Under 3 mm into sound fabric, the mend tends to pull away at its edges.");
+  if(S.src==="photo"&&!S.scaled)w.push("The scale is a guess (15 cm across the photo). Use Set scale with a ruler or a coin in the shot.");
+  $("warn").innerHTML=w.map(esc).join("<br>")}
+function tplSVG(){
+  if(!PL)return"";const b=bbox();const u=S.mpu;const pad=8;const x0=b[0]*u-pad,y0=b[1]*u-pad-6,W=(b[2]-b[0])*u+2*pad,H=(b[3]-b[1])*u+2*pad+10;
+  const{p,q,a0,bMin}=PL;const v=PL.o==="v";const XY=(a,bb)=>v?[a,bb]:[bb,a];let h="";
+  h+=`<polygon points="${S.hole.map(([x,y])=>`${x*u},${y*u}`).join(" ")}" fill="#ececec" stroke="#000" stroke-width=".3"/>`;
+  PL.secs.forEach((s,i)=>{const[x,y,w,hh]=R4(a0+s.k0*p-p/2,bMin+s.r0*q,(s.k1-s.k0+1)*p,(s.r1-s.r0+1)*q).map(n=>n*u);
+    h+=`<rect x="${x}" y="${y}" width="${w}" height="${hh}" fill="none" stroke="#c0392b" stroke-width=".3" stroke-dasharray="1.5 1"/>`;
+    for(let k=s.k0;k<=s.k1;k++){[bMin+s.r0*q,bMin+(s.r1+1)*q].forEach(bb=>{const[cx,cy]=XY(a0+k*p,bb);h+=`<circle cx="${cx}" cy="${cy}" r=".45" fill="#000"/>`})}
+    const[lx,ly]=XY(a0+s.k0*p-p/2,bMin+s.r0*q-1.5);h+=`<text x="${lx}" y="${ly}" font-size="3" font-family="Inter,sans-serif">S${i+1}</text>`});
+  h+=`<rect x="${x0+2}" y="${y0+H-5}" width="10" height="1.2" fill="#000"/><text x="${x0+13.5}" y="${y0+H-3.8}" font-size="2.6" font-family="Inter,sans-serif">10 mm · warps run ${v?"↕":"↔"}</text>`;
+  return`<svg xmlns="http://www.w3.org/2000/svg" width="${W.toFixed(1)}mm" height="${H.toFixed(1)}mm" viewBox="${x0} ${y0} ${W} ${H}">${h}</svg>`}
+function drawTpl(){const t=tplSVG();$("tplView").innerHTML=t||`<p class="note">Trace the hole first.</p>`;$("tplPrint").innerHTML=t}
+
+/* ---------- colour ---------- */
+function hsl(hex){const n=parseInt(hex.slice(1),16);let r=(n>>16&255)/255,g=(n>>8&255)/255,b=(n&255)/255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b);let h=0,s=0,l=(mx+mn)/2;
+  if(mx!==mn){const d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);h=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;h*=60}return[h,s,l]}
+function hex([h,s,l]){h=((h%360)+360)%360;l=Math.min(.95,Math.max(.06,l));s=Math.min(1,Math.max(0,s));const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l),f=n=>l-a*Math.max(-1,Math.min(k(n)-3,9-k(n),1));
+  return"#"+[f(0),f(8),f(4)].map(v=>Math.round(v*255).toString(16).padStart(2,"0")).join("")}
+function suggestions(){const base=S.picked||(FAB[S.src]?FAB[S.src].base:null);if(!base)return[];const[h,s,l]=hsl(base);
+  return[["Match",base],["Deeper",hex([h,s,l-.12])],["Lighter",hex([h,s*.9,l+.14])],["Neighbour",hex([h+35,Math.max(s,.35),l])],["Contrast",hex([h+180,Math.max(s,.55),l>.5?.32:.68])]]}
+
+/* ---------- controls ---------- */
+function controls(){
+  $("fabrics").innerHTML=Object.entries(FAB).map(([k,f])=>`<button class="${S.src===k?"on":""}" data-f="${k}">${f.name}</button>`).join("")+`<span class="file"><button tabindex="-1" class="${S.src==="photo"?"on":""}">Your photo…</button><input id="photo" type="file" accept="image/*" aria-label="Use your own photo"></span>`;
+  $("hooks").value=String(S.hooks);$("pitch").value=S.pitch;$("margin").value=S.margin;$("orient").value=S.orient;$("dens").value=String(S.dens);$("face").value=S.face;
+  const same=a=>JSON.stringify(a)===JSON.stringify(S.rep);
+  $("weaves").innerHTML=Object.keys(WEAVES).map(k=>`<button class="${same(WEAVES[k])?"on":""}" data-w="${esc(k)}">${esc(k)}</button>`).join("");
+  $("cways").innerHTML=Object.keys(CWAYS).map(k=>`<button data-cw="${esc(k)}">${esc(k)}</button>`).join("");
+  const mk=Object.keys(MINE);$("mine").innerHTML=mk.length?`<span class="sub" style="margin:0 4px 0 0;align-self:center">My weaves</span>`+mk.map(k=>`<button class="${same(MINE[k].rep)?"on":""}" data-my="${esc(k)}">${esc(k)}</button><button class="mine-del" data-del="${esc(k)}" aria-label="Delete ${esc(k)}">×</button>`).join(""):"";
+  const opt=(id,v)=>{$(id).innerHTML=[2,3,4,5,6,8,10,12].map(n=>`<option${n===v?" selected":""}>${n}</option>`).join("")};opt("rw",S.rep[0].length);opt("rh",S.rep.length);
+  const fo=[["warp","Solid warp colour"],["weft","Solid weft colour"],...Object.keys(allWeaves()).map(k=>[k,k])];
+  $("face").innerHTML=fo.map(([v,l])=>`<option value="${esc(v)}"${v===S.face?" selected":""}>${esc(l)}</option>`).join("");
+  const rep=$("rep");rep.style.gridTemplateColumns=`repeat(${S.rep[0].length},30px)`;let h="";
+  for(let r=S.rep.length-1;r>=0;r--)for(let c=0;c<S.rep[0].length;c++)h+=`<button class="${S.rep[r][c]?"up":""}" data-r="${r}" data-c="${c}" aria-label="Pass ${r+1}, warp ${c+1}, ${S.rep[r][c]?"up":"down"}"></button>`;rep.innerHTML=h;
+  const seq=(key,label)=>`<span class="sub" style="margin:0 6px 0 0;width:3.4em">${label}</span>`+S[key].map((c,i)=>`<button class="sw${sel.w===key&&sel.i===i?" sel":""}" data-k="${key}" data-i="${i}" style="background:${esc(c)}" aria-label="${label} colour ${i+1}, ${esc(name(c))}"></button>`).join("")+`<button data-add="${key}" aria-label="Add ${label} colour">+</button>${S[key].length>1?`<button data-rm="${key}" aria-label="Remove last ${label} colour">−</button>`:""}`;
+  $("wseq").innerHTML=seq("warp","Warp");$("fseq").innerHTML=seq("weft","Weft");
+  $("sugg").innerHTML=`<span class="lab">From your fabric</span>`+suggestions().map(([n,c])=>`<button data-c="${c}" style="background:${c}" aria-label="${n}" title="${n}"></button>`).join("");
+  $("pal").innerHTML=`<span class="lab">Yarns</span>`+PAL.map(c=>`<button data-c="${c}" style="background:${c}" aria-label="${name(c)}"></button>`).join("");
+  document.querySelectorAll("#tools [data-m]").forEach(b=>b.classList.toggle("on",b.dataset.m===mode));
+  document.querySelectorAll("#tools [data-l]").forEach(b=>b.classList.toggle("on",b.dataset.l===layer));
+  $("paint").classList.toggle("on",painting);$("scalerow").hidden=mode!=="scale";$("holerow").hidden=mode!=="hole";
+  $("zoomnote").textContent=layer==="plan"?"Plan: dots are where each warp is stitched into sound fabric. Numbers above the warps are hooks; numbers at the side are passes.":painting?"Tap or drag on the close-up to paint motif cells; tap a painted cell to clear it.":"Tap a pass to follow it on the row card."}
+function status(){let t="";
+  if(mode==="hole")t="Tap around the edge of the hole, a point at a time. Press <b>Done</b> when you've gone all the way round.";
+  else if(mode==="scale")t=cal.length<2?`Tap two points a known distance apart, such as the ends of a ruler marking (${cal.length}/2).`:"Now enter the distance between them and press <b>Use this scale</b>.";
+  else if(mode==="pick")t="Tap the fabric next to the hole to take its colour.";
+  else if(PL)t=`Warps run <b>${PL.o==="v"?"up and down":"side to side"}</b>, ${PL.secs.length} section${PL.secs.length>1?"s":""}. Tap the mend to pick a pass.`;
+  $("status").innerHTML=t}
+function render(){PL=plan();buildGrid();if(hi>=0&&(!PL||!PL.secs[sec]||hi<PL.secs[sec].r0||hi>PL.secs[sec].r1))hi=-1;controls();status();drawGarment();drawZoom();drawCards();drawFigs();drawTpl()}
+
+/* ---------- events ---------- */
+$("tools").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.l){layer=b.dataset.l;render();return}
+  const m=b.dataset.m;if(mode===m){mode=null;render();return}mode=m;cal=[];
+  if(m==="hole"){save();S.hole=[];layer="hole";hi=-1}render()});
+$("holedone").addEventListener("click",()=>{mode=null;layer="mend";render()});
+$("ptundo").addEventListener("click",()=>{if(S.hole.length){save();S.hole.pop();render()}});
+$("calok").addEventListener("click",()=>{const mm=+$("calmm").value;if(cal.length<2||!(mm>0))return;const d=Math.hypot(cal[1][0]-cal[0][0],cal[1][1]-cal[0][1]);if(d<=0)return;
+  save();S.mpu=mm/d;S.scaled=true;mode=null;cal=[];render()});
+$("fabrics").addEventListener("click",e=>{const f=e.target.dataset?.f;if(!f)return;save();
+  if(S.src==="photo"){S.hole=[[34,47],[42,43],[53,44],[64,46],[68,51],[62,56],[49,57],[38,55]]}S.src=f;S.mpu=1;S.picked=null;S.motif=null;mode=null;render()});
+$("fabrics").addEventListener("change",e=>{if(e.target.id!=="photo")return;const file=e.target.files&&e.target.files[0];if(!file)return;
+  const url=URL.createObjectURL(file);const im=new Image();im.onload=()=>{let ctx=null;try{const c=document.createElement("canvas");c.width=im.naturalWidth;c.height=im.naturalHeight;ctx=c.getContext("2d");ctx.drawImage(im,0,0)}catch(err){}
+    IMG={url,w:im.naturalWidth,h:im.naturalHeight,ctx};save();S.src="photo";S.mpu=150/IMG.w;S.scaled=false;S.hole=[];S.motif=null;S.picked=null;mode="hole";layer="hole";render()};im.src=url});
+const num=(id,key,lo,hiV)=>$(id).addEventListener("change",e=>{const v=+e.target.value;if(v>=lo&&v<=hiV){save();S[key]=v;render()}else e.target.value=S[key]});
+num("pitch","pitch",1,8);num("margin","margin",0,20);
+$("hooks").addEventListener("change",e=>{save();S.hooks=+e.target.value;sec=0;render()});
+$("orient").addEventListener("change",e=>{save();S.orient=e.target.value;S.motif=null;render()});
+$("dens").addEventListener("change",e=>{save();S.dens=+e.target.value;render()});
+$("face").addEventListener("change",e=>{save();S.face=e.target.value;render()});
+$("weaves").addEventListener("click",e=>{const k=e.target.dataset.w;if(!k)return;save();S.rep=clone(WEAVES[k]);render()});
+$("cways").addEventListener("click",e=>{const k=e.target.dataset.cw;if(!k)return;save();Object.assign(S,clone(CWAYS[k]));sel={w:"warp",i:0};render()});
+$("mine").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.my){save();const m=MINE[b.dataset.my];S.rep=clone(m.rep);if(m.warp){S.warp=clone(m.warp);S.weft=clone(m.weft)}render()}
+  if(b.dataset.del){delete MINE[b.dataset.del];saveMine();if(S.face===b.dataset.del)S.face="warp";render()}});
+const resize=(w,h)=>{const o=S.rep;S.rep=gen(w,h,(c,r)=>o[r%o.length][c%o[0].length]===1)};
+$("rw").addEventListener("change",e=>{save();resize(+e.target.value,S.rep.length);render()});
+$("rh").addEventListener("change",e=>{save();resize(S.rep[0].length,+e.target.value);render()});
+function randomWeave(w,h){for(let t=0;t<400;t++){const g=gen(w,h,()=>Math.random()<.5);let ok=true;
+    for(let r=0;r<h&&ok;r++){let run=1;for(let c=1;c<w*2;c++){run=g[r][c%w]===g[r][(c-1)%w]?run+1:1;if(run>3)ok=false}if(g[r].every(v=>v===g[r][0]))ok=false}
+    for(let c=0;c<w&&ok;c++){let run=1;for(let r=1;r<h*2;r++){run=g[r%h][c]===g[(r-1)%h][c]?run+1:1;if(run>3)ok=false}}
+    if(ok)return g}return null}
+$("edtools").addEventListener("click",e=>{const t=e.target.dataset.t;if(!t)return;const R=S.rep,w=R[0].length,h=R.length;let n=null;
+  if(t==="clear")n=gen(w,h,()=>0);if(t==="invert")n=R.map(r=>r.map(v=>v?0:1));if(t==="mirror")n=R.map(r=>[...r].reverse());if(t==="flipv")n=[...R].reverse().map(r=>[...r]);
+  if(t==="shift")n=R.map(r=>r.map((_,c)=>r[md(c-1,w)]));if(t==="roll")n=R.map((_,i)=>[...R[md(i-1,h)]]);
+  if(t==="rand"){const ws=[4,4,6,6,8],hs=[4,6,6,8,8];n=randomWeave(ws[Math.floor(Math.random()*5)],hs[Math.floor(Math.random()*5)])||R}
+  if(n){save();S.rep=n;render()}});
+$("wsave").addEventListener("click",()=>{const nm=($("wname").value||"").trim()||`My weave ${Object.keys(MINE).length+1}`;
+  MINE[nm]={rep:clone(S.rep),warp:clone(S.warp),weft:clone(S.weft)};const ok=saveMine();$("wsaved").textContent=ok?`Saved "${nm}" with its colours.`:`Saved "${nm}" for this visit (this browser won't keep it).`;$("wname").value="";render()});
+$("rep").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;save();const r=+b.dataset.r,c=+b.dataset.c;S.rep[r][c]=S.rep[r][c]?0:1;render()});
+const seqClick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.k){sel={w:b.dataset.k,i:+b.dataset.i};controls();return}
+  if(b.dataset.add){save();const k=b.dataset.add;S[k].push(S[k][S[k].length-1]);sel={w:k,i:S[k].length-1};render()}
+  if(b.dataset.rm){save();const k=b.dataset.rm;S[k].pop();sel={w:k,i:0};render()}};
+$("wseq").addEventListener("click",seqClick);$("fseq").addEventListener("click",seqClick);
+const palClick=e=>{const c=e.target.dataset.c;if(!c)return;save();S[sel.w][Math.min(sel.i,S[sel.w].length-1)]=c;render()};
+$("pal").addEventListener("click",palClick);$("sugg").addEventListener("click",palClick);
+$("txtgo").addEventListener("click",()=>{const b=textBitmap($("txt").value);if(b)placeBitmap(b)});
+$("txt").addEventListener("keydown",e=>{if(e.key==="Enter")$("txtgo").click()});
+$("shape").addEventListener("change",e=>{const k=e.target.value;if(k)placeBitmap(SHAPES[k]);e.target.value=""});
+$("paint").addEventListener("click",()=>{painting=!painting;controls()});
+$("clrm").addEventListener("click",()=>{if(S.motif){save();S.motif=null;render()}});
+$("undo").addEventListener("click",()=>{if(hist.length){S=hist.pop();render()}});
+$("secs").addEventListener("click",e=>{const s=e.target.dataset.s;if(s===undefined)return;sec=+s;hi=-1;render()});
+$("card").addEventListener("click",e=>{const tr=e.target.closest("tr");if(!tr)return;const r=+tr.dataset.r;hi=r===hi?-1:r;render()});
+$("copy").addEventListener("click",async()=>{if(!PL)return;const s=PL.secs[sec];
+  const t=`Section ${sec+1} of ${PL.secs.length}, ${s.k1-s.k0+1} warps\n`+cardRows(s).map((c,i)=>`Pass ${i+1} (${name(fc(c.r))}): ${c.st}  ${c.bar}`).join("\n");
+  try{await navigator.clipboard.writeText(t);$("copied").textContent="Copied."}catch(err){$("copied").textContent="Copy was blocked here."}});
+$("print").addEventListener("click",()=>window.print());
+render();
+}
+</script>
+<button id="dkT" type="button" style="background:#FFFFFF;color:#141414" aria-pressed="false">Dark view</button>
+<script>(function(){var b=document.getElementById("dkT"),K="dsgn.darkview",on=false;try{on=localStorage.getItem(K)==="1"}catch(e){}function set(v){on=v;document.documentElement.classList.toggle("dkv",v);b.textContent=v?"Light view":"Dark view";b.setAttribute("aria-pressed",v?"true":"false");try{localStorage.setItem(K,v?"1":"0")}catch(e){}}set(on);b.addEventListener("click",function(){set(!on)})})();</script>
+</body>
+</html>

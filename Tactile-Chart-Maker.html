@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tactile Chart Maker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jura:wght@300;400;700&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE spec-sheet: institutional labels, exact method, written for transcribers and makers
+   IDEA turn a knit, crochet or colourwork chart into things a blind maker can read: a raised tactile sheet, a braille chart, written rows, a 3D print
+   PICTURE the chart on night as you edit it, beside its tactile sheet on white exactly as it will be raised
+   COLOUR DSGN: paper/ink, night stage, one Signal orange accent; the tactile sheet itself is pure black on white
+   TYPE Jura display, Geist Mono labels, Geist body; braille in Unicode cells
+   LAYOUT laptop: chart left, tactile sheet right, key and outputs below; phone: stacked */
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{font:16px/1.55 Geist,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.05}
+h2{margin-bottom:12px}h3{margin-bottom:8px}
+.band{padding:clamp(20px,3vw,44px) max(5vw,16px)}
+.wrap{max-width:1320px;margin:0 auto}
+.lead{margin:10px 0 18px;color:var(--soft);max-width:72ch}
+.kicker{font-family:"Geist Mono",monospace;font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--soft);display:flex;justify-content:space-between;border-bottom:1px solid var(--ink);padding-bottom:6px;margin-bottom:18px}
+.kicker b{color:var(--accent);font-weight:500}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+.stage{padding:10px}
+.stage svg{display:block;width:100%;height:auto;max-height:74vh;touch-action:none}
+.cap{display:flex;justify-content:space-between;font-family:"Geist Mono",monospace;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#55554F;padding:0 2px 8px}
+.cap b{color:#141414;font-weight:500}
+.sheet{background:#fff;border:1px solid var(--ink);padding:8px}
+.sheet svg{display:block;width:100%;height:auto;max-height:74vh}
+.controls{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;margin-top:22px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:10px}
+label{display:flex;flex-direction:column;gap:4px}
+label.inl{flex-direction:row;align-items:center;gap:8px;min-height:44px}
+select,input,button,textarea{font-size:15px}
+select,input[type=number],input[type=text]{padding:8px 10px;min-height:44px}
+input[type=number]{width:5.5em}
+button{min-height:44px;padding:8px 14px;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chips .grp{width:100%;font-family:"Geist Mono",monospace;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--soft);margin-top:6px}
+.sub{font-size:14px;color:var(--soft);margin:0 0 8px}
+.kr{display:grid;grid-template-columns:48px minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr);gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.kr.sel .pick{outline:2px solid var(--ds-signal);outline-offset:1px}
+.kr input,.kr select{width:100%;min-height:40px;font-size:14px}
+.pick{width:44px;height:44px;padding:4px!important;background:#fff!important}
+.pick svg{width:100%;height:100%;display:block}.pick svg *{fill:#000}
+.out{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+pre.brl{font-family:"Apple Braille","Segoe UI Symbol","DejaVu Sans",monospace;font-size:20px;line-height:1.35;margin:0;padding:14px;border:1px solid var(--line);overflow:auto;max-height:560px;white-space:pre}
+ol.wr{padding-left:0;list-style:none;margin:0;max-height:560px;overflow:auto;border-top:1px solid var(--line)}
+ol.wr li{padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+.note{font-size:14px;color:var(--soft)}
+textarea{width:100%;min-height:80px;padding:8px;font-size:13px}
+#tPrint{display:none}
+[hidden]{display:none!important}
+@media(max-width:1000px){.controls,.out{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.pair{grid-template-columns:1fr}}
+@media print{.noprint{display:none!important}#tPrint{display:block}body{background:#fff}}
+/* DSGN design system: paper/ink and night/chalk grounds, one Signal-orange accent,
+   Jura display, Geist Mono labels, Geist body; 0 corners, hairlines, no cards or shadows */
+:root{--ds-paper:#FFFFFF;--ds-ink:#141414;--ds-night:#FFFFFF;--ds-chalk:#141414;--ds-signal:#FF4F1F;--ds-signal-ink:#E0461A;--ds-marker:#C8C8C5;
+  --bg:light-dark(var(--ds-paper),var(--ds-night));--ink:light-dark(var(--ds-ink),var(--ds-chalk));--soft:light-dark(#55554f,#55554F);
+  --line:light-dark(rgba(20,20,20,.28),rgba(237,237,234,.24));--panel:transparent;--accent:var(--ds-signal);--warn:var(--ds-signal-ink)}
+body{background:var(--bg);color:var(--ink);font-family:Geist,system-ui,sans-serif}
+h1,h2,h3{font-family:Jura,"Geist Mono",sans-serif!important;font-weight:700!important;text-transform:uppercase;letter-spacing:.02em}
+h1{font-size:clamp(34px,4.6vw,52px)!important;line-height:1}
+h2{font-size:22px!important}
+h3{font-size:16px!important;letter-spacing:.06em}
+.lead,.note,.sub{font-family:Geist,system-ui,sans-serif}
+label{font-family:"Geist Mono",monospace;font-size:12px!important;text-transform:uppercase;letter-spacing:.06em;color:var(--soft)}
+button{font-family:"Geist Mono",monospace!important;font-size:13px!important;text-transform:uppercase;letter-spacing:.04em;border-radius:0!important;border:1px solid var(--ink)!important;transition:none}
+button:not([style*="background"]){background:transparent!important;color:var(--ink)!important}
+button:not([style*="background"]):hover,button.on:not([style*="background"]){background:var(--ink)!important;color:var(--bg)!important}
+.rep button.up{background:var(--ink)!important}
+button[style*="background"]{border-color:var(--line)!important}
+button[style*="background"].sel,button[style*="background"].on{outline:2px solid var(--ds-signal)!important;outline-offset:1px}
+.rr,.r,.ed{border-radius:0!important}
+.rr.sel,.r.sel{border-color:var(--ds-signal)!important;box-shadow:none!important}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:1px solid var(--ink)!important;outline-offset:2px!important}
+.chips button,.presets button,.tabs button{border-radius:999px!important}
+select,input[type=number],input[type=text],textarea{border-radius:0!important;border:1px solid var(--ink)!important;background:transparent!important;color:var(--ink)!important;font-family:"Geist Mono",monospace!important}
+select option{background:var(--bg);color:var(--ink)}
+.panel,.ed,.card,.gauge,.tplbox{border-radius:0!important;box-shadow:none!important}
+.panel{background:transparent!important;border:0!important;border-top:1px solid var(--ink)!important;padding:16px 0 0!important}
+.ed{background:transparent!important;border:1px solid var(--line)!important}
+.step{border-color:var(--line)!important}
+.card{background:transparent!important;border:1px solid var(--line)!important}
+th{font-family:"Geist Mono",monospace;font-size:11px;text-transform:uppercase;letter-spacing:.08em;background:var(--bg)!important;color:var(--soft)}
+th,td{border-color:var(--line)!important}
+tr.hi td{background:var(--ds-marker)!important;color:var(--ds-ink)}
+.figs div{border-top:1px solid var(--ink)!important}
+.figs b{font-family:Jura,sans-serif!important;font-weight:700!important}
+.figs span{font-family:"Geist Mono",monospace;font-size:11px!important;text-transform:uppercase;letter-spacing:.06em}
+.warn{font-family:"Geist Mono",monospace;font-size:12px!important;text-transform:uppercase;letter-spacing:.03em;color:var(--warn)!important}
+.band+.band{border-top:1px solid var(--line)!important}
+/* stages: always on night */
+.stage,.board,.cloth,.zoom{background:var(--ds-night)!important;border-radius:0!important;background-image:none!important;color:var(--ds-chalk)}
+.stage button:not([style*="background"]),.board button,.cloth button,.tools button,.stagebar button{border-color:var(--ds-chalk)!important;color:var(--ds-chalk)!important;background:transparent!important}
+.stage button:hover,.stage button.on,.tools button.on,.tools button:hover,.stagebar button.on,.stagebar button:hover{background:var(--ds-chalk)!important;color:var(--ds-night)!important}
+.readout,.status,.scrub{font-family:"Geist Mono",monospace;font-size:12px!important;text-transform:uppercase;letter-spacing:.05em;color:#55554F!important}
+.readout b,.status b{color:var(--ds-chalk)!important}
+.stage svg,.zoom svg,.board svg,.cloth svg{border-radius:0!important}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:2px}
+code{border-radius:0!important}
+.dot{border-radius:50%}
+
+
+/* ---- light theme and polish (v2) ---- */
+:root{color-scheme:only light;--rad:12px;--lift:0 1px 2px rgba(20,20,20,.05),0 8px 24px rgba(20,20,20,.07);--tint:#F5F5F2}
+html,body{background:#FFFFFF!important}
+.stage,.board,.cloth,.zoom{border:1px solid var(--line)!important;border-radius:var(--rad)!important;box-shadow:var(--lift);overflow:hidden}
+button{transition:background-color .15s,color .15s,box-shadow .15s,transform .08s;font-weight:500}
+button:not(.gt):active{transform:translateY(1px)}
+button:not([style*="background"]):not(.gt){border-radius:999px!important}
+button.go:not([style*="background"]),#genB:not([style*="background"]),#svBtn:not([style*="background"]),#buildB:not([style*="background"]){background:var(--ds-signal)!important;color:#FFFFFF!important;border-color:var(--ds-signal)!important;box-shadow:0 2px 10px rgba(255,79,31,.28)}
+button.go:not([style*="background"]):hover,#genB:not([style*="background"]):hover,#svBtn:not([style*="background"]):hover,#buildB:not([style*="background"]):hover{background:#C93A12!important;color:#FFFFFF!important;border-color:#C93A12!important}
+button:disabled{opacity:.45;box-shadow:none!important}
+select,input[type=number],input[type=text],textarea{border-radius:10px!important;background-color:#FFFFFF!important;border:1px solid rgba(20,20,20,.3)!important;color:var(--ds-ink)!important}
+select{appearance:none;-webkit-appearance:none;padding-right:38px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23141414' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 13px center!important}
+select:hover,input:hover{border-color:rgba(20,20,20,.55)!important}
+:focus-visible{outline:2px solid var(--ds-signal)!important;outline-offset:2px}
+.tabs,#tabs{background:var(--tint);border-radius:999px;padding:4px;gap:2px!important;border:0!important;display:flex;flex-wrap:wrap}
+.tabs button:not([style*="background"]),#tabs button:not([style*="background"]){border:0!important;flex:1 1 auto}
+.gt{border-radius:var(--rad)!important;overflow:hidden;transition:transform .12s,box-shadow .15s,border-color .15s!important;box-shadow:0 1px 2px rgba(20,20,20,.05)}
+.gt:hover{transform:translateY(-2px);box-shadow:var(--lift);border-color:#141414!important}
+.gt.on{border-color:var(--ds-signal)!important;box-shadow:0 0 0 2px var(--ds-signal)!important}
+.tw{border:1px solid var(--line);border-radius:var(--rad);overflow:auto;background:#FFFFFF}
+.tw table{margin:0}.tw tr:last-child td{border-bottom:0}.tw tbody tr:hover td,.tw tr:hover td{background:var(--tint)}
+details.about{border:1px solid var(--line);border-radius:var(--rad);padding:6px 14px;background:#FFFFFF}details.about[open]{padding-bottom:12px}
+details.about summary{font-weight:500;color:var(--ds-ink)!important}
+.band{background:#FFFFFF}
+h3.st{letter-spacing:.08em}
+.legend{color:#55554F!important}.legend .ki b{color:#141414!important}
+ol.rnds li{border-radius:8px}
+.note a,.sgh a,ul.src a{text-decoration-color:var(--ds-signal);text-underline-offset:3px}
+@media print{.stage,.board{box-shadow:none}}
+
+/* light v2b */
+.stage select,.stage .tools select,.tools select,.board select,.stagebar select{background-color:#FFFFFF!important;color:#141414!important;border:1px solid rgba(20,20,20,.3)!important}
+.stage input[type=number],.stage input[type=text]{background-color:#FFFFFF!important;color:#141414!important}
+
+/* dark view switch */
+html{background:#FFFFFF}
+html.dkv{filter:invert(1) hue-rotate(180deg)}
+html.dkv img,html.dkv canvas,html.dkv video,html.dkv input[type=color]{filter:invert(1) hue-rotate(180deg)}
+#dkT{position:fixed;right:14px;bottom:14px;z-index:90;min-height:40px;padding:8px 16px;border-radius:999px!important;border:1px solid #141414!important;font:500 12px "Geist Mono",ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;box-shadow:0 2px 10px rgba(20,20,20,.18)}
+@media print{#dkT{display:none!important}html.dkv{filter:none!important}}
+</style>
+</head>
+<body>
+<section class="band noprint"><div class="wrap">
+<div class="kicker"><span>Learning · Access</span><b>Tactile</b><span>Pattern №_04</span></div>
+<h1>Tactile chart maker</h1>
+<p class="lead">Turn a knitting, filet-crochet or colourwork chart into versions a blind or low-vision maker can read: a raised sheet for swell paper or a tactile printer, a braille chart laid out to the BANA transcription guidelines, a BRF file for an embosser, written row-by-row instructions, and a 3D-printable plate. Edit the chart on the left; the tactile sheet on the right is exactly what gets raised.</p>
+<div class="pair">
+<div class="stage"><div class="cap"><span>Chart · tap to edit</span><b>Row 1 at the bottom</b></div><svg id="vis" role="img" aria-label="Editable chart"></svg></div>
+<div><div class="cap" style="color:var(--soft)"><span>Tactile sheet · black is raised</span><b id="tSize" style="color:var(--ink)"></b></div><div class="sheet" id="tact"></div></div>
+</div>
+
+<div class="controls">
+<div>
+<h3>Charts</h3>
+<div class="chips" id="pres"></div>
+<h3 style="margin-top:14px">Key</h3>
+<p class="sub">Each symbol gets a name, a raised shape for the tactile sheet and a braille sign for the braille chart. Tap a swatch to draw with it.</p>
+<div id="keys"></div>
+<div class="row" style="margin-top:10px"><button id="addKey">Add symbol</button><button id="delKey">Remove selected</button></div>
+<div class="chips" id="modes"><button data-m="brush">Brush</button><button data-m="box">Box</button><button data-m="fill">Fill area</button><button id="undo">Undo</button></div>
+<p class="warn" id="warn"></p>
+</div>
+<div>
+<h3>Sheet</h3>
+<div class="row"><label for="title">Title<input id="title" type="text" maxlength="40" style="width:14em"></label></div>
+<div class="row">
+<label for="w">Stitches<input id="w" type="number" min="2" max="60"></label>
+<label for="h">Rows<input id="h" type="number" min="2" max="80"></label>
+<label for="cell">Cell size, mm<input id="cell" type="number" min="4" max="20" step="0.5"></label>
+</div>
+<div class="row"><label class="inl" for="grid"><input id="grid" type="checkbox"> Raised grid, heavier every 5</label><label class="inl" for="labels"><input id="labels" type="checkbox"> Braille column numbers</label></div>
+<h3 style="margin-top:14px">Get it out</h3>
+<div class="chips"><button id="print">Print for swell paper</button><button id="dlSvg">Tactile SVG</button><button id="dlStl">3D print (STL, zipped)</button><button id="dlBrf">Braille file (BRF, zipped)</button><button id="dlTxt">Braille as text</button><button id="cpBrl">Copy braille</button><button id="cpWr">Copy written rows</button></div>
+<p class="note" id="dlMsg"></p>
+<h3 style="margin-top:14px">Bring a chart in</h3>
+<p class="sub">Paste a design code from the Filet Lace Designer, or a chart typed as text, one row per line with one character per stitch (top row first).</p>
+<textarea id="imp" aria-label="Chart to import" placeholder="..##..&#10;.####.&#10;######"></textarea>
+<div class="row" style="margin-top:8px"><button id="impGo">Load it</button><span class="note" id="impMsg"></span></div>
+</div>
+</div>
+</div></section>
+
+<section class="band noprint"><div class="wrap out">
+<div>
+<h2>Braille chart</h2>
+<p class="note">Laid out the way the knit and crochet transcription guidelines describe: key first, row 1 on the bottom line, odd rows numbered on the right and read right to left, even rows numbered on the left, two blank cells between number and row, long rows run over onto the line above, indented two cells. Lines are up to 40 cells.</p>
+<pre class="brl" id="brl" aria-label="Braille transcription"></pre>
+<p class="note" id="brlNote"></p>
+</div>
+<div>
+<h2>Written rows</h2>
+<p class="note">For charts too complex to read by touch, the guidelines suggest written instructions starting from the bottom row. Odd rows are read right to left.</p>
+<ol class="wr" id="written"></ol>
+</div>
+</div></section>
+
+<section class="band noprint"><div class="wrap">
+<h2>Notes and sources</h2>
+<p class="note">Braille chart layout follows the Braille Authority of North America's <a href="https://brailleauthority.org/sites/default/files/hobbies/Guidelines%20for%20Transcribing%20Knit%20and%20Crochet%20Patterns%202024.pdf"><i>Guidelines for Transcribing Knit and Crochet Patterns</i> (2024)</a>, section 6.1, including its suggested chart signs (full cell, hyphen, l, g, x). Braille dots on the tactile sheet and the 3D plate use standard cell dimensions: 2.5 mm between dots, 6 mm between cells and 10 mm between lines (<a href="https://www.ukaaf.org/wp-content/uploads/2020/03/Braille-Standard-Dimensions.pdf">UKAAF</a>). For anything beyond charts, see BANA's <a href="https://www.brailleauthority.org/tg/">Guidelines and Standards for Tactile Graphics</a>. Braille text here is uncontracted (grade 1); the guidelines contract abbreviations under UEB, so have key text checked by a braille transcriber before sharing widely. Raised shapes, grid and plate heights are this tool's own design: test a small sheet with the person who'll read it.</p>
+</div></section>
+<div id="tPrint"></div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* ---------- braille ---------- */
+const BRF=" A1B'K2L@CIF/MSP\"E3H9O6R^DJG>NTQ,*5<-U8V.%[$+X!&;:4\\0Z7(_?W]#Y)=";
+const uni=m=>String.fromCharCode(0x2800+m);
+const dots=s=>s.split("").reduce((m,d)=>m|(1<<(+d-1)),0);
+const LET={a:"1",b:"12",c:"14",d:"145",e:"15",f:"124",g:"1245",h:"125",i:"24",j:"245",k:"13",l:"123",m:"134",n:"1345",o:"135",p:"1234",q:"12345",r:"1235",s:"234",t:"2345",u:"136",v:"1236",w:"2456",x:"1346",y:"13456",z:"1356"};
+const NUMIND=dots("3456"),CAP=dots("6");
+function brailleText(t){const out=[];let num=false;for(const ch of String(t)){const c=ch.toLowerCase();
+  if(/[0-9]/.test(c)){if(!num){out.push(NUMIND);num=true}out.push(dots(LET["jabcdefghi"[+c]]));continue}
+  if(num&&/[a-j]/.test(c))out.push(dots("56"));num=false;
+  if(LET[c]){if(ch!==c)out.push(CAP);out.push(dots(LET[c]))}else if(c===" ")out.push(0);else if(c==="-")out.push(dots("36"));else if(c==="=")out.push(dots("2356"));else if(c===",")out.push(dots("2"));else if(c===".")out.push(dots("256"));else if(c==="/")out.push(dots("34"))}
+  return out}
+const BSIGNS={"full cell":dots("123456"),"hyphen":dots("36"),"l":dots("123"),"g":dots("1245"),"x":dots("1346"),"o":dots("135"),"dot 3":dots("3"),"c":dots("14"),"v":dots("1236"),"e":dots("15")};
+
+/* ---------- tactile shapes ---------- */
+const SHAPES={none:"Smooth (nothing raised)",square:"Solid square",ring:"Ring",hbar:"Horizontal bar",vbar:"Vertical bar",slashR:"Slash /",slashL:"Slash \\",cross:"Cross ×",dot:"One dot",dots2:"Two dots",tri:"Triangle",diamond:"Diamond",bars3:"Three bars"};
+// primitives in a unit cell 0..1: {t:"r",x,y,w,h} rectangles, {t:"c",x,y,r} circles
+function prims(shape){const P=[];const R=(x,y,w,h)=>P.push({t:"r",x,y,w,h}),C=(x,y,r)=>P.push({t:"c",x,y,r});
+  if(shape==="square")R(.18,.18,.64,.64);
+  if(shape==="ring"){R(.18,.18,.64,.14);R(.18,.68,.64,.14);R(.18,.18,.14,.64);R(.68,.18,.14,.64)}
+  if(shape==="hbar")R(.15,.42,.7,.16);
+  if(shape==="vbar")R(.42,.15,.16,.7);
+  if(shape==="slashR"||shape==="cross")for(let i=0;i<7;i++)R(.17+i*.095,.73-i*.095,.12,.12);
+  if(shape==="slashL"||shape==="cross")for(let i=0;i<7;i++)R(.17+i*.095,.17+i*.095,.12,.12);
+  if(shape==="dot")C(.5,.5,.14);
+  if(shape==="dots2"){C(.3,.5,.12);C(.7,.5,.12)}
+  if(shape==="tri")for(let i=0;i<6;i++){const w=.1+i*.11;R(.5-w/2,.2+i*.1,w,.1)}
+  if(shape==="diamond")for(let i=0;i<7;i++){const w=.12+(3-Math.abs(i-3))*.17;R(.5-w/2,.15+i*.1,w,.1)}
+  if(shape==="bars3")[.24,.46,.68].forEach(y=>R(.15,y,.7,.09));
+  return P}
+
+/* ---------- keys and presets ---------- */
+const KEYSETS={
+knit:{k:{name:"knit",shape:"none",b:"hyphen"},p:{name:"purl",shape:"dot",b:"full cell"},o:{name:"yarn over",shape:"ring",b:"o"},l:{name:"k2tog",shape:"slashR",b:"l"},r:{name:"ssk",shape:"slashL",b:"g"},x:{name:"no stitch",shape:"square",b:"x"}},
+crochet:{".":{name:"open mesh",shape:"none",b:"hyphen"},"#":{name:"filled block",shape:"square",b:"full cell"},d:{name:"darned block",shape:"bars3",b:"g"},e:{name:"loop stitch",shape:"ring",b:"l"},c:{name:"cross",shape:"cross",b:"x"},v:{name:"veined",shape:"diamond",b:"v"}},
+colour:{a:{name:"colour A",shape:"none",b:"hyphen"},b:{name:"colour B",shape:"square",b:"full cell"},c:{name:"colour C",shape:"dots2",b:"x"}}
+};
+const gen=(w,h,f)=>[...Array(h)].map((_,y)=>[...Array(w)].map((_,x)=>f(x,h-1-y)).join("")); // f gets row index from bottom (0 = row 1)
+const PRE={
+"Seed stitch":{set:"knit",w:12,h:12,f:(x,r)=>(x+r)%2?"p":"k"},
+"2 × 2 rib":{set:"knit",w:12,h:10,f:(x)=>x%4<2?"k":"p"},
+"Basketweave":{set:"knit",w:16,h:16,f:(x,r)=>((x>>2)+(r>>2))%2?"p":"k"},
+"Moss diamond":{set:"knit",w:15,h:15,f:(x,r)=>{const d=Math.abs(x-7)+Math.abs(r-7);return d<=6&&(x+r)%2?"p":"k"}},
+"Lace chevron":{set:"knit",w:12,h:8,f:(x,r)=>{if(r%2)return"k";const m=x%6;return m===0?"l":m===1?"o":m===4?"o":m===5?"r":"k"}},
+"Eyelet diamonds":{set:"knit",w:13,h:14,f:(x,r)=>{if(r%2)return"p";const d=Math.abs(x-6)+Math.abs(r-6);return d===4&&x<6?"l":d===4&&x>6?"r":d===3?"o":"k"}},
+"Filet heart":{set:"crochet",w:15,h:13,f:(x,r)=>{const X=(x-7)/6,Y=(r-5)/6;const v=Math.pow(X*X+Y*Y-1,3)-X*X*Y*Y*Y;return x===0||x===14||r===0||r===12?"#":v<0?"#":"."}},
+"Filet border":{set:"crochet",w:18,h:18,f:(x,r)=>{const e=Math.min(x,r,17-x,17-r);return e===0?"#":e===1?(x+r)%2?"#":".":e===2?"c":e===4?"e":"."}},
+"Filet diamond":{set:"crochet",w:17,h:17,f:(x,r)=>{const d=Math.abs(x-8)+Math.abs(r-8);return d<3?"v":d<5?"#":d===6?"d":d===8?"#":"."}},
+"Colourwork snowflake":{set:"colour",w:17,h:17,f:(x,r)=>{const a=Math.abs(x-8),b=Math.abs(r-8);return(a===0||b===0||a===b)&&a+b<=12?"b":(a+b===10?"c":"a")}},
+"Colourwork stripes and dots":{set:"colour",w:16,h:12,f:(x,r)=>r%6<2?"b":r%6===3&&x%4===1?"c":"a"}
+};
+let S={title:"Moss diamond",set:"knit",keys:clone(KEYSETS.knit),w:15,h:15,cells:[],cell:8,grid:true,thick:5,labels:true,pal:"k"};
+let mode="brush";const hist=[];const save=()=>{hist.push(clone(S));if(hist.length>60)hist.shift()};
+function loadPre(n){const p=PRE[n];S.title=n;S.set=p.set;S.keys=clone(KEYSETS[p.set]);S.w=p.w;S.h=p.h;S.cells=gen(p.w,p.h,p.f);S.pal=Object.keys(S.keys)[1]||Object.keys(S.keys)[0]}
+loadPre("Moss diamond");
+const get=(x,y)=>S.cells[y]?.[x]??Object.keys(S.keys)[0];
+const setc=(x,y,v)=>{if(x<0||y<0||x>=S.w||y>=S.h)return;const r=S.cells[y];S.cells[y]=r.slice(0,x)+v+r.slice(x+1)};
+
+/* ---------- tactile layout (mm) ---------- */
+const BD=2.5,BC=6,BL=10,BR=0.75; // braille dot pitch, cell pitch, line pitch, dot radius (from standard dimensions)
+function brailleDots(masks,x0,y0){const out=[];masks.forEach((m,i)=>{[[1,0,0],[2,0,1],[3,0,2],[4,1,0],[5,1,1],[6,1,2]].forEach(([d,cx,cy])=>{if(m&(1<<(d-1)))out.push({x:x0+i*BC+cx*BD,y:y0+cy*BD})})});return out}
+function layout(){const c=S.cell,m=10,numW=4*BC;const keyRows=Object.keys(S.keys).length;
+  const keyH=(keyRows+1)*BL+6;const gx=m+numW,gy=m+keyH+(S.labels?BL:0);const W=gx+S.w*c+numW+m,H=gy+S.h*c+m;
+  const P=[];// {t,x,y,w,h,r,z} z: 1 symbol, .5 grid, .6 braille
+  // title in braille
+  brailleDots(brailleText(S.title.slice(0,Math.floor((W-2*m)/BC))),m,m).forEach(d=>P.push({t:"c",x:d.x,y:d.y,r:BR,z:.6}));
+  // key: sample symbol + braille sign + '=' + name
+  Object.entries(S.keys).forEach(([k,v],i)=>{const y=m+BL*(i+1)+2;prims(v.shape).forEach(p=>P.push(p.t==="r"?{t:"r",x:m+p.x*7,y:y-1+p.y*7,w:p.w*7,h:p.h*7,z:1}:{t:"c",x:m+p.x*7,y:y-1+p.y*7,r:p.r*7,z:1}));
+    if(v.shape==="none")P.push({t:"r",x:m,y:y-1,w:7,h:.6,z:.5},{t:"r",x:m,y:y+5.4,w:7,h:.6,z:.5},{t:"r",x:m,y:y-1,w:.6,h:7,z:.5},{t:"r",x:m+6.4,y:y-1,w:.6,h:7,z:.5});
+    brailleDots([BSIGNS[v.b],0,...brailleText(v.name)],m+12,y).forEach(d=>P.push({t:"c",x:d.x,y:d.y,r:BR,z:.6}))});
+  // column numbers every 5 above grid (optional)
+  if(S.labels)for(let x=0;x<S.w;x++){const n=S.w-x;if(n%5===0||n===1){const b=brailleText(String(n));brailleDots(b,gx+x*c+c/2-b.length*BC/2+BD/2-1,gy-BL+1).forEach(d=>P.push({t:"c",x:d.x,y:d.y,r:BR,z:.6}))}}
+  // grid
+  if(S.grid){for(let i=0;i<=S.w;i++){const th=(S.w-i)%S.thick===0?1:.5;P.push({t:"r",x:gx+i*c-th/2,y:gy,w:th,h:S.h*c,z:.5})}
+    for(let j=0;j<=S.h;j++){const th=(S.h-j)%S.thick===0?1:.5;P.push({t:"r",x:gx,y:gy+j*c-th/2,w:S.w*c,h:th,z:.5})}}
+  // cells
+  for(let y=0;y<S.h;y++)for(let x=0;x<S.w;x++){const k=S.keys[get(x,y)];if(!k)continue;prims(k.shape).forEach(p=>P.push(p.t==="r"?{t:"r",x:gx+(x+p.x)*c,y:gy+(y+p.y)*c,w:p.w*c,h:p.h*c,z:1}:{t:"c",x:gx+(x+p.x)*c,y:gy+(y+p.y)*c,r:p.r*c,z:1}))}
+  // row numbers: alternating sides (odd rows at right), braille, centred on row
+  for(let y=0;y<S.h;y++){const row=S.h-y;const b=brailleText(String(row));const right=row%2===1;const yy=gy+y*c+c/2-BD;
+    const x0=right?gx+S.w*c+BC*0.6:gx-BC*0.6-b.length*BC+BD;if(c>=BL*0.95||row%2===1||true)brailleDots(b,x0,yy).forEach(d=>P.push({t:"c",x:d.x,y:d.y,r:BR,z:.6}))}
+  return{P,W,H,gx,gy}}
+
+/* ---------- renderers ---------- */
+function tactileSVG(L,forPrint){let h="";L.P.forEach(p=>{h+=p.t==="r"?`<rect x="${p.x.toFixed(2)}" y="${p.y.toFixed(2)}" width="${p.w.toFixed(2)}" height="${p.h.toFixed(2)}"/>`:`<circle cx="${p.x.toFixed(2)}" cy="${p.y.toFixed(2)}" r="${p.r.toFixed(2)}"/>`});
+  return`<svg xmlns="http://www.w3.org/2000/svg" ${forPrint?`width="${L.W.toFixed(1)}mm" height="${L.H.toFixed(1)}mm"`:""} viewBox="0 0 ${L.W.toFixed(2)} ${L.H.toFixed(2)}"><rect width="${L.W}" height="${L.H}" fill="#fff"/><g fill="#000">${h}</g></svg>`}
+function visualSVG(){const c=10,pad=24;const W=S.w*c+pad*2,H=S.h*c+pad*1.4;let h="";
+  for(let y=0;y<S.h;y++)for(let x=0;x<S.w;x++){const k=S.keys[get(x,y)];const X0=pad+x*c,Y0=pad*0.6+y*c;h+=`<rect x="${X0}" y="${Y0}" width="${c}" height="${c}" fill="none" stroke="#141414" stroke-opacity=".25" stroke-width=".3" data-x="${x}" data-y="${y}"/>`;
+    if(k)prims(k.shape).forEach(p=>h+=p.t==="r"?`<rect x="${X0+p.x*c}" y="${Y0+p.y*c}" width="${p.w*c}" height="${p.h*c}" fill="#141414"/>`:`<circle cx="${X0+p.x*c}" cy="${Y0+p.y*c}" r="${p.r*c}" fill="#141414"/>`)}
+  for(let y=0;y<S.h;y++){const row=S.h-y;const right=row%2===1;h+=`<text x="${right?pad+S.w*c+4:pad-4}" y="${pad*0.6+y*c+c*0.68}" text-anchor="${right?"start":"end"}" font-size="6" fill="#55554F" font-family="Geist Mono,monospace">${row}</text>`}
+  for(let i=0;i<=S.w;i+=S.thick){const x=pad+(S.w-i)*c;h+=`<line x1="${x}" y1="${pad*0.6}" x2="${x}" y2="${pad*0.6+S.h*c}" stroke="#141414" stroke-opacity=".55" stroke-width=".5"/>`}
+  for(let j=0;j<=S.h;j+=S.thick){const y=pad*0.6+(S.h-j)*c;h+=`<line x1="${pad}" y1="${y}" x2="${pad+S.w*c}" y2="${y}" stroke="#141414" stroke-opacity=".55" stroke-width=".5"/>`}
+  return{svg:h,vb:`0 0 ${W} ${H}`}}
+
+/* ---------- braille transcription (BANA knit & crochet chart layout) ---------- */
+function transcription(){const LINE=40,lines=[];
+  lines.push(brailleText(S.title.slice(0,LINE)));lines.push([]);
+  Object.values(S.keys).forEach(v=>lines.push([BSIGNS[v.b],0,...brailleText(v.name)].slice(0,LINE)));lines.push([]);
+  const rows=[];for(let y=S.h-1;y>=0;y--){const row=S.h-y;const sym=[...Array(S.w)].map((_,x)=>BSIGNS[S.keys[get(x,y)]?.b]??0);const num=brailleText(String(row));rows.push({row,sym,num})}
+  const chartLines=[];// built bottom-up, then reversed so row 1 is the bottom line
+  rows.forEach(({row,sym,num})=>{const avail=LINE-num.length-2-1;const chunks=[];for(let i=0;i<sym.length;i+=avail)chunks.push(sym.slice(i,i+avail));
+    const odd=row%2===1;const first=odd?[...chunks[0],0,0,...num]:[...num,0,0,...chunks[0]];
+    const ln=odd?[...Array(Math.max(0,LINE-first.length)).fill(0),...first]:first;chartLines.push(ln);
+    chunks.slice(1).forEach(ch=>chartLines.push([0,0,...ch]))});
+  return{head:lines,chart:chartLines.reverse()}}
+const toUni=l=>l.map(uni).join("").replace(/⠀+$/,"");
+const toBrf=l=>l.map(m=>BRF[m]).join("").replace(/ +$/,"");
+function brailleOut(){const T=transcription();const all=[...T.head,...T.chart];
+  $("brl").textContent=all.map(toUni).join("\n");
+  $("brlNote").textContent=`${all.length} braille lines, up to 40 cells each${all.length>25?`. That's more than one 25-line braille page, so the chart runs over; per the guidelines, add a transcriber's note saying which page holds Row 1.`:"."}`;return all}
+
+/* ---------- written instructions ---------- */
+function written(){const out=[];for(let y=S.h-1;y>=0;y--){const row=S.h-y;const odd=row%2===1;const seq=[];for(let i=0;i<S.w;i++){const x=odd?S.w-1-i:i;seq.push(S.keys[get(x,y)]?.name||"?")}
+  const runs=[];seq.forEach(s=>{const l=runs[runs.length-1];if(l&&l.s===s)l.n++;else runs.push({s,n:1})});
+  out.push(`Row ${row} (${odd?"right to left":"left to right"}): ${runs.map(r=>r.n>1?`${r.s} ${r.n}`:r.s).join(", ")}.`)}return out}
+
+/* ---------- STL ---------- */
+function stl(L){const base=1.2,tris=[];const box=(x,y,w,h,z0,z1)=>{const v=[[x,y,z0],[x+w,y,z0],[x+w,y+h,z0],[x,y+h,z0],[x,y,z1],[x+w,y,z1],[x+w,y+h,z1],[x,y+h,z1]];
+    [[0,2,1],[0,3,2],[4,5,6],[4,6,7],[0,1,5],[0,5,4],[1,2,6],[1,6,5],[2,3,7],[2,7,6],[3,0,4],[3,4,7]].forEach(f=>tris.push(f.map(i=>v[i])))};
+  const prism=(cx,cy,r,z0,z1)=>{const n=10;const pts=[...Array(n)].map((_,i)=>[cx+r*Math.cos(2*Math.PI*i/n),cy+r*Math.sin(2*Math.PI*i/n)]);
+    for(let i=0;i<n;i++){const a=pts[i],b=pts[(i+1)%n];tris.push([[cx,cy,z1],[a[0],a[1],z1],[b[0],b[1],z1]],[[cx,cy,z0],[b[0],b[1],z0],[a[0],a[1],z0]],[[a[0],a[1],z0],[b[0],b[1],z0],[b[0],b[1],z1]],[[a[0],a[1],z0],[b[0],b[1],z1],[a[0],a[1],z1]])}};
+  box(0,0,L.W,L.H,0,base);
+  L.P.forEach(p=>{const top=base+(p.z===1?1.0:p.z===.6?0.6:0.5);if(p.t==="r")box(p.x,L.H-p.y-p.h,p.w,p.h,base,top);else prism(p.x,L.H-p.y,p.r,base,top)});
+  const buf=new ArrayBuffer(84+tris.length*50);const dv=new DataView(buf);dv.setUint32(80,tris.length,true);let o=84;
+  tris.forEach(t=>{o+=12;t.forEach(v=>{dv.setFloat32(o,v[0],true);dv.setFloat32(o+4,v[1],true);dv.setFloat32(o+8,v[2],true);o+=12});o+=2});return{buf,n:tris.length}}
+
+/* ---------- downloads ---------- */
+let DL=null;try{window.claude&&window.claude.use&&window.claude.use("downloads").then(d=>{DL=d}).catch(()=>{})}catch(err){}
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=u=>{let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRC[(c^u[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0};
+function zip(files){// files: [{name, data:Uint8Array}] stored, no compression
+  const enc=new TextEncoder();const parts=[],cent=[];let off=0;
+  files.forEach(f=>{const nm=enc.encode(f.name),d=f.data,crc=crc32(d);const h=new DataView(new ArrayBuffer(30));
+    h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint32(14,crc,true);h.setUint32(18,d.length,true);h.setUint32(22,d.length,true);h.setUint16(26,nm.length,true);
+    parts.push(new Uint8Array(h.buffer),nm,d);const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint32(16,crc,true);c.setUint32(20,d.length,true);c.setUint32(24,d.length,true);c.setUint16(28,nm.length,true);c.setUint32(42,off,true);
+    cent.push(new Uint8Array(c.buffer),nm);off+=30+nm.length+d.length});
+  const cs=cent.reduce((a,b)=>a+b.length,0);const e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+  return new Blob([...parts,...cent,new Uint8Array(e.buffer)])}
+async function download(name,data,type){
+  if(DL){try{await DL.save({filename:name,data});$("dlMsg").textContent=`Saved ${name}.`}catch(err){const c=err&&err.code;$("dlMsg").textContent=c==="declined"?"Save cancelled.":c==="rate_limited"?"A save is already open; try again in a moment.":c==="host_unavailable"?"This app can't save files: open the page in a browser or on a computer.":"Saving isn't available here. Use the copy or print buttons instead."}return}
+  try{const b=data instanceof Blob?data:new Blob([data],{type});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove();$("dlMsg").textContent=`Downloading ${name}.`}catch(err){$("dlMsg").textContent="Downloads are blocked here. Use the copy or print buttons instead."}}
+const slug=()=>S.title.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"chart";
+
+/* ---------- render ---------- */
+function render(){const L=layout();$("tact").innerHTML=tactileSVG(L,false);$("tPrint").innerHTML=tactileSVG(L,true);
+  const V=visualSVG();$("vis").setAttribute("viewBox",V.vb);$("vis").innerHTML=V.svg;
+  $("tSize").textContent=`${(L.W/10).toFixed(1)} × ${(L.H/10).toFixed(1)} cm`;brailleOut();
+  $("written").innerHTML=written().map(t=>`<li>${esc(t)}</li>`).join("");
+  ui(L)}
+function ui(L){
+  $("pres").innerHTML=Object.entries({Knitting:["Seed stitch","2 × 2 rib","Basketweave","Moss diamond","Lace chevron","Eyelet diamonds"],"Filet crochet":["Filet heart","Filet border","Filet diamond"],Colourwork:["Colourwork snowflake","Colourwork stripes and dots"]}).map(([g,ks])=>`<span class="grp">${g}</span>`+ks.map(k=>`<button class="${S.title===k?"on":""}" data-pre="${esc(k)}">${esc(k)}</button>`).join("")).join("");
+  $("keys").innerHTML=Object.entries(S.keys).map(([k,v])=>`<div class="kr${S.pal===k?" sel":""}" data-k="${esc(k)}"><button class="pick" data-pick="${esc(k)}" aria-label="Draw with ${esc(v.name)}"><svg viewBox="0 0 1 1">${prims(v.shape).map(p=>p.t==="r"?`<rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}"/>`:`<circle cx="${p.x}" cy="${p.y}" r="${p.r}"/>`).join("")}</svg></button>
+<input type="text" value="${esc(v.name)}" data-f="name" aria-label="Name" maxlength="20">
+<select data-f="shape" aria-label="Raised shape">${Object.entries(SHAPES).map(([s,n])=>`<option value="${s}"${s===v.shape?" selected":""}>${n}</option>`).join("")}</select>
+<select data-f="b" aria-label="Braille sign">${Object.keys(BSIGNS).map(s=>`<option value="${s}"${s===v.b?" selected":""}>${uni(BSIGNS[s])} ${s}</option>`).join("")}</select></div>`).join("");
+  document.querySelectorAll("#modes button").forEach(b=>b.classList.toggle("on",b.dataset.m===mode));
+  $("w").value=S.w;$("h").value=S.h;$("cell").value=S.cell;$("grid").checked=S.grid;$("labels").checked=S.labels;$("title").value=S.title;
+  const w=[];if(S.cell<BC)w.push(`Cells are smaller than one braille cell (${BC} mm apart). Symbols this small are hard to tell apart by touch.`);
+  const shapes=Object.values(S.keys).map(k=>k.shape);if(new Set(shapes).size<shapes.length)w.push("Two keys share a raised shape, so they'll feel the same.");
+  const bs=Object.values(S.keys).map(k=>k.b);if(new Set(bs).size<bs.length)w.push("Two keys share a braille sign.");
+  if(L.W>280||L.H>420)w.push(`The tactile sheet is ${(L.W/10).toFixed(1)} × ${(L.H/10).toFixed(1)} cm, bigger than A4 or letter: use bigger paper or split the chart between rows.`);
+  if(Object.keys(S.keys).length>6)w.push("Keep keys short: every extra symbol is one more shape to learn by touch.");
+  $("warn").textContent=w.join(" ")}
+
+/* ---------- editing ---------- */
+let painting=false,start=null,base=null;
+function cellAt(e){const svg=$("vis");const m=svg.getScreenCTM&&svg.getScreenCTM();if(!m)return null;const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(m.inverse());
+  const x=Math.floor((q.x-24)/10),y=Math.floor((q.y-14.4)/10);return x>=0&&y>=0&&x<S.w&&y<S.h?{x,y}:null}
+function fill(x,y){const from=get(x,y),to=S.pal;if(from===to)return;const st=[[x,y]],seen=new Set();while(st.length){const[a,b]=st.pop();const k=a+","+b;if(seen.has(k)||a<0||b<0||a>=S.w||b>=S.h||get(a,b)!==from)continue;seen.add(k);setc(a,b,to);st.push([a+1,b],[a-1,b],[a,b+1],[a,b-1])}}
+function down(e){const c=cellAt(e);if(!c)return;save();if(mode==="fill"){fill(c.x,c.y);render();return}painting=true;start=c;base=[...S.cells];setc(c.x,c.y,S.pal);quick()}
+function move(e){if(!painting)return;const c=cellAt(e);if(!c)return;if(mode==="brush")setc(c.x,c.y,S.pal);else{S.cells=[...base];const x0=Math.min(start.x,c.x),x1=Math.max(start.x,c.x),y0=Math.min(start.y,c.y),y1=Math.max(start.y,c.y);for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)setc(x,y,S.pal)}quick()}
+function quick(){const V=visualSVG();$("vis").innerHTML=V.svg}
+const up=()=>{if(painting){painting=false;render()}};
+const vis=$("vis");
+vis.addEventListener("pointerdown",e=>{if(e.pointerType==="touch")return;try{vis.setPointerCapture(e.pointerId)}catch(err){}down(e)});
+vis.addEventListener("pointermove",e=>{if(e.pointerType==="touch")return;move(e)});vis.addEventListener("pointerup",up);addEventListener("pointerup",up);
+const tp=e=>{const t=e.touches[0]||e.changedTouches[0];return{clientX:t.clientX,clientY:t.clientY}};
+vis.addEventListener("touchstart",e=>{e.preventDefault();down(tp(e))},{passive:false});vis.addEventListener("touchmove",e=>{e.preventDefault();move(tp(e))},{passive:false});vis.addEventListener("touchend",e=>{e.preventDefault();up()},{passive:false});
+
+$("pres").addEventListener("click",e=>{const k=e.target.dataset.pre;if(!k)return;save();loadPre(k);render()});
+$("keys").addEventListener("click",e=>{const b=e.target.closest("[data-pick]");if(!b)return;S.pal=b.dataset.pick;ui(layout())});
+$("keys").addEventListener("change",e=>{const el=e.target;const k=el.closest(".kr")?.dataset.k;if(!k||!el.dataset.f)return;save();S.keys[k][el.dataset.f]=el.value;render()});
+$("modes").addEventListener("click",e=>{const m=e.target.dataset.m;if(!m)return;mode=m;ui(layout())});
+$("addKey").addEventListener("click",()=>{const ids="123456789ABCDEFGHJ".split("").filter(c=>!S.keys[c]);if(!ids.length)return;save();const used=Object.values(S.keys).map(k=>k.shape);const shape=Object.keys(SHAPES).find(s=>!used.includes(s))||"dot";const ub=Object.values(S.keys).map(k=>k.b);const b=Object.keys(BSIGNS).find(s=>!ub.includes(s))||"c";S.keys[ids[0]]={name:"new stitch",shape,b};S.pal=ids[0];render()});
+$("delKey").addEventListener("click",()=>{const ks=Object.keys(S.keys);if(ks.length<2)return;save();const k=S.pal;const fb=ks.find(x=>x!==k);delete S.keys[k];S.cells=S.cells.map(r=>r.split(k).join(fb));S.pal=fb;render()});
+const num=(id,key,lo,hi)=>$(id).addEventListener("change",e=>{const v=+e.target.value;if(v>=lo&&v<=hi){save();const oldH=S.cells.length;S[key]=v;if(key==="w"||key==="h"){const f=Object.keys(S.keys)[0];const old=S.cells;S.cells=[...Array(S.h)].map((_,y)=>{const src=old[y-(S.h-oldH)]||"";return src.slice(0,S.w).padEnd(S.w,f)})}render()}else e.target.value=S[key]});num("w","w",2,60);num("h","h",2,80);num("cell","cell",4,20);
+$("grid").addEventListener("change",e=>{S.grid=e.target.checked;render()});$("labels").addEventListener("change",e=>{S.labels=e.target.checked;render()});
+$("title").addEventListener("change",e=>{S.title=e.target.value.slice(0,40)||"Chart";render()});
+$("undo").addEventListener("click",()=>{if(hist.length){S=hist.pop();render()}});
+$("dlSvg").addEventListener("click",()=>download(`${slug()}-tactile.svg`,tactileSVG(layout(),true),"image/svg+xml"));
+$("dlStl").addEventListener("click",()=>{const s=stl(layout());download(`${slug()}-tactile-stl.zip`,zip([{name:`${slug()}-tactile.stl`,data:new Uint8Array(s.buf)}]),"application/zip")});
+$("dlBrf").addEventListener("click",()=>download(`${slug()}-brf.zip`,zip([{name:`${slug()}.brf`,data:new TextEncoder().encode(brailleOut().map(toBrf).join("\r\n")+"\r\n")}]),"application/zip"));
+$("dlTxt").addEventListener("click",()=>download(`${slug()}-braille.txt`,brailleOut().map(toUni).join("\n")+"\n","text/plain;charset=utf-8"));
+$("cpBrl").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(brailleOut().map(toUni).join("\n"));$("dlMsg").textContent="Braille copied."}catch(err){$("dlMsg").textContent="Copy was blocked here."}});
+$("cpWr").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(written().join("\n"));$("dlMsg").textContent="Written rows copied."}catch(err){$("dlMsg").textContent="Copy was blocked here."}});
+$("print").addEventListener("click",()=>window.print());
+// import: filet designer code or a text grid
+$("impGo").addEventListener("click",()=>{const t=$("imp").value.trim();if(!t)return;save();
+  try{const o=JSON.parse(decodeURIComponent(escape(atob(t))));if(o&&Array.isArray(o.grid)){S.set="crochet";S.keys=clone(KEYSETS.crochet);S.title="Filet design";S.w=Math.min(60,o.w);S.h=Math.min(80,o.h);const map={L:"#",D:"d",E:"e",C:"c",V:"v",".":"."};S.cells=o.grid.slice(0,S.h).map(r=>[...String(r).slice(0,S.w)].map(c=>map[c]||".").join("").padEnd(S.w,"."));S.pal="#";$("impMsg").textContent="Filet design loaded.";render();return}}catch(err){}
+  const rows=t.split(/\r?\n/).map(r=>r.replace(/\s+$/,"")).filter(Boolean);const chars=[...new Set(rows.join("").split(""))].slice(0,10);if(!rows.length){hist.pop();return}
+  const shapes=Object.keys(SHAPES),bs=Object.keys(BSIGNS);S.keys={};chars.forEach((c,i)=>{S.keys[c]={name:c===" "||c==="."||c==="-"?"background":`symbol ${c}`,shape:shapes[i%shapes.length],b:bs[i%bs.length]}});
+  S.w=Math.min(60,Math.max(...rows.map(r=>r.length)));S.h=Math.min(80,rows.length);S.cells=rows.slice(0,S.h).map(r=>r.slice(0,S.w).padEnd(S.w,chars[0]));S.title="Imported chart";S.pal=chars[1]||chars[0];$("impMsg").textContent=`Text chart loaded with ${chars.length} symbols. Name them and pick shapes in the key.`;render()});
+render();
+}
+
+</script>
+<button id="dkT" type="button" style="background:#FFFFFF;color:#141414" aria-pressed="false">Dark view</button>
+<script>(function(){var b=document.getElementById("dkT"),K="dsgn.darkview",on=false;try{on=localStorage.getItem(K)==="1"}catch(e){}function set(v){on=v;document.documentElement.classList.toggle("dkv",v);b.textContent=v?"Light view":"Dark view";b.setAttribute("aria-pressed",v?"true":"false");try{localStorage.setItem(K,v?"1":"0")}catch(e){}}set(on);b.addEventListener("click",function(){set(!on)})})();</script>
+</body>
+</html>

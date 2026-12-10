@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pulp and Inclusion Planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jura:wght@300;400;700&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{font:16px/1.55 Geist,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.05}
+h2{margin-bottom:12px}h3{margin:0 0 10px}
+.band{padding:clamp(20px,3vw,44px) max(5vw,16px)}
+.wrap{max-width:1360px;margin:0 auto}
+.lead{margin:10px 0 18px;color:var(--soft);max-width:76ch}
+.kicker{font-family:"Geist Mono",monospace;font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--soft);display:flex;justify-content:space-between;border-bottom:1px solid var(--ink);padding-bottom:6px;margin-bottom:18px}
+.kicker b{color:var(--accent);font-weight:500}
+.grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:start}
+.stage{padding:12px;position:sticky;top:12px}
+.stage svg#stage{display:block;width:100%;height:auto;max-height:80vh;touch-action:none;user-select:none}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 16px}
+.stage .bar{gap:4px 14px;margin:10px 0 0}
+.stage label.inl{color:#c9c9c4;font-family:"Geist Mono",monospace;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:8px 0 0;font-family:"Geist Mono",monospace;font-size:11px;text-transform:uppercase;color:#55554F}
+.legend i{display:inline-block;width:12px;height:12px;vertical-align:-1px;margin-right:6px}
+#spin{font-family:Jura,sans-serif!important;font-weight:700;font-size:18px!important;padding:12px 24px;border-radius:999px!important;background:var(--ds-signal)!important;color:#fff!important;border-color:var(--ds-signal)!important}
+#spin:hover{background:var(--ink)!important;border-color:var(--ink)!important;color:var(--bg)!important}
+.seedT{font-family:"Geist Mono",monospace;font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+.sec{padding:0 0 16px;margin:0 0 16px;border-bottom:1px solid var(--line)}
+.sec>h3{display:flex;justify-content:space-between;align-items:baseline}
+label{display:flex;flex-direction:column;gap:4px;margin:0 0 14px}
+label.inl{flex-direction:row;align-items:center;gap:8px;margin:0;min-height:40px}
+.row2{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+select,input,button{font-size:15px}
+select,input[type=number]{padding:8px 10px;min-height:44px;width:100%}
+input[type=range]{accent-color:var(--ds-signal);min-height:36px;width:100%}
+button{min-height:44px;padding:8px 14px;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px;align-items:center}
+.kv{font-family:"Geist Mono",monospace;font-size:13px;text-transform:uppercase;padding:0 8px}
+.lbl{font-family:"Geist Mono",monospace;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--soft);margin:0 0 6px}
+.types{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tcol{display:flex;flex-direction:column;gap:6px}
+.tcol .lbl{margin:0 0 2px;color:var(--ink)}
+label.tk{flex-direction:row;align-items:center;gap:6px;margin:0;padding:5px 6px;border:1px solid var(--line);font-size:12px;line-height:1.2;cursor:pointer}
+label.tk svg{width:30px;height:30px;background:#FFFFFF;flex:none;padding:2px}
+#pals{display:flex;flex-direction:column;gap:6px}
+#pals .pb{display:flex;gap:10px;align-items:center;justify-content:flex-start;text-align:left;border-radius:0!important}
+#pals .pb span{display:flex}#pals .pb i{width:18px;height:18px;display:block}
+.pal{display:flex;gap:6px;margin:0 0 14px;flex-wrap:wrap}
+.pal button{width:34px;height:34px;min-height:0;padding:0}
+.pal input[type=color]{width:44px;height:40px;padding:2px;border:1px solid var(--line);background:none;cursor:pointer}
+.pal button.on{outline:2px solid var(--ds-signal);outline-offset:2px}
+.selT{font-family:"Geist Mono",monospace;font-size:13px;text-transform:uppercase;letter-spacing:.05em;margin:0 0 12px}
+.selGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin:0 0 10px}
+.chartWrap{background:#FFFFFF;padding:8px;aspect-ratio:1;display:flex;align-items:center;justify-content:center}
+.chartWrap svg{width:100%;height:100%}
+ol.rnds{padding:0;margin:0 0 10px;list-style:none;border-top:1px solid var(--ink)}
+ol.rnds li{padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+ol.rnds li b{font-family:"Geist Mono",monospace;font-size:12px;text-transform:uppercase;font-weight:500;margin-right:6px}
+ol.rnds li.last>b{color:var(--ds-signal-ink)}
+.ct{font-family:"Geist Mono",monospace;font-size:12px;color:var(--soft)}
+.jn{margin:8px 0 0 12px;padding:8px 12px;border-left:3px solid var(--ds-signal)}
+.jn p{margin:0 0 6px}.jn ul{margin:0;padding-left:1.1em}.jn li{margin:0 0 6px;border:0!important;padding:0!important}
+.jn li b{font-family:Geist,sans-serif!important;text-transform:none!important;font-size:14px!important;font-weight:600!important}
+.tip,.note{font-size:14px;color:var(--soft);margin:6px 0}
+.warn{font-size:14px;color:light-dark(#b3261e,#ff8a7a);font-weight:500;margin:6px 0}
+.out{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:32px;align-items:start}
+ol.steps{list-style:none;padding:0;margin:0;border-top:1px solid var(--ink)}
+ol.steps>li{border-bottom:1px solid var(--line)}
+ol.steps>li.on{background:var(--hl)}
+ol.steps>li.bad summary{color:light-dark(#b3261e,#ff8a7a)}
+ol.steps summary{display:flex;gap:10px;align-items:center;padding:9px 4px;cursor:pointer;font-size:14px;list-style:none}
+ol.steps summary::-webkit-details-marker{display:none}
+ol.steps summary::after{content:"+";margin-left:auto;font-family:"Geist Mono",monospace;color:var(--soft)}
+ol.steps details[open] summary::after{content:"−"}
+ol.steps details>*:not(summary){margin-left:44px;margin-right:8px}
+ol.steps details>p{font-size:14px}
+ol.steps .n{font-family:"Geist Mono",monospace;width:2.6em;text-align:right;color:var(--soft);flex:none}
+.dot{display:inline-block;width:13px;height:13px;border-radius:50%;border:1px solid rgba(0,0,0,.25);flex:none;margin-right:6px;vertical-align:-2px}
+.sq{display:inline-block;width:13px;height:13px;border:1px solid rgba(0,0,0,.35);flex:none;margin-right:6px}
+.sum{font-size:14px;margin:4px 0 10px}
+.dot.hatch{background:repeating-linear-gradient(45deg,#141414 0 2px,#141414 2px 4px)}
+.figs{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:0 0 16px}
+.figs div{padding-top:6px}.figs b{display:block;font-size:28px}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:7px 10px;border-bottom:1px solid;text-align:left}td.n,th.n{font-family:"Geist Mono",monospace;text-align:right}
+.keyBox{background:#FFFFFF;color:#141414;padding:14px;margin-top:18px}
+.ky{display:flex;gap:10px;align-items:center;font-size:13px;margin:0 0 8px}
+.ky svg{width:30px;height:36px;flex:none}
+.ky b{font-family:"Geist Mono",monospace;font-weight:500;margin-right:4px;color:#FF4F1F}
+
+.zw{overflow:auto;max-height:80vh}
+.stage svg#stage{max-height:none}
+#stage.nosy .sy{display:none}
+.cap{font-family:"Geist Mono",monospace;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:#55554F;margin:8px 0 0}
+.selHead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 10px}.selHead .selT{margin:0}
+#selSec.has{border:1px solid var(--ink);padding:14px}
+.chartWrap{aspect-ratio:auto;max-height:420px;margin:0 0 6px}.chartWrap svg{max-height:400px}
+.selGrid{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:end;margin-top:10px}
+.fh{margin:14px 0 6px!important;font-size:14px!important}
+.saveRow{display:flex;gap:8px;margin:0 0 8px}.saveRow input{flex:1;min-height:44px;padding:8px 10px;font-size:15px}
+#svList{list-style:none;padding:0;margin:0 0 10px}#svList li{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}#svList li span{flex:1}
+.mv summary{cursor:pointer;font-size:14px;padding:8px 0}.mv textarea{width:100%;font:12px "Geist Mono",monospace;margin:0 0 8px}
+label.tk svg{width:34px;height:34px}
+
+.app{padding-top:14px!important;padding-bottom:20px!important}
+.head{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin:0 0 8px}
+.head h1{font-size:clamp(24px,3vw,38px)!important}
+.acts{display:flex;gap:8px}
+#spin{font-size:15px!important;padding:8px 18px!important}
+.about{margin:0 0 12px}.about summary{cursor:pointer;font-size:14px;color:var(--soft);padding:4px 0}.about .lead{margin:6px 0 0}
+.grid{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:22px}
+.stage{top:8px}
+.zw{max-height:calc(100vh - 250px);min-height:300px}
+.tools{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 0 8px}
+.tg{display:flex;gap:6px;align-items:center}
+.stage .tools select{background:#141414!important;color:#141414!important;border:1px solid #141414!important}
+.tools select{width:11em;min-height:40px;padding:6px 8px}
+.tools button{min-height:40px;min-width:44px}#addP{min-width:5.5em}
+.cap{min-height:1.5em;margin:6px 0 0}
+.stage .bar{margin:4px 0 0}
+.side{position:sticky;top:8px}
+.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;border-bottom:1px solid var(--ink)}
+.tabs button{border-radius:0!important;border-bottom:0!important;padding:8px 4px;font-size:13px;min-height:44px}
+.side .tabs button.on,.side .tabs button:hover{background:var(--ink)!important;color:var(--bg)!important}
+.tabBody{max-height:calc(100vh - 150px);overflow:auto;padding:16px 4px 16px 0}
+#selSec.has{border:0;padding:0}
+@media(max-width:1050px){.side,.stage{position:static}.tabBody{max-height:none}.zw{max-height:70vh}}
+@media(max-width:560px){.tabs button{font-size:11px;padding:6px 2px}}
+[hidden]{display:none!important}
+@media(max-width:1050px){.grid,.out{grid-template-columns:minmax(0,1fr)}.stage{position:static}}
+@media(max-width:700px){.types{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.selGrid,.row2{grid-template-columns:minmax(0,1fr)}.figs{grid-template-columns:repeat(2,1fr)}}
+@media print{.noprint{display:none!important}.stage{position:static}.grid,.out{grid-template-columns:minmax(0,1fr)}}
+/* DSGN design system: paper/ink and night/chalk grounds, one Signal-orange accent,
+   Jura display, Geist Mono labels, Geist body; 0 corners, hairlines, no cards or shadows */
+:root{--ds-paper:#FFFFFF;--ds-ink:#141414;--ds-night:#FFFFFF;--ds-chalk:#141414;--ds-signal:#FF4F1F;--ds-signal-ink:#E0461A;--ds-marker:#C8C8C5;
+  --bg:light-dark(var(--ds-paper),var(--ds-night));--ink:light-dark(var(--ds-ink),var(--ds-chalk));--soft:light-dark(#55554f,#55554F);
+  --line:light-dark(rgba(20,20,20,.28),rgba(237,237,234,.24));--panel:transparent;--accent:var(--ds-signal);--warn:var(--ds-signal-ink)}
+body{background:var(--bg);color:var(--ink);font-family:Geist,system-ui,sans-serif}
+h1,h2,h3{font-family:Jura,"Geist Mono",sans-serif!important;font-weight:700!important;text-transform:uppercase;letter-spacing:.02em}
+h1{font-size:clamp(34px,4.6vw,52px)!important;line-height:1}
+h2{font-size:22px!important}
+h3{font-size:16px!important;letter-spacing:.06em}
+.lead,.note,.sub{font-family:Geist,system-ui,sans-serif}
+label{font-family:"Geist Mono",monospace;font-size:12px!important;text-transform:uppercase;letter-spacing:.06em;color:var(--soft)}
+button{font-family:"Geist Mono",monospace!important;font-size:13px!important;text-transform:uppercase;letter-spacing:.04em;border-radius:0!important;border:1px solid var(--ink)!important;transition:none}
+button:not([style*="background"]){background:transparent!important;color:var(--ink)!important}
+button:not([style*="background"]):hover,button.on:not([style*="background"]){background:var(--ink)!important;color:var(--bg)!important}
+.rep button.up{background:var(--ink)!important}
+button[style*="background"]{border-color:var(--line)!important}
+button[style*="background"].sel,button[style*="background"].on{outline:2px solid var(--ds-signal)!important;outline-offset:1px}
+.rr,.r,.ed{border-radius:0!important}
+.rr.sel,.r.sel{border-color:var(--ds-signal)!important;box-shadow:none!important}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:1px solid var(--ink)!important;outline-offset:2px!important}
+.chips button,.presets button,.tabs button{border-radius:999px!important}
+select,input[type=number],input[type=text],textarea{border-radius:0!important;border:1px solid var(--ink)!important;background:transparent!important;color:var(--ink)!important;font-family:"Geist Mono",monospace!important}
+select option{background:var(--bg);color:var(--ink)}
+.panel,.ed,.card,.gauge,.tplbox{border-radius:0!important;box-shadow:none!important}
+.panel{background:transparent!important;border:0!important;border-top:1px solid var(--ink)!important;padding:16px 0 0!important}
+.ed{background:transparent!important;border:1px solid var(--line)!important}
+.step{border-color:var(--line)!important}
+.card{background:transparent!important;border:1px solid var(--line)!important}
+th{font-family:"Geist Mono",monospace;font-size:11px;text-transform:uppercase;letter-spacing:.08em;background:var(--bg)!important;color:var(--soft)}
+th,td{border-color:var(--line)!important}
+tr.hi td{background:var(--hl)!important;color:var(--ds-ink)}
+.figs div{border-top:1px solid var(--ink)!important}
+.figs b{font-family:Jura,sans-serif!important;font-weight:700!important}
+.figs span{font-family:"Geist Mono",monospace;font-size:11px!important;text-transform:uppercase;letter-spacing:.06em}
+.warn{font-family:"Geist Mono",monospace;font-size:12px!important;text-transform:uppercase;letter-spacing:.03em;color:var(--warn)!important}
+.band+.band{border-top:1px solid var(--line)!important}
+/* stages: always on night */
+.stage,.board,.cloth,.zoom{background:var(--ds-night)!important;border-radius:0!important;background-image:none!important;color:var(--ds-chalk)}
+.stage button:not([style*="background"]),.board button,.cloth button,.tools button,.stagebar button{border-color:var(--ds-chalk)!important;color:var(--ds-chalk)!important;background:transparent!important}
+.stage button:hover,.stage button.on,.tools button.on,.tools button:hover,.stagebar button.on,.stagebar button:hover{background:var(--ds-chalk)!important;color:var(--ds-night)!important}
+.readout,.status,.scrub{font-family:"Geist Mono",monospace;font-size:12px!important;text-transform:uppercase;letter-spacing:.05em;color:#55554F!important}
+.readout b,.status b{color:var(--ds-chalk)!important}
+.stage svg,.zoom svg,.board svg,.cloth svg{border-radius:0!important}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:2px}
+code{border-radius:0!important}
+.dot{border-radius:50%}
+
+
+table tr.cur td{background:var(--hl)}
+#cmp button{min-height:36px;padding:4px 10px;text-align:left;border-radius:0!important;font-size:13px}
+ol.work{padding-left:1.3em;margin:0}ol.work li{margin:0 0 10px;font-size:15px;max-width:75ch}
+.row2b{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media print{body{background:#fff}.stage{background:#fff!important;padding:0}#stage{width:var(--mm)!important;max-height:none!important}.zw{max-height:none;overflow:visible}}
+:root{--hl:light-dark(#C8C8C5,#D5D5D0)}
+
+.stage .tg button.on{background:#141414!important;color:#FFFFFF!important}
+.cvw{display:flex;justify-content:center}#cv{display:block;max-width:100%;max-height:calc(100vh - 270px)}#chart{display:block;width:100%;max-height:calc(100vh - 270px)}
+.fr{display:flex;gap:6px;align-items:center;margin:0 0 8px}.fr select{flex:1;min-height:42px;padding:4px 8px}.fr input[type=number]{width:5.5em;min-height:42px;padding:4px 8px}.fr input[type=color]{width:44px;height:42px;flex:none}.fr button{min-height:42px;min-width:42px;padding:4px 8px}
+#inc{list-style:none;padding:0;margin:0 0 10px}#inc li{border:1px solid var(--line);padding:8px;margin:0 0 8px}#inc label{margin:0;font-size:13px}
+.tabs{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+ul.watch{padding-left:1.2em;margin:0}ul.watch li{margin:0 0 10px;font-size:15px;max-width:75ch}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}@media(max-width:900px){.two{grid-template-columns:1fr}}
+
+/* ---- light theme and polish (v2) ---- */
+:root{color-scheme:only light;--rad:12px;--lift:0 1px 2px rgba(20,20,20,.05),0 8px 24px rgba(20,20,20,.07);--tint:#F5F5F2}
+html,body{background:#FFFFFF!important}
+.stage,.board,.cloth,.zoom{border:1px solid var(--line)!important;border-radius:var(--rad)!important;box-shadow:var(--lift);overflow:hidden}
+button{transition:background-color .15s,color .15s,box-shadow .15s,transform .08s;font-weight:500}
+button:not(.gt):active{transform:translateY(1px)}
+button:not([style*="background"]):not(.gt){border-radius:999px!important}
+button.go:not([style*="background"]),#genB:not([style*="background"]),#svBtn:not([style*="background"]),#buildB:not([style*="background"]){background:var(--ds-signal)!important;color:#FFFFFF!important;border-color:var(--ds-signal)!important;box-shadow:0 2px 10px rgba(255,79,31,.28)}
+button.go:not([style*="background"]):hover,#genB:not([style*="background"]):hover,#svBtn:not([style*="background"]):hover,#buildB:not([style*="background"]):hover{background:#C93A12!important;color:#FFFFFF!important;border-color:#C93A12!important}
+button:disabled{opacity:.45;box-shadow:none!important}
+select,input[type=number],input[type=text],textarea{border-radius:10px!important;background-color:#FFFFFF!important;border:1px solid rgba(20,20,20,.3)!important;color:var(--ds-ink)!important}
+select{appearance:none;-webkit-appearance:none;padding-right:38px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23141414' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 13px center!important}
+select:hover,input:hover{border-color:rgba(20,20,20,.55)!important}
+:focus-visible{outline:2px solid var(--ds-signal)!important;outline-offset:2px}
+.tabs,#tabs{background:var(--tint);border-radius:999px;padding:4px;gap:2px!important;border:0!important;display:flex;flex-wrap:wrap}
+.tabs button:not([style*="background"]),#tabs button:not([style*="background"]){border:0!important;flex:1 1 auto}
+.gt{border-radius:var(--rad)!important;overflow:hidden;transition:transform .12s,box-shadow .15s,border-color .15s!important;box-shadow:0 1px 2px rgba(20,20,20,.05)}
+.gt:hover{transform:translateY(-2px);box-shadow:var(--lift);border-color:#141414!important}
+.gt.on{border-color:var(--ds-signal)!important;box-shadow:0 0 0 2px var(--ds-signal)!important}
+.tw{border:1px solid var(--line);border-radius:var(--rad);overflow:auto;background:#FFFFFF}
+.tw table{margin:0}.tw tr:last-child td{border-bottom:0}.tw tbody tr:hover td,.tw tr:hover td{background:var(--tint)}
+details.about{border:1px solid var(--line);border-radius:var(--rad);padding:6px 14px;background:#FFFFFF}details.about[open]{padding-bottom:12px}
+details.about summary{font-weight:500;color:var(--ds-ink)!important}
+.band{background:#FFFFFF}
+h3.st{letter-spacing:.08em}
+.legend{color:#55554F!important}.legend .ki b{color:#141414!important}
+ol.rnds li{border-radius:8px}
+.note a,.sgh a,ul.src a{text-decoration-color:var(--ds-signal);text-underline-offset:3px}
+@media print{.stage,.board{box-shadow:none}}
+
+/* light v2b */
+.stage select,.stage .tools select,.tools select,.board select,.stagebar select{background-color:#FFFFFF!important;color:#141414!important;border:1px solid rgba(20,20,20,.3)!important}
+.stage input[type=number],.stage input[type=text]{background-color:#FFFFFF!important;color:#141414!important}
+
+/* dark view switch */
+html{background:#FFFFFF}
+html.dkv{filter:invert(1) hue-rotate(180deg)}
+html.dkv img,html.dkv canvas,html.dkv video,html.dkv input[type=color]{filter:invert(1) hue-rotate(180deg)}
+#dkT{position:fixed;right:14px;bottom:14px;z-index:90;min-height:40px;padding:8px 16px;border-radius:999px!important;border:1px solid #141414!important;font:500 12px "Geist Mono",ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;box-shadow:0 2px 10px rgba(20,20,20,.18)}
+@media print{#dkT{display:none!important}html.dkv{filter:none!important}}
+</style>
+</head>
+<body>
+<section class="band app"><div class="wrap">
+<div class="kicker"><span>Paper · Sheet forming</span><b>Pulp</b><span>Pattern №_13</span></div>
+<div class="head"><h1>Pulp and inclusion planner</h1><div class="acts noprint"><button id="print">Print</button></div></div>
+<details class="about noprint"><summary>What this tool does</summary><p class="lead">Plan a batch of handmade paper before you fill the vat. Set the sheet size, weight and number, mix your fibres, and add inclusions such as petals, thread or seeds. The tool shows a sheet as it should look, works out how much dry fibre to prepare and how strong to make the vat, and shows how the sheets thin through a batch if you don't top up, with the exact top-up to add. Weigh one test sheet and it tunes itself to your own mould.</p></details>
+<div class="grid">
+<div class="stage">
+<div class="tools noprint"><span class="tg" id="views"><button data-v="sheet">The sheet</button><button data-v="vat">Through the batch</button></span><span class="tg"><button id="again">Another sheet</button></span></div>
+<div class="zw cvw"><canvas id="cv" role="img" aria-label="Preview of one sheet"></canvas><svg id="chart" role="img" aria-label="Sheet weight through the batch" hidden></svg></div>
+<p class="cap"><span id="cap"></span></p></div>
+<div class="side noprint">
+<div class="tabs" id="tabs" role="tablist"><button data-tab="sheet" class="on">Sheet</button><button data-tab="pulp">Pulp</button><button data-tab="inc">Inclusions</button><button data-tab="vat">Vat</button><button data-tab="saved">Saved</button></div>
+<div class="tabBody">
+<div data-pane="sheet"><label for="size">Mould size<select id="size"></select></label><div class="row2b"><label for="W">Width, cm<input id="W" type="number" step="0.5"></label><label for="H">Height, cm<input id="H" type="number" step="0.5"></label></div><div class="row2b"><label for="gsm">Sheet weight, g/m²<input id="gsm" type="number" step="5"></label><label for="n">Number of sheets<input id="n" type="number" step="1"></label></div><p class="note">For reference: copier paper is 80 g/m², a greeting card about 250.</p></div>
+<div data-pane="pulp" hidden><p class="lbl">Fibre mix, in parts</p><div id="fur"></div><div class="row2b" style="margin-top:12px"><label for="tint">Tint the pulp<input id="tint" type="color"></label><label for="tintAmt">Tint strength, %<input id="tintAmt" type="number" step="5"></label></div><p class="note">The sheet colour is a blend of the fibres' own colours and the tint. Wet pulp always looks darker than the dry sheet.</p></div>
+<div data-pane="inc" hidden><ul id="inc"></ul><button id="addI">+ Inclusion</button></div>
+<div data-pane="vat" hidden><div class="row2b"><label for="vat">Vat, litres of slurry<input id="vat" type="number" step="1"></label><label for="conc">Concentrate strength, % fibre<input id="conc" type="number" step="0.5"></label></div><label for="topEvery">Top up the vat<select id="topEvery"><option value="1">After every sheet</option><option value="2">Every 2 sheets</option><option value="3">Every 3 sheets</option><option value="5">Every 5 sheets</option></select></label><label for="depth">Slurry your mould takes up, cm deep<input id="depth" type="number" step="0.1"></label><p class="note">This last figure is how the tool links vat strength to sheet weight. It differs with every mould and every hand. Set it from one test:</p><div class="row2b"><label for="calG">A dry test sheet weighed, g<input id="calG" type="number" step="0.1"></label><div style="display:flex;align-items:end"><button id="calB">Use my test</button></div></div><p class="note" id="calMsg"></p></div>
+<div data-pane="saved" hidden><div class="saveRow"><input id="svName" type="text" placeholder="Name this recipe" aria-label="Name this recipe"><button id="svBtn">Save</button></div><p class="note" id="svMsg">Saves the whole recipe.</p><ul id="svList"></ul></div>
+</div></div>
+</div>
+</div></section>
+<section class="band"><div class="wrap">
+<h2>Numbers</h2><div class="figs" id="figs"></div>
+<div class="two"><div><table><tbody id="tPulp"></tbody></table></div><div><table><tbody id="tInc"></tbody></table><h2 style="margin-top:24px">What to watch</h2><ul class="watch" id="watch"></ul></div></div>
+</div></section>
+<section class="band"><div class="wrap">
+<h2>Working order</h2><ol class="work" id="steps"></ol>
+<h2 style="margin-top:26px">Notes</h2>
+<p class="note" style="max-width:82ch">The fibre in a sheet is simply its weight per square metre times its area, and that is exact. The link between vat strength and sheet weight assumes your mould carries a fixed depth of slurry and that the water drains back; set it from a weighed test sheet. Fibre colours, strength, opacity and shrinkage, the weight and bleed of inclusions, and the minimum sheet weight to hold them are my estimates. A plant that holds its colour for one maker may brown for another, so always make one test sheet. Working figures from papermakers: a vat at roughly half a percent pulp, made by thinning a 2% concentrate, with the rest kept to top up because each sheet weakens the vat (<a href="https://www.specialistcrafts.co.uk/blog/make-your-own-paper-a-complete-guide.html">Specialist Crafts</a>); stir before every sheet (<a href="https://www.motherearthnews.com/diy/making-paper-zmaz93djzraw/">Mother Earth News</a>); natural inclusions such as petals may bleed or turn brown (<a href="https://www.artsy.net/article/artsy-editorial-crash-course-basic-papermaking">Artsy</a>); seeds should be small and flat and the sheet must not dry slowly.</p>
+</div></section>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const f1=n=>(Math.round(n*10)/10).toLocaleString(),f0=n=>Math.round(n).toLocaleString(),pl=(s,n)=>n===1?s:s+"s",fg=v=>v<1?v.toFixed(2):f1(v);
+const SIZES={"A5 14.8 × 21 cm":[14.8,21],"A4 21 × 29.7 cm":[21,29.7],"A3 29.7 × 42 cm":[29.7,42],"US Letter 21.6 × 27.9 cm":[21.6,27.9],"Card 10 × 15 cm":[10,15]};
+const FUR={office:{n:"Recycled office paper",col:"#f1efe8",str:.5,opa:.8,shr:3},news:{n:"Newspaper",col:"#cdc8b9",str:.3,opa:.9,shr:4,note:"Newsprint is weak and acidic: it yellows and goes brittle within a few years."},cotton:{n:"Cotton linter",col:"#fbf9f2",str:.8,opa:.75,shr:3},abaca:{n:"Abaca",col:"#f3ecd9",str:1,opa:.5,shr:8,note:"Abaca shrinks a lot as it dries: dry it under restraint or expect cockling."},kozo:{n:"Kozo (mulberry)",col:"#f0e6cc",str:.95,opa:.4,shr:5},card:{n:"Cardboard or egg carton",col:"#b89a72",str:.35,opa:.95,shr:4},rag:{n:"Cotton rag or denim",col:"#8fa3c2",str:.85,opa:.8,shr:3}};
+const INC={petalD:{n:"Dried petals",sh:"petal",sz:[8,14],col:"#c9566b",g:.004,minG:80,bleed:.45,note:"Reds and purples often brown or bleed as the sheet dries; yellows and blues tend to hold better. Make one test sheet."},petalF:{n:"Fresh petals",sh:"petal",sz:[10,18],col:"#d84c7a",g:.02,minG:100,bleed:.9,note:"Fresh petals carry water: they can bleed, brown and go mouldy if the sheet dries slowly. Press and dry them first if you can."},leaf:{n:"Small leaves or fern",sh:"leaf",sz:[15,30],col:"#5f7d4a",g:.006,minG:120,bleed:.2},thread:{n:"Thread or yarn snips",sh:"thread",sz:[20,40],col:"#2f55a8",g:.0012,minG:60,bleed:.1},seed:{n:"Seeds, for plantable paper",sh:"seed",sz:[1.5,3],col:"#6b5a3a",g:.03,minG:100,bleed:0,note:"Use small, flat seeds. Dry the sheets quickly in moving air and never iron or hot-press them: heat kills the seeds and slow damp makes them sprout or rot."},tea:{n:"Tea leaves or coffee grounds",sh:"speck",sz:[1,3],col:"#5a4030",g:.02,minG:70,bleed:.8,note:"Each speck stains a soft brown halo round itself."},mica:{n:"Mica or glitter flakes",sh:"fleck",sz:[1,2],col:"#d9c37a",g:.01,minG:60,bleed:0},conf:{n:"Coloured paper confetti",sh:"rect",sz:[3,6],col:"#e07a2b",g:.008,minG:70,bleed:.3,note:"Dyed tissue can bleed into the sheet; printed paper usually doesn't."},grass:{n:"Dried grass or straw",sh:"thread",sz:[25,60],col:"#b9a25a",g:.004,minG:120,bleed:.1},onion:{n:"Onion skins",sh:"petal",sz:[10,25],col:"#b5632c",g:.003,minG:80,bleed:.6,note:"Onion skins stain the pulp around them golden brown."}};
+const HOW={vat:"Stirred into the vat",laid:"Laid on the wet sheet",sand:"Sandwiched between two thin sheets"};
+let S={size:"A4 21 × 29.7 cm",W:21,H:29.7,gsm:120,n:12,depth:2,vat:20,conc:2,fur:[["office",70],["cotton",30]],tint:"#ffffff",tintAmt:0,inc:[{t:"petalD",cov:6,how:"vat",col:"#c9566b"},{t:"thread",cov:2,how:"vat",col:"#2f55a8"}],seed:"spring-41",topEvery:1},view="sheet";
+const rgb=h=>{const n=parseInt(h.slice(1),16);return[n>>16,n>>8&255,n&255]},hex=c=>"#"+c.map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,"0")).join("");
+function rng(seed){let h=1779033703^seed.length;for(let i=0;i<seed.length;i++){h=Math.imul(h^seed.charCodeAt(i),3432918353);h=h<<13|h>>>19}return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);h^=h>>>16;return(h>>>0)/4294967296}}
+function calc(){const tot=S.fur.reduce((a,f)=>a+f[1],0)||1,mix=S.fur.map(([k,p])=>[k,p/tot]);let c=[0,0,0],str=0,opa=0,shr=0;mix.forEach(([k,p])=>{const F=FUR[k],q=rgb(F.col);c=c.map((v,i)=>v+q[i]*p);str+=F.str*p;opa+=F.opa*p;shr+=F.shr*p});const t=rgb(S.tint),ta=S.tintAmt/100;c=c.map((v,i)=>v*(1-ta)+t[i]*ta);
+  const area=S.W*S.H/1e4,perSheet=S.gsm*area,pull=area*S.depth*10,c0=S.gsm/(S.depth*10),F0=c0*S.vat,k=Math.min(.95,pull/S.vat),noTop=[],top=[];let F=F0,F2=F0;
+  for(let i=1;i<=S.n;i++){noTop.push(F/S.vat*S.depth*10);F-=F/S.vat*pull;top.push(F2/S.vat*S.depth*10);F2-=F2/S.vat*pull;if(i%S.topEvery===0)F2+=perSheet*S.topEvery}
+  let last=S.n;for(let i=0;i<noTop.length;i++)if(noTop[i]<S.gsm*.9){last=i;break}
+  const dry=S.n*perSheet,dryAll=(dry+F0)*1.1,concL=dryAll/(S.conc*10),topMl=perSheet*S.topEvery/(S.conc*10)*1000,firstMl=F0/(S.conc*10)*1000;
+  const incs=S.inc.map(o=>{const I=INC[o.t],cm2=S.W*S.H*o.cov/100,piece=I.sh==="thread"?(I.sz[0]+I.sz[1])/2*.05/10:Math.PI*((I.sz[0]+I.sz[1])/40)**2*(I.sh==="petal"||I.sh==="leaf"?.6:1),pieces=cm2/piece;return{o,I,cm2,pieces,g:cm2*I.g}});
+  const need=Math.max(0,...incs.map(x=>x.I.minG*(x.o.how==="sand"?1.3:1)));
+  return{mix,col:hex(c),str,opa:Math.min(1,opa*Math.sqrt(S.gsm/100)),shr,area,perSheet,pull,c0,F0,k,noTop,top,last,dry,dryAll,concL,topMl,firstMl,incs,need}}
+function drawSheet(C){const cv=$("cv"),asp=S.H/S.W,w=cv.width=420,h=cv.height=Math.round(420*asp),x=cv.getContext("2d"),R=rng(S.seed),px=w/S.W/10;x.clearRect(0,0,w,h);
+  // deckle edge
+  x.fillStyle=C.col;x.beginPath();const m=8;for(let i=0;i<=80;i++){const t=i/80;x.lineTo(m+t*(w-2*m),m+(R()-.5)*5)}for(let i=0;i<=80;i++){const t=i/80;x.lineTo(w-m+(R()-.5)*5,m+t*(h-2*m))}for(let i=0;i<=80;i++){const t=i/80;x.lineTo(w-m-t*(w-2*m),h-m+(R()-.5)*5)}for(let i=0;i<=80;i++){const t=i/80;x.lineTo(m+(R()-.5)*5,h-m-t*(h-2*m))}x.closePath();x.fill();x.save();x.clip();
+  for(let i=0;i<2600;i++){x.fillStyle=R()<.5?"rgba(255,255,255,.07)":"rgba(60,45,20,.05)";const a=R()*6.3,l=2+R()*7,px0=R()*w,py0=R()*h;x.beginPath();x.moveTo(px0,py0);x.lineTo(px0+Math.cos(a)*l,py0+Math.sin(a)*l);x.strokeStyle=x.fillStyle;x.lineWidth=.6;x.stroke()}
+  C.incs.forEach(q=>{const I=q.I,n=Math.min(2500,Math.round(q.pieces)),buried=q.o.how==="vat"?.35+R()*0:q.o.how==="sand"?.55:0;for(let i=0;i<n;i++){const cx=R()*w,cy=R()*h,sz=(I.sz[0]+R()*(I.sz[1]-I.sz[0]))*px,a=R()*6.3,deep=q.o.how==="vat"?R()*.6:q.o.how==="sand"?.45+R()*.15:0;
+      if(I.bleed>.3){const g=x.createRadialGradient(cx,cy,0,cx,cy,sz*(I.sh==="speck"?2.4:.9));const bc=rgb(q.o.col);g.addColorStop(0,`rgba(${bc[0]},${bc[1]},${bc[2]},${I.bleed*.22})`);g.addColorStop(1,`rgba(${bc[0]},${bc[1]},${bc[2]},0)`);x.fillStyle=g;x.beginPath();x.arc(cx,cy,sz*(I.sh==="speck"?2.4:.9),0,7);x.fill()}
+      x.save();x.translate(cx,cy);x.rotate(a);x.globalAlpha=1-deep;x.fillStyle=q.o.col;x.strokeStyle=q.o.col;
+      if(I.sh==="petal"){x.beginPath();x.ellipse(0,0,sz/2,sz/3.2,0,0,7);x.fill()}else if(I.sh==="leaf"){x.beginPath();x.moveTo(-sz/2,0);x.quadraticCurveTo(0,-sz/3,sz/2,0);x.quadraticCurveTo(0,sz/3,-sz/2,0);x.fill();x.strokeStyle="rgba(0,0,0,.25)";x.lineWidth=.6;x.beginPath();x.moveTo(-sz/2,0);x.lineTo(sz/2,0);x.stroke()}
+      else if(I.sh==="thread"){x.lineWidth=Math.max(.8,px*.5);x.beginPath();x.moveTo(-sz/2,0);x.bezierCurveTo(-sz/6,sz*(R()-.5)*.6,sz/6,sz*(R()-.5)*.6,sz/2,0);x.stroke()}
+      else if(I.sh==="seed"){x.beginPath();x.ellipse(0,0,Math.max(1.2,sz/2),Math.max(.9,sz/3),0,0,7);x.fill()}else if(I.sh==="rect"){x.fillRect(-sz/2,-sz/2,sz,sz*.8)}else if(I.sh==="fleck"){x.globalAlpha=(1-deep)*.9;x.fillRect(-sz/2,-sz/2,Math.max(1.5,sz),Math.max(1.5,sz));x.fillStyle="rgba(255,255,255,.7)";x.fillRect(-sz/4,-sz/4,Math.max(1,sz/2),Math.max(1,sz/2))}else{x.beginPath();x.arc(0,0,Math.max(.8,sz/2),0,7);x.fill()}
+      x.restore();if(deep>.25){x.globalAlpha=deep*.5;x.fillStyle=C.col;x.beginPath();x.arc(cx,cy,sz*.6,0,7);x.fill();x.globalAlpha=1}}});
+  x.restore()}
+function drawChart(C){const svg=$("chart"),W=420,H=300,L=44,B=34,T=14,Rm=10,n=S.n,ymax=Math.max(S.gsm*1.25,...C.top),X=i=>L+(n>1?(i/(n-1)):.5)*(W-L-Rm),Y=v=>T+(1-v/ymax)*(H-T-B);svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+  let h=`<rect x="${L}" y="${Y(S.gsm*1.1)}" width="${W-L-Rm}" height="${Y(S.gsm*.9)-Y(S.gsm*1.1)}" fill="#141414" fill-opacity=".1"/><path d="M${L} ${Y(S.gsm)}H${W-Rm}" stroke="#141414" stroke-width=".8" stroke-dasharray="4 3"/><path d="M${L} ${T}V${H-B}H${W-Rm}" stroke="#55554F" fill="none"/>`;
+  const line=(a,c)=>`<path d="M${a.map((v,i)=>X(i).toFixed(1)+" "+Y(v).toFixed(1)).join("L")}" stroke="${c}" stroke-width="2" fill="none"/>`+a.map((v,i)=>`<circle cx="${X(i).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="2.6" fill="${c}"/>`).join("");
+  h+=line(C.noTop,"#9a9a95")+line(C.top,"#FF4F1F");const tx=(x,y,s,a="middle",c="#55554F")=>`<text x="${x}" y="${y}" font-size="9" fill="${c}" text-anchor="${a}" font-family="Geist Mono,monospace">${s}</text>`;
+  for(let v=0;v<=ymax;v+=ymax>200?50:25)h+=tx(L-5,Y(v)+3,v,"end");[0,Math.floor((n-1)/2),n-1].forEach(i=>h+=tx(X(i),H-B+13,i+1));h+=tx((L+W-Rm)/2,H-6,"SHEET NUMBER")+tx(L+4,T+8,"G/M²","start")+tx(X(n-1),Y(C.top[n-1])-7,"TOPPED UP","end","#FF4F1F")+tx(X(n-1),Y(C.noTop[n-1])+13,"NOT TOPPED UP","end","#c9c9c4");svg.innerHTML=h}
+function numbers(C){const pct=v=>Math.round(v*100)+"%";
+  $("figs").innerHTML=`<div><b>${f1(C.perSheet)} g</b><span>dry fibre in each sheet</span></div><div><b>${f0(C.dryAll)} g</b><span>dry fibre to prepare</span></div><div><b>${f1(C.c0/10)}%</b><span>vat strength (${f1(C.c0)} g a litre)</span></div><div><b>${f0(C.topMl)} ml</b><span>top-up, every ${S.topEvery===1?"sheet":S.topEvery+" sheets"}</span></div>`;
+  $("tPulp").innerHTML=`<tr><th>Pulp</th><th class="n">Amount</th></tr>`+C.mix.map(([k,p])=>`<tr><td><span class="dot" style="background:${FUR[k].col}"></span>${FUR[k].n}, ${pct(p)}</td><td class="n">${f0(C.dryAll*p)} g dry</td></tr>`).join("")+[["Beaten into concentrate at "+S.conc+"% fibre",f1(C.concL)+" litres"],["To charge the "+S.vat+" litre vat at the start",f1(C.firstMl/1000)+" litres of concentrate, "+f0(C.F0)+" g of fibre"],["Each pull lifts out",f1(C.pull)+" litres of slurry holding "+f1(C.perSheet)+" g"],["Without topping up, sheets fall below 90% weight",C.last>=S.n?"not within this batch":"from sheet "+(C.last+1)],["Colour of the dry sheet, roughly",`<span class="dot" style="background:${C.col}"></span>${C.col}`],["Strength, relative",pct(C.str)],["Opacity at this weight",pct(C.opa)],["Shrinkage on drying, about",f1(C.shr)+"%"]].map(r=>`<tr><td>${r[0]}</td><td class="n">${r[1]}</td></tr>`).join("");
+  $("tInc").innerHTML=C.incs.length?`<tr><th>Inclusion</th><th>How</th><th class="n">Each sheet</th><th class="n">Batch of ${S.n}</th></tr>`+C.incs.map(q=>`<tr><td><span class="dot" style="background:${q.o.col}"></span>${q.I.n}, ${q.o.cov}% of the sheet</td><td>${HOW[q.o.how]}${q.o.how==="vat"?`: ${fg(q.g*S.vat/C.pull)} g in the vat, then ${fg(q.g)} g more after each sheet`:""}</td><td class="n">about ${f0(q.pieces)} ${pl("piece",Math.round(q.pieces))}, ${fg(q.g)} g</td><td class="n">${fg(q.g*S.n*(q.o.how==="vat"?1+S.vat/C.pull/S.n:1))} g</td></tr>`).join(""):`<tr><td class="note">No inclusions. Add one in the Inclusions tab.</td></tr>`;
+  const w=[];if(C.need>S.gsm)w.push(`<b>Sheet too thin for the inclusions.</b> These need about ${Math.round(C.need)} g/m² to be held in; at ${S.gsm} g/m² they will sit proud and flake off.`);C.incs.forEach(q=>{if(q.I.note)w.push(`<b>${q.I.n}.</b> ${q.I.note}`)});if(C.incs.some(q=>q.o.how==="sand"))w.push(`<b>Sandwiched inclusions.</b> Pull two sheets at half the weight, about ${Math.round(S.gsm/2)} g/m² each: couch the first, lay the pieces on it, and couch the second exactly on top. Halve the vat strength for these.`);if(C.incs.some(q=>q.o.how==="vat"&&["petalD","petalF","leaf","onion"].includes(q.o.t)))w.push(`<b>Big pieces in the vat.</b> Stir them in by hand, never in the blender, and stir before every pull: they float or sink and the first sheets take more than their share.`);C.mix.forEach(([k])=>{if(FUR[k].note)w.push(`<b>${FUR[k].n}.</b> ${FUR[k].note}`)});if(C.k>.12)w.push(`<b>Small vat for this mould.</b> Each pull takes ${Math.round(C.k*100)}% of the fibre, so the sheets thin quickly. Top up after every sheet, or use a bigger vat.`);if(S.gsm<60)w.push(`<b>Very thin sheets.</b> Under about 60 g/m², short-fibred recycled pulp tears when you couch it. Long fibres such as kozo or abaca cope.`);if(C.incs.reduce((a,q)=>a+q.o.cov,0)>35)w.push(`<b>Crowded.</b> Inclusions cover more than a third of the sheet, which leaves little fibre touching fibre: the paper will be weak.`);
+  $("watch").innerHTML=w.length?w.map(t=>`<li>${t}</li>`).join(""):"<li>Nothing to flag with this recipe.</li>";
+  $("steps").innerHTML=[`Tear up and soak the furnish overnight: ${C.mix.map(([k,p])=>f0(C.dryAll*p)+" g of "+FUR[k].n.toLowerCase()).join(", ")}.`,`Beat or blend it in batches with plenty of water to about ${f1(C.concL)} litres of smooth concentrate (${S.conc}% fibre).${S.tintAmt?" Add your pigment or dye now.":""}`,`Fill the vat to ${S.vat} litres using ${f1(C.firstMl/1000)} litres of the concentrate and the rest water. Keep the remaining ${f1(Math.max(0,C.concL-C.firstMl/1000))} litres in a bucket beside you.`,C.incs.some(q=>q.o.how==="vat")?`Stir the vat inclusions in by hand.`:null,`Stir, then pull a sheet: dip the mould and deckle, lift level, give one shake each way, and let it drain.`,C.incs.some(q=>q.o.how==="laid")?`While the sheet is still wet on the mould, lay the placed inclusions on it and trickle a little thin pulp over each to anchor it.`:null,`Couch the sheet onto damp felt.`,`Add ${f0(C.topMl)} ml of concentrate after ${S.topEvery===1?"every sheet":"every "+S.topEvery+" sheets"}${C.incs.some(q=>q.o.how==="vat")?", with the inclusion top-up from the table,":""} and stir. Repeat for ${S.n} sheets.`,`Press the stack, then dry the sheets ${C.incs.some(q=>q.o.t==="seed")?"quickly in moving air, with no heat":C.shr>5?"under restraint, on boards or between blotters, because this pulp shrinks":"on boards or hung"}. Expect them to end up about ${f1(S.W*(1-C.shr/100))} × ${f1(S.H*(1-C.shr/100))} cm.`].filter(Boolean).map(t=>`<li>${t}</li>`).join("")}
+function controls(){$("size").innerHTML=Object.keys(SIZES).map(k=>`<option${k===S.size?" selected":""}>${k}</option>`).join("")+`<option${SIZES[S.size]?"":" selected"}>My own mould</option>`;["W","H","gsm","n","depth","vat","conc","tintAmt"].forEach(k=>$(k).value=S[k]);$("tint").value=S.tint;$("topEvery").value=S.topEvery;
+  $("fur").innerHTML=S.fur.map(([k,p],i)=>`<div class="fr" data-i="${i}"><select data-k="k" aria-label="Fibre ${i+1}">${Object.entries(FUR).map(([q,F])=>`<option value="${q}"${q===k?" selected":""}>${F.n}</option>`).join("")}</select><input type="number" min="0" max="100" step="5" value="${p}" data-k="p" aria-label="Parts of fibre ${i+1}"><button data-a="rm" aria-label="Remove fibre">✕</button></div>`).join("")+(S.fur.length<4?`<button id="addF">+ Fibre</button>`:"");
+  $("inc").innerHTML=S.inc.map((o,i)=>`<li data-i="${i}"><div class="fr"><select data-k="t" aria-label="Inclusion ${i+1}">${Object.entries(INC).map(([q,I])=>`<option value="${q}"${q===o.t?" selected":""}>${I.n}</option>`).join("")}</select><input type="color" value="${o.col}" data-k="col" aria-label="Colour"><button data-a="rm" aria-label="Remove inclusion">✕</button></div><div class="fr"><select data-k="how" aria-label="How it goes in">${Object.entries(HOW).map(([q,n])=>`<option value="${q}"${q===o.how?" selected":""}>${n}</option>`).join("")}</select></div><label>Covers ${o.cov}% of the sheet<input type="range" min="1" max="40" step="1" value="${o.cov}" data-k="cov"></label></li>`).join("");
+  document.querySelectorAll("#views [data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===view));$("cv").hidden=view!=="sheet";$("chart").toggleAttribute("hidden",view!=="vat");saves()}
+function render(){const C=calc();drawSheet(C);drawChart(C);numbers(C);controls();$("cap").textContent=view==="sheet"?`One sheet, ${S.W} × ${S.H} cm at ${S.gsm} g/m². Press “Another sheet” to see a different scatter.`:`Sheet weight through the batch. The band is within 10% of your target.`}
+const SK="pulp.saves",getS=()=>{try{return JSON.parse(localStorage.getItem(SK)||"{}")}catch(e){return{}}},putS=o=>{try{localStorage.setItem(SK,JSON.stringify(o));return true}catch(e){return false}};
+function saves(){const o=getS(),ks=Object.keys(o);$("svList").innerHTML=ks.length?ks.map(k=>`<li><span>${esc(k)}</span><button data-l="${esc(k)}">Load</button><button data-d="${esc(k)}">Delete</button></li>`).join(""):`<li class="note">Nothing saved yet.</li>`}
+const on=(id,ev,f)=>$(id).addEventListener(ev,f);
+on("tabs","click",e=>{const b=e.target.closest("[data-tab]");if(!b)return;document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x===b));document.querySelectorAll("[data-pane]").forEach(p=>p.hidden=p.dataset.pane!==b.dataset.tab);if(b.dataset.tab==="vat"){view="vat";render()}else if(view==="vat"&&b.dataset.tab!=="saved"){view="sheet";render()}});
+on("views","click",e=>{const b=e.target.closest("[data-v]");if(b){view=b.dataset.v;render()}});on("again","click",()=>{S.seed="s"+Math.random().toString(36).slice(2,8);view="sheet";render()});
+on("size","change",e=>{const v=SIZES[e.target.value];if(v){S.size=e.target.value;[S.W,S.H]=v;render()}});
+const LIM={W:[4,120],H:[4,160],gsm:[20,600],n:[1,200],depth:[.3,8],vat:[2,400],conc:[.5,6],tintAmt:[0,100]};Object.keys(LIM).forEach(k=>on(k,"change",e=>{const v=+e.target.value,[a,b]=LIM[k];if(v>=a&&v<=b){S[k]=k==="n"?Math.round(v):v;if(k==="W"||k==="H")S.size="My own mould"}render()}));
+on("tint","input",e=>{S.tint=e.target.value;if(!S.tintAmt)S.tintAmt=30;render()});on("topEvery","change",e=>{S.topEvery=+e.target.value;render()});
+on("calB","click",()=>{const g=+$("calG").value;if(g>0){const meas=g/(S.W*S.H/1e4);S.depth=Math.round(S.depth*meas/S.gsm*100)/100;S.depth=Math.max(.3,Math.min(8,S.depth));$("calMsg").textContent=`That sheet was ${Math.round(meas)} g/m², so your mould takes up about ${S.depth} cm of slurry. The plan now uses that.`;render()}else $("calMsg").textContent="Weigh one dry test sheet and enter its grams."});
+on("fur","click",e=>{if(e.target.id==="addF"){const k=Object.keys(FUR).find(q=>!S.fur.some(f=>f[0]===q));S.fur.push([k,20]);render();return}const r=e.target.closest("[data-i]");if(r&&e.target.dataset.a==="rm"&&S.fur.length>1){S.fur.splice(+r.dataset.i,1);render()}});
+on("fur","change",e=>{const r=e.target.closest("[data-i]");if(!r)return;const f=S.fur[+r.dataset.i];if(e.target.dataset.k==="k")f[0]=e.target.value;else f[1]=Math.max(0,+e.target.value||0);render()});
+on("addI","click",()=>{if(S.inc.length>=6)return;const t=Object.keys(INC).find(q=>!S.inc.some(o=>o.t===q))||"mica";S.inc.push({t,cov:4,how:"vat",col:INC[t].col});render()});
+on("inc","click",e=>{const li=e.target.closest("li[data-i]");if(li&&e.target.dataset.a==="rm"){S.inc.splice(+li.dataset.i,1);render()}});
+on("inc","change",e=>{const li=e.target.closest("li[data-i]"),k=e.target.dataset.k;if(!li||!k)return;const o=S.inc[+li.dataset.i];if(k==="t"){o.t=e.target.value;o.col=INC[o.t].col}else if(k==="cov")o.cov=+e.target.value;else o[k]=e.target.value;render()});
+on("print","click",()=>window.print());
+on("svBtn","click",()=>{const n=$("svName").value.trim()||`${S.n} sheets, ${S.gsm} g/m²`,o=getS();o[n]=JSON.stringify(S);$("svMsg").textContent=putS(o)?`Saved as "${n}" in this browser.`:"This browser won't store it.";$("svName").value="";saves()});
+on("svList","click",e=>{const o=getS(),l=e.target.dataset.l,d=e.target.dataset.d;if(l&&o[l]){S=Object.assign(S,JSON.parse(o[l]));render();$("svMsg").textContent=`Loaded "${l}".`}if(d){delete o[d];putS(o);saves()}});
+render();
+}
+
+</script>
+<button id="dkT" type="button" style="background:#FFFFFF;color:#141414" aria-pressed="false">Dark view</button>
+<script>(function(){var b=document.getElementById("dkT"),K="dsgn.darkview",on=false;try{on=localStorage.getItem(K)==="1"}catch(e){}function set(v){on=v;document.documentElement.classList.toggle("dkv",v);b.textContent=v?"Light view":"Dark view";b.setAttribute("aria-pressed",v?"true":"false");try{localStorage.setItem(K,v?"1":"0")}catch(e){}}set(on);b.addEventListener("click",function(){set(!on)})})();</script>
+</body>
+</html>

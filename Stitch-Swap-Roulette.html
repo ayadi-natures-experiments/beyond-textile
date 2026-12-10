@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stitch Swap Roulette</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jura:wght@300;400;700&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE spec-sheet: institutional labels, playful act
+   IDEA spin to swap groups of crochet stitches for others that use and make the same number of stitches, so the pattern still works
+   PICTURE two night charts in standard symbols, original and variation, swapped stitches in Signal orange
+   COLOUR DSGN: paper/ink, night stages, one Signal orange accent
+   TYPE Jura display, Geist Mono labels, Geist body
+   LAYOUT laptop: two charts side by side, spin controls between, pattern and swap log below; phone: stacked */
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{font:16px/1.55 Geist,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.05}
+h2{margin-bottom:12px}h3{margin:0 0 10px}
+.band{padding:clamp(20px,3vw,44px) max(5vw,16px)}
+.wrap{max-width:1320px;margin:0 auto}
+.lead{margin:10px 0 18px;color:var(--soft);max-width:72ch}
+.kicker{font-family:"Geist Mono",monospace;font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--soft);display:flex;justify-content:space-between;border-bottom:1px solid var(--ink);padding-bottom:6px;margin-bottom:18px}
+.kicker b{color:var(--accent);font-weight:500}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stage{padding:12px}
+.stage svg{display:block;width:100%;height:auto;max-height:64vh}
+.cap{display:flex;justify-content:space-between;font-family:"Geist Mono",monospace;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#55554F;padding:0 2px 10px}
+.cap b{color:#141414;font-weight:500}
+.spinbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:16px 0 6px}
+#spin{font-family:Jura,sans-serif!important;font-weight:700;font-size:20px!important;padding:14px 28px;border-radius:999px!important;background:var(--ds-signal)!important;color:#fff!important;border-color:var(--ds-signal)!important}
+#spin:hover{background:var(--ink)!important;border-color:var(--ink)!important}
+#spin.spinning{transform:scale(1.04)}
+.seedT{font-family:"Geist Mono",monospace;font-size:14px;letter-spacing:.06em;text-transform:uppercase}
+.controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:22px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:0 0 14px}
+label{display:flex;flex-direction:column;gap:4px;margin:0 0 14px}
+select,input,button,textarea{font-size:15px}
+select,input[type=text]{padding:8px 10px;min-height:44px;width:100%}
+input[type=range]{accent-color:var(--ds-signal);min-height:44px;width:100%}
+button{min-height:44px;padding:8px 14px;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.sub{font-size:14px;color:var(--soft);margin:0 0 12px}
+.out{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:start}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 10px;border-bottom:1px solid;text-align:left;vertical-align:top}
+td.n{font-family:"Geist Mono",monospace;white-space:nowrap}
+tr[data-r],li[data-r]{cursor:pointer}
+.sw{font-family:"Geist Mono",monospace;font-size:10px;text-transform:uppercase;color:var(--ds-signal);letter-spacing:.06em}
+ul.log{list-style:none;padding:0;margin:0;border-top:1px solid var(--ink)}
+ul.log li{padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+ul.log .why{display:block;font-family:"Geist Mono",monospace;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--soft)}
+.figs{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:0 0 16px}
+.figs div{padding-top:6px}
+.figs b{display:block;font-size:28px}
+.keyg{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:0;border-top:1px solid var(--ink);border-left:1px solid var(--line)}
+.ki{display:flex;gap:10px;align-items:center;padding:8px 10px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);font-size:13px}
+.ki svg{width:30px;height:40px;background:#FFFFFF;flex:none}
+textarea{width:100%;min-height:60px;padding:8px;font-size:12px}
+.note{font-size:14px;color:var(--soft)}
+mark{background:none;color:var(--ds-signal-ink);font-weight:600;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+ol.how{list-style:none;padding:0;margin:12px 0;border-top:1px solid var(--ink)}
+ol.how li{padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+ol.how li.hd{font-family:"Geist Mono",monospace;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+ol.how .k{display:inline-block;width:5.5em;font-family:"Geist Mono",monospace;font-size:11px;text-transform:uppercase;color:var(--soft)}
+ol.how code,.note code{font-family:"Geist Mono",monospace;font-size:12.5px;background:var(--ds-marker);padding:0 4px}
+details.nerd{border:1px dashed var(--ink);font-family:"Geist Mono",monospace}
+details.nerd>summary{cursor:pointer;list-style:none;padding:14px 16px;font-size:13px;text-transform:uppercase;letter-spacing:.08em}
+details.nerd>summary::-webkit-details-marker{display:none}
+details.nerd[open]>summary{border-bottom:1px dashed var(--ink)}
+details.nerd>summary:hover{background:var(--ink);color:var(--bg)}
+.nerdbody{padding:16px;font-family:Geist,system-ui,sans-serif}
+pre#src{font-family:"Geist Mono",monospace;font-size:12px;line-height:1.5;background:#FFFFFF;color:#9be3b4;padding:16px;overflow:auto;max-height:520px;margin:0;border:0}
+[hidden]{display:none!important}
+@media(max-width:1000px){.controls,.out{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.pair{grid-template-columns:1fr}.figs{grid-template-columns:repeat(2,1fr)}}
+/* DSGN design system: paper/ink and night/chalk grounds, one Signal-orange accent,
+   Jura display, Geist Mono labels, Geist body; 0 corners, hairlines, no cards or shadows */
+:root{--ds-paper:#FFFFFF;--ds-ink:#141414;--ds-night:#FFFFFF;--ds-chalk:#141414;--ds-signal:#FF4F1F;--ds-signal-ink:#E0461A;--ds-marker:#C8C8C5;
+  --bg:light-dark(var(--ds-paper),var(--ds-night));--ink:light-dark(var(--ds-ink),var(--ds-chalk));--soft:light-dark(#55554f,#55554F);
+  --line:light-dark(rgba(20,20,20,.28),rgba(237,237,234,.24));--panel:transparent;--accent:var(--ds-signal);--warn:var(--ds-signal-ink)}
+body{background:var(--bg);color:var(--ink);font-family:Geist,system-ui,sans-serif}
+h1,h2,h3{font-family:Jura,"Geist Mono",sans-serif!important;font-weight:700!important;text-transform:uppercase;letter-spacing:.02em}
+h1{font-size:clamp(34px,4.6vw,52px)!important;line-height:1}
+h2{font-size:22px!important}
+h3{font-size:16px!important;letter-spacing:.06em}
+.lead,.note,.sub{font-family:Geist,system-ui,sans-serif}
+label{font-family:"Geist Mono",monospace;font-size:12px!important;text-transform:uppercase;letter-spacing:.06em;color:var(--soft)}
+button{font-family:"Geist Mono",monospace!important;font-size:13px!important;text-transform:uppercase;letter-spacing:.04em;border-radius:0!important;border:1px solid var(--ink)!important;transition:none}
+button:not([style*="background"]){background:transparent!important;color:var(--ink)!important}
+button:not([style*="background"]):hover,button.on:not([style*="background"]){background:var(--ink)!important;color:var(--bg)!important}
+.rep button.up{background:var(--ink)!important}
+button[style*="background"]{border-color:var(--line)!important}
+button[style*="background"].sel,button[style*="background"].on{outline:2px solid var(--ds-signal)!important;outline-offset:1px}
+.rr,.r,.ed{border-radius:0!important}
+.rr.sel,.r.sel{border-color:var(--ds-signal)!important;box-shadow:none!important}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:1px solid var(--ink)!important;outline-offset:2px!important}
+.chips button,.presets button,.tabs button{border-radius:999px!important}
+select,input[type=number],input[type=text],textarea{border-radius:0!important;border:1px solid var(--ink)!important;background:transparent!important;color:var(--ink)!important;font-family:"Geist Mono",monospace!important}
+select option{background:var(--bg);color:var(--ink)}
+.panel,.ed,.card,.gauge,.tplbox{border-radius:0!important;box-shadow:none!important}
+.panel{background:transparent!important;border:0!important;border-top:1px solid var(--ink)!important;padding:16px 0 0!important}
+.ed{background:transparent!important;border:1px solid var(--line)!important}
+.step{border-color:var(--line)!important}
+.card{background:transparent!important;border:1px solid var(--line)!important}
+th{font-family:"Geist Mono",monospace;font-size:11px;text-transform:uppercase;letter-spacing:.08em;background:var(--bg)!important;color:var(--soft)}
+th,td{border-color:var(--line)!important}
+tr.hi td{background:var(--ds-marker)!important;color:var(--ds-ink)}
+.figs div{border-top:1px solid var(--ink)!important}
+.figs b{font-family:Jura,sans-serif!important;font-weight:700!important}
+.figs span{font-family:"Geist Mono",monospace;font-size:11px!important;text-transform:uppercase;letter-spacing:.06em}
+.warn{font-family:"Geist Mono",monospace;font-size:12px!important;text-transform:uppercase;letter-spacing:.03em;color:var(--warn)!important}
+.band+.band{border-top:1px solid var(--line)!important}
+/* stages: always on night */
+.stage,.board,.cloth,.zoom{background:var(--ds-night)!important;border-radius:0!important;background-image:none!important;color:var(--ds-chalk)}
+.stage button:not([style*="background"]),.board button,.cloth button,.tools button,.stagebar button{border-color:var(--ds-chalk)!important;color:var(--ds-chalk)!important;background:transparent!important}
+.stage button:hover,.stage button.on,.tools button.on,.tools button:hover,.stagebar button.on,.stagebar button:hover{background:var(--ds-chalk)!important;color:var(--ds-night)!important}
+.readout,.status,.scrub{font-family:"Geist Mono",monospace;font-size:12px!important;text-transform:uppercase;letter-spacing:.05em;color:#55554F!important}
+.readout b,.status b{color:var(--ds-chalk)!important}
+.stage svg,.zoom svg,.board svg,.cloth svg{border-radius:0!important}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:2px}
+code{border-radius:0!important}
+.dot{border-radius:50%}
+
+
+/* ---- light theme and polish (v2) ---- */
+:root{color-scheme:only light;--rad:12px;--lift:0 1px 2px rgba(20,20,20,.05),0 8px 24px rgba(20,20,20,.07);--tint:#F5F5F2}
+html,body{background:#FFFFFF!important}
+.stage,.board,.cloth,.zoom{border:1px solid var(--line)!important;border-radius:var(--rad)!important;box-shadow:var(--lift);overflow:hidden}
+button{transition:background-color .15s,color .15s,box-shadow .15s,transform .08s;font-weight:500}
+button:not(.gt):active{transform:translateY(1px)}
+button:not([style*="background"]):not(.gt){border-radius:999px!important}
+button.go:not([style*="background"]),#genB:not([style*="background"]),#svBtn:not([style*="background"]),#buildB:not([style*="background"]){background:var(--ds-signal)!important;color:#FFFFFF!important;border-color:var(--ds-signal)!important;box-shadow:0 2px 10px rgba(255,79,31,.28)}
+button.go:not([style*="background"]):hover,#genB:not([style*="background"]):hover,#svBtn:not([style*="background"]):hover,#buildB:not([style*="background"]):hover{background:#C93A12!important;color:#FFFFFF!important;border-color:#C93A12!important}
+button:disabled{opacity:.45;box-shadow:none!important}
+select,input[type=number],input[type=text],textarea{border-radius:10px!important;background-color:#FFFFFF!important;border:1px solid rgba(20,20,20,.3)!important;color:var(--ds-ink)!important}
+select{appearance:none;-webkit-appearance:none;padding-right:38px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23141414' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 13px center!important}
+select:hover,input:hover{border-color:rgba(20,20,20,.55)!important}
+:focus-visible{outline:2px solid var(--ds-signal)!important;outline-offset:2px}
+.tabs,#tabs{background:var(--tint);border-radius:999px;padding:4px;gap:2px!important;border:0!important;display:flex;flex-wrap:wrap}
+.tabs button:not([style*="background"]),#tabs button:not([style*="background"]){border:0!important;flex:1 1 auto}
+.gt{border-radius:var(--rad)!important;overflow:hidden;transition:transform .12s,box-shadow .15s,border-color .15s!important;box-shadow:0 1px 2px rgba(20,20,20,.05)}
+.gt:hover{transform:translateY(-2px);box-shadow:var(--lift);border-color:#141414!important}
+.gt.on{border-color:var(--ds-signal)!important;box-shadow:0 0 0 2px var(--ds-signal)!important}
+.tw{border:1px solid var(--line);border-radius:var(--rad);overflow:auto;background:#FFFFFF}
+.tw table{margin:0}.tw tr:last-child td{border-bottom:0}.tw tbody tr:hover td,.tw tr:hover td{background:var(--tint)}
+details.about{border:1px solid var(--line);border-radius:var(--rad);padding:6px 14px;background:#FFFFFF}details.about[open]{padding-bottom:12px}
+details.about summary{font-weight:500;color:var(--ds-ink)!important}
+.band{background:#FFFFFF}
+h3.st{letter-spacing:.08em}
+.legend{color:#55554F!important}.legend .ki b{color:#141414!important}
+ol.rnds li{border-radius:8px}
+.note a,.sgh a,ul.src a{text-decoration-color:var(--ds-signal);text-underline-offset:3px}
+@media print{.stage,.board{box-shadow:none}}
+
+/* light v2b */
+.stage select,.stage .tools select,.tools select,.board select,.stagebar select{background-color:#FFFFFF!important;color:#141414!important;border:1px solid rgba(20,20,20,.3)!important}
+.stage input[type=number],.stage input[type=text]{background-color:#FFFFFF!important;color:#141414!important}
+
+/* dark view switch */
+html{background:#FFFFFF}
+html.dkv{filter:invert(1) hue-rotate(180deg)}
+html.dkv img,html.dkv canvas,html.dkv video,html.dkv input[type=color]{filter:invert(1) hue-rotate(180deg)}
+#dkT{position:fixed;right:14px;bottom:14px;z-index:90;min-height:40px;padding:8px 16px;border-radius:999px!important;border:1px solid #141414!important;font:500 12px "Geist Mono",ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;box-shadow:0 2px 10px rgba(20,20,20,.18)}
+@media print{#dkT{display:none!important}html.dkv{filter:none!important}}
+</style>
+</head>
+<body>
+<section class="band"><div class="wrap">
+<div class="kicker"><span>Learning · Play</span><b>Roulette</b><span>Pattern №_06</span></div>
+<h1>Stitch swap roulette</h1>
+<p class="lead">Spin to swap groups of crochet stitches for others that use the same number of stitches from the row below and make the same number for the row above, so the variation still works. Every spin shows what changed and why it fits, and gives a written pattern. Lock the rows you like, keep the spins you love, and share a code that rebuilds the exact same variation.</p>
+<div class="spinbar"><button id="spin">Spin ↻</button><span class="seedT">Variation <b id="seedT"></b></span></div>
+<div class="pair">
+<div class="stage"><div class="cap"><span>Original</span><b>Standard symbols</b></div><svg id="orig" role="img" aria-label="Original pattern chart"></svg></div>
+<div class="stage"><div class="cap"><span>Variation</span><b style="color:#FF4F1F">Swapped in orange</b></div><svg id="vari" role="img" aria-label="Variation chart"></svg></div>
+</div>
+<div class="controls">
+<div>
+<h3>Pattern</h3>
+<label for="bases">Start from<select id="bases"></select></label>
+<p class="sub" id="baseNote"></p>
+<h3>Lock rows</h3>
+<p class="sub">Locked rows are never swapped.</p>
+<div class="chips" id="locks"></div>
+</div>
+<div>
+<h3>Rules</h3>
+<div class="chips" id="rules"><button data-r="strict">Same height</button><button data-r="footprint">Close height</button><button data-r="free">Anything that fits</button></div>
+<p class="sub">Every swap keeps the stitch counts. "Same height" swaps only for stitches of exactly the same height, so rows stay level. "Close height" allows one chain taller or shorter; "Anything that fits" allows any height, for texture.</p>
+<label for="amt">How much to swap · <span id="amtT"></span><input id="amt" type="range" min="0" max="100" step="5"></label>
+<label for="seed">Variation name (type any word to try it)<input id="seed" type="text" maxlength="40"></label>
+<div class="chips" id="hist"></div>
+</div>
+<div>
+<h3>Keep and share</h3>
+<div class="row"><label for="favName" style="flex:1;margin:0">Name<input id="favName" type="text" maxlength="30" placeholder="My favourite"></label><button id="keep">Keep</button></div>
+<div class="chips" id="favs"></div>
+<label for="code">Share code<textarea id="code" aria-label="Share code"></textarea></label>
+<div class="chips"><button id="copyCode">Copy code</button><button id="load">Load code</button><button id="copyPat">Copy pattern</button></div>
+<p class="note" id="msg"></p>
+<p class="warn" id="warn"></p>
+</div>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>Your variation, row by row</h2>
+<div class="figs" id="figs"></div>
+<div class="card"><table><thead><tr><th>Row</th><th>What to do</th><th>Stitches</th></tr></thead><tbody id="written"></tbody></table></div>
+<p class="note" style="margin-top:10px">Stitches that differ from the original are <mark>marked</mark>. Each row starts with a turning chain to match its tallest stitch (1 for sc, 2 for hdc, 3 for dc, 4 for tr). Tap a row to find it in both charts.</p>
+</div></section>
+
+<section class="band"><div class="wrap">
+<details class="nerd" id="nerd">
+<summary>[+] For the nerds: how a spin is made</summary>
+<div class="nerdbody">
+<p class="note" style="max-width:78ch">Nothing here is luck at the moment you look. The only random step is the name a spin gives itself. That name and your settings set the starting number of a small number generator, and every choice below is a "roll" from it, a number between 0 and 1, read in order. Same name and settings, same rolls, same variation. That's how share codes work.</p>
+<p class="note" id="howSeed"></p>
+<label for="howRow" style="max-width:16em">Show the rolls for<select id="howRow"></select></label>
+<ol class="how" id="howSteps"></ol>
+<p class="note">For each row that isn't locked: decide how many groups to change (the slider). Then repeat: roll a group size (1, 2 or 3, equally likely), roll a starting position, count what that group <i>uses</i> from the row below and <i>makes</i> for the next row, list every combination of up to three stitches with exactly the same counts, keep only those that pass the height rule, and roll to pick one. A try is skipped if it overlaps an earlier swap. "Same height" now only allows stitches of exactly the same height and the same number of chain spaces, so those rows stay level.</p>
+<h3 style="margin-top:20px">The code</h3>
+<p class="note">The exact functions this page runs, copied from the page itself.</p>
+<pre id="src"></pre>
+</div>
+</details>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>Stitch key</h2>
+<p class="note">Symbols follow the <a href="https://craftyarncouncil.com/standards/crochet-chart-symbols">Craft Yarn Council's standard crochet chart symbols</a>. "Uses" is how many stitches or spaces of the row below a stitch is worked into; "makes" is how many it leaves for the next row. Swaps only trade groups with the same uses and makes, which is why the counts never break. Turning-chain heights follow the usual 1 / 2 / 3 / 4 chains for sc, hdc, dc and tr.</p>
+<div class="keyg" id="key"></div>
+</div></section>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const CH="#141414",SOFT="#55554F",SIG="#FF4F1F";
+/* unit: c = stitches/spaces used from the row below, p = stitches made for the next row, h = height in chains */
+const U={
+sl:{n:"sl st",c:1,p:1,h:0,w:"sl st in next"},
+sc:{n:"sc",c:1,p:1,h:1,w:"sc in next"},
+hdc:{n:"hdc",c:1,p:1,h:2,w:"hdc in next"},
+dc:{n:"dc",c:1,p:1,h:3,w:"dc in next"},
+tr:{n:"tr",c:1,p:1,h:4,w:"tr in next"},
+puff:{n:"puff",c:1,p:1,h:2,w:"3-hdc puff in next"},
+cl:{n:"3-dc cl",c:1,p:1,h:3,w:"3-dc cluster in next"},
+pc:{n:"popcorn",c:1,p:1,h:3,w:"5-dc popcorn in next"},
+fpdc:{n:"FPdc",c:1,p:1,h:3,w:"FPdc round next"},
+bpdc:{n:"BPdc",c:1,p:1,h:3,w:"BPdc round next"},
+ch1:{n:"ch 1, sk 1",c:1,p:1,h:0,w:"ch 1, sk 1"},
+sk:{n:"sk 1",c:1,p:0,h:0,w:"sk 1"},
+inc:{n:"2 dc",c:1,p:2,h:3,w:"2 dc in next"},
+v:{n:"V-st",c:1,p:3,h:3,w:"(dc, ch 1, dc) in next"},
+shell:{n:"5-dc shell",c:1,p:5,h:3,w:"5 dc in next"},
+dc2tog:{n:"dc2tog",c:2,p:1,h:3,w:"dc2tog over next 2"},
+sc2tog:{n:"sc2tog",c:2,p:1,h:1,w:"sc2tog over next 2"},
+x:{n:"X-st",c:2,p:2,h:3,w:"sk 1, dc in next, dc in skipped st (crossed)"},
+pic:{n:"picot",c:0,p:0,h:1,w:"ch-3 picot"}
+};
+const rep=(arr,n)=>Array.from({length:n},()=>arr).flat();
+const BASES={
+"Solid dc":{note:"A plain canvas: every swap shows clearly.",rows:[rep(["sc"],18),...rep([rep(["dc"],18)],5)]},
+"Filet mesh":{note:"dc and ch-1 spaces.",rows:[rep(["sc"],18),...rep([rep(["dc","ch1"],9)],5)]},
+"Linen (moss) stitch":{note:"sc and ch-1 spaces, offset each row.",rows:[rep(["sc"],18),...Array.from({length:6},(_,i)=>i%2?rep(["ch1","sc"],9):rep(["sc","ch1"],9))]},
+"V-stitch":{note:"V-stitches with two skipped between.",rows:[rep(["sc"],18),...rep([rep(["sk","v","sk"],6)],5)]},
+"Shell edging":{note:"Shells between single crochet: a classic edging.",rows:[rep(["sc"],18),rep(["sc","sk","sk","shell","sk","sk"],3),rep(["sc","sc","sc","sc","sc","sc"],3),rep(["sc","sk","sk","shell","sk","sk"],3)]},
+"Puff rows":{note:"Puffs and spaces, between plain rows.",rows:[rep(["sc"],18),rep(["puff","ch1"],9),rep(["sc"],18),rep(["ch1","puff"],9),rep(["sc"],18)]},
+"Waffle (post stitches)":{note:"Front-post columns over dc.",rows:[rep(["sc"],18),rep(["dc"],18),rep(["fpdc","dc","dc"],6),rep(["dc","bpdc","bpdc"],6),rep(["fpdc","dc","dc"],6)]},
+"Crossed dc":{note:"Rows of crossed double crochet.",rows:[rep(["sc"],18),...rep([rep(["x"],9)],4)]},
+"Picot edging":{note:"A plain band finished with picots.",rows:[rep(["sc"],18),rep(["hdc"],18),rep(["sc","sc","sc","pic"],6).concat(rep(["sc"],0))]}
+};
+/* combos up to 3 units, grouped by footprint */
+const KEYS=Object.keys(U).filter(k=>k!=="pic");
+const COMBOS={};
+const FLEX=new Set(["ch1","sk","pic"]);
+const hs=seq=>[...new Set(seq.filter(k=>!FLEX.has(k)).map(k=>U[k].h))].sort();
+const fp=seq=>{let c=0,p=0,h=0;seq.forEach(k=>{c+=U[k].c;p+=U[k].p;if(!FLEX.has(k))h=Math.max(h,U[k].h)});return{c,p,h}};
+const sameH=(a,b)=>{const A=hs(a),B=hs(b);return B.every(x=>A.includes(x))};
+const nFlex=seq=>seq.filter(k=>k==="ch1"||k==="sk").length;
+const level=(a,b)=>{const A=hs(a),B=hs(b);return A.length===1&&B.length===1&&A[0]===B[0]&&nFlex(a)===nFlex(b)||(A.length===0&&B.length===0&&nFlex(a)===nFlex(b))};
+(function build(){const add=seq=>{const f=fp(seq);if(f.c===0)return;const key=f.c+","+f.p;(COMBOS[key]=COMBOS[key]||[]).push({seq,h:f.h})};
+  KEYS.forEach(a=>{add([a]);KEYS.forEach(b=>{add([a,b]);KEYS.forEach(c=>{if([a,b,c].filter(x=>x==="sk").length<3)add([a,b,c])})})});
+  // add picot-decorated singles
+  KEYS.forEach(a=>{if(U[a].p>0&&U[a].h>=1)add([a,"pic"])})})();
+
+/* seeded random */
+function rng(seed){let h=1779033703^seed.length;for(let i=0;i<seed.length;i++){h=Math.imul(h^seed.charCodeAt(i),3432918353);h=h<<13|h>>>19}
+  return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);h^=h>>>16;return(h>>>0)/4294967296}}
+const words=["moth","fern","tide","salt","wren","loom","bramble","thistle","lark","ember","heron","moss","quill","sorrel","linen","plover","hazel","flint"];
+const newSeed=()=>`${words[Math.random()*words.length|0]}-${words[Math.random()*words.length|0]}-${(Math.random()*900+100)|0}`;
+
+let S={base:"Shell edging",seed:"fern-tide-271",rule:"footprint",amt:35,locked:[0],view:"both"};let sel=-1;const HIST=[];let FAV={};
+try{FAV=JSON.parse(localStorage.getItem("roulette.favs")||"{}")||{}}catch(e){FAV={}}
+const saveFav=()=>{try{localStorage.setItem("roulette.favs",JSON.stringify(FAV));return true}catch(e){return false}};
+
+/* spin: returns rows of {k, sw (swap id or null)} plus swap log */
+function seedNum(str){let h=1779033703^str.length;for(let i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19}return h>>>0}
+function spin(st){const base=BASES[st.base].rows;const R=rng(st.seed+"|"+st.rule+"|"+st.amt+"|"+st.base);const log=[],trace=[];
+  const rows=base.map((row,ri)=>{let units=row.map(k=>({k,sw:null}));const T={row:ri,locked:st.locked.includes(ri),target:0,steps:[]};trace.push(T);if(T.locked)return units;
+    const target=Math.round(units.length*st.amt/100);T.target=target;let done=0,guard=0;
+    while(done<target&&guard++<200){const r1=R(),L=1+Math.floor(r1*3);const r2=R(),i=Math.floor(r2*Math.max(1,units.length-L+1));const win=units.slice(i,i+L);
+      const stp={r1,L,r2,i,seq:win.map(u=>u.k)};
+      if(win.length<L||win.some(u=>u.sw!==null)){stp.skip="overlaps a swap already made";T.steps.push(stp);continue}
+      const seq=win.map(u=>u.k);if(seq.includes("pic")){stp.skip="contains a picot";T.steps.push(stp);continue}
+      const f=fp(seq);let cand=(COMBOS[f.c+","+f.p]||[]).filter(c=>c.seq.join()!==seq.join());stp.c=f.c;stp.p=f.p;stp.all=cand.length;
+      if(st.rule==="strict")cand=cand.filter(c=>level(seq,c.seq));if(st.rule==="footprint")cand=cand.filter(c=>Math.abs(c.h-f.h)<=1&&!(hs(c.seq).includes(0)&&!hs(seq).includes(0)));
+      cand=cand.filter(c=>!(c.seq.length>1&&c.seq.every(k=>k==="sk")));stp.fit=cand.length;
+      if(!cand.length){stp.skip="nothing fits the rule";T.steps.push(stp);continue}
+      const r3=R();const n=Math.floor(r3*cand.length);const pick=cand[n];stp.r3=r3;stp.n=n;stp.pick=pick.seq;T.steps.push(stp);
+      const id=log.length;log.push({row:ri,from:seq,to:pick.seq,c:f.c,p:f.p,level:level(seq,pick.seq)});
+      units.splice(i,L,...pick.seq.map(k=>({k,sw:id})));done+=L}
+    T.done=done;return units});
+  return{rows,log,trace}}
+
+/* chart drawing */
+function sym(k,x,base,top,col){const hgt=base-top;const T=(x0,x1)=>`<path d="M${x0} ${base}L${x1} ${top}M${x1-3} ${top}H${x1+3}"/>`;const slash=(x0,x1,n)=>{let s="";for(let i=0;i<n;i++){const t=0.45+i*0.13;const xm=x0+(x1-x0)*t,ym=base-hgt*t;s+=`<path d="M${xm-2.5} ${ym+1.5}L${xm+2.5} ${ym-1.5}"/>`}return s};
+  switch(k){
+  case"sl":return`<circle cx="${x}" cy="${base-2}" r="2" fill="${col}"/>`;
+  case"sc":return`<path d="M${x-3} ${base-1}L${x+3} ${base-7}M${x+3} ${base-1}L${x-3} ${base-7}"/>`;
+  case"hdc":return T(x,x);
+  case"dc":return T(x,x)+slash(x,x,1);
+  case"tr":return T(x,x)+slash(x,x,2);
+  case"fpdc":return T(x,x)+slash(x,x,1)+`<path d="M${x} ${base}q4 2 4 6"/>`;
+  case"bpdc":return T(x,x)+slash(x,x,1)+`<path d="M${x} ${base}q-4 2 -4 6"/>`;
+  case"puff":return`<ellipse cx="${x}" cy="${(base+top)/2}" rx="4" ry="${hgt/2}"/><path d="M${x} ${base}V${top}"/>`;
+  case"cl":return`<path d="M${x-5} ${base}L${x} ${top}M${x} ${base}L${x} ${top}M${x+5} ${base}L${x} ${top}M${x-3} ${top}H${x+3}"/>`+slash(x-5,x,1)+slash(x+5,x,1);
+  case"pc":return`<path d="M${x} ${base}C${x-7} ${base-hgt*0.3} ${x-7} ${top+hgt*0.3} ${x} ${top}C${x+7} ${top+hgt*0.3} ${x+7} ${base-hgt*0.3} ${x} ${base}"/><path d="M${x-3} ${top}H${x+3}"/>`;
+  case"ch1":return`<ellipse cx="${x}" cy="${base-4}" rx="4" ry="2"/>`;
+  case"sk":return`<path d="M${x-2} ${base-2}h4" stroke-dasharray="1 2"/>`;
+  case"inc":return T(x,x-4)+T(x,x+4)+slash(x,x-4,1)+slash(x,x+4,1);
+  case"v":return T(x,x-6)+T(x,x+6)+slash(x,x-6,1)+slash(x,x+6,1)+`<ellipse cx="${x}" cy="${top+2}" rx="3" ry="1.6"/>`;
+  case"shell":{let s="";[-12,-6,0,6,12].forEach(d=>s+=T(x,x+d)+slash(x,x+d,1));return s}
+  case"dc2tog":return T(x-5,x)+T(x+5,x)+slash(x-5,x,1)+slash(x+5,x,1);
+  case"sc2tog":return`<path d="M${x-5} ${base}L${x} ${top}M${x+5} ${base}L${x} ${top}"/>`;
+  case"x":return T(x-6,x+6)+T(x+6,x-6)+slash(x-6,x+6,1);
+  case"pic":return`<circle cx="${x}" cy="${top-3}" r="3.5"/><circle cx="${x}" cy="${top+1}" r="1.2" fill="${col}"/>`}return""}
+function chart(rows,hiRow,withSw){const slot=14,hU=11,pad=34;let y=0;const rowsOut=[];let maxW=0;
+  rows.forEach(r=>{const w=r.reduce((a,u)=>a+Math.max(U[u.k].c,U[u.k].p,U[u.k].k==="pic"?0:0,u.k==="pic"?0.6:1),0)*slot;maxW=Math.max(maxW,w)});
+  const H=rows.reduce((a,r)=>a+(Math.max(1,...r.map(u=>U[u.k].h))*hU+12),0);let h="";let base=H+10;
+  rows.forEach((r,ri)=>{const rh=Math.max(1,...r.map(u=>U[u.k].h))*hU;const w=r.reduce((a,u)=>a+(u.k==="pic"?0.6:Math.max(U[u.k].c,U[u.k].p,1)),0)*slot;let x=pad+(maxW-w)/2;
+    if(ri===hiRow)h+=`<rect x="${pad-6}" y="${base-rh-4}" width="${maxW+12}" height="${rh+8}" fill="${SIG}" fill-opacity=".12"/>`;
+    h+=`<text x="${pad-10}" y="${base-2}" text-anchor="end" font-size="9" fill="${SOFT}" font-family="Geist Mono,monospace">${ri+1}</text>`;
+    h+=`<text x="${pad+maxW+10}" y="${base-2}" font-size="9" fill="${SOFT}" font-family="Geist Mono,monospace">${ri%2?"←":"→"}</text>`;
+    r.forEach(u=>{const def=U[u.k];const ww=(u.k==="pic"?0.6:Math.max(def.c,def.p,1))*slot;const cx=x+ww/2;const top=base-Math.max(def.h,0.6)*hU;const col=withSw&&u.sw!==null?SIG:CH;
+      h+=`<g stroke="${col}" fill="none" stroke-width="1.4" stroke-linecap="round">${sym(u.k,cx,base,top,col)}</g>`;x+=ww});
+    base-=rh+12});
+  return{svg:h,vb:`0 0 ${maxW+pad*2+10} ${H+20}`}}
+
+/* written pattern */
+function groupText(units,html){const out=[];let i=0;const t=units.map(u=>html&&u.sw!==null?`<mark>${esc(U[u.k].w)}</mark>`:(html?esc(U[u.k].w):U[u.k].w));
+  while(i<t.length){let best=null;for(let L=1;L<=6;L++){let k=1;while(i+L*(k+1)<=t.length&&t.slice(i,i+L).join("|")===t.slice(i+L*k,i+L*(k+1)).join("|"))k++;if(k>1&&(!best||L*k>best.L*best.k))best={L,k}}
+    if(best){out.push(`[${t.slice(i,i+best.L).join(", ")}] ${best.k} times`);i+=best.L*best.k}else{out.push(t[i]);i++}}return out.join("; ")}
+const tch=r=>{const h=Math.max(...r.map(u=>U[u.k].h));return h<=0?"":`ch ${Math.max(1,h)} (turning chain), `};
+
+/* how this variation was made */
+let howSel=-1;const pct=x=>x.toFixed(3);
+function howTo(){const T=CUR.trace;if(howSel<0||howSel>=T.length||T[howSel].locked)howSel=T.findIndex(t=>!t.locked);
+  $("howRow").innerHTML=T.map((t,i)=>`<option value="${i}"${i===howSel?" selected":""}${t.locked?" disabled":""}>Row ${i+1}${t.locked?" (locked)":""}</option>`).join("");
+  const key=`${S.seed}|${S.rule}|${S.amt}|${S.base}`;
+  $("howSeed").innerHTML=`Variation name and settings: <code>${esc(key)}</code> → starting number <code>${seedNum(key)}</code>. Every roll below comes from this number, in order, so the same name and settings always give the same result.`;
+  const t=T[howSel];if(!t){$("howSteps").innerHTML="<li>All rows are locked.</li>";return}
+  const rowLen=BASES[S.base].rows[t.row].length;
+  let h=`<li class="hd">Row ${t.row+1}: ${rowLen} stitch groups × ${S.amt}% = change about <b>${t.target}</b>.</li>`;
+  t.steps.forEach((s,i)=>{h+=`<li><span class="k">Try ${i+1}</span>Roll <code>${pct(s.r1)}</code> → group of <b>${s.L}</b>. Roll <code>${pct(s.r2)}</code> → starting at position <b>${s.i+1}</b>: ${esc(s.seq.map(k=>U[k].n).join(" · ")||"–")}.`+
+    (s.skip?` <i>Skipped: ${esc(s.skip)}.</i>`:` Uses ${s.c}, makes ${s.p}: ${s.all} combinations match those counts, ${s.fit} pass "${S.rule==="strict"?"Same height":S.rule==="footprint"?"Close height":"Anything that fits"}". Roll <code>${pct(s.r3)}</code> × ${s.fit} → no. ${s.n+1}: <mark>${esc(s.pick.map(k=>U[k].n).join(" · "))}</mark>.`)+`</li>`});
+  h+=`<li class="hd">Changed ${t.done||0} of ${t.target} groups${(t.done||0)<t.target?" (stopped after 200 tries)":""}.</li>`;$("howSteps").innerHTML=h}
+
+/* render */
+let CUR=null;
+function render(){const st=S;CUR=spin(st);const base=BASES[st.base].rows.map(r=>r.map(k=>({k,sw:null})));
+  const A=chart(base,sel,false),B=chart(CUR.rows,sel,true);
+  $("orig").setAttribute("viewBox",A.vb);$("orig").innerHTML=A.svg;$("vari").setAttribute("viewBox",B.vb);$("vari").innerHTML=B.svg;
+  $("seedT").textContent=st.seed;$("seed").value=st.seed;
+  $("bases").innerHTML=Object.keys(BASES).map(k=>`<option${k===st.base?" selected":""}>${esc(k)}</option>`).join("");$("baseNote").textContent=BASES[st.base].note;
+  document.querySelectorAll("#rules button").forEach(b=>b.classList.toggle("on",b.dataset.r===st.rule));$("amt").value=st.amt;$("amtT").textContent=st.amt+"%";
+  $("locks").innerHTML=CUR.rows.map((_,i)=>`<button class="${st.locked.includes(i)?"on":""}" data-lock="${i}" aria-pressed="${st.locked.includes(i)}">Row ${i+1}${st.locked.includes(i)?" 🔒":""}</button>`).join("").replace(/ 🔒/g," · locked");
+  // written
+  const nF=CUR.rows[0].reduce((a,u)=>a+U[u.k].c,0);
+  $("written").innerHTML=`<tr><td class="n">Start</td><td>Chain ${nF+1}. Row 1 is worked into the chain, starting in the 2nd chain from the hook.</td><td class="n">${nF+1} ch</td></tr>`+CUR.rows.map((r,i)=>`<tr data-r="${i}" class="${i===sel?"hi":""}"><td class="n">Row ${i+1}</td><td>${esc(tch(r))}${groupText(r,true)}. Turn.</td><td class="n">${r.reduce((a,u)=>a+U[u.k].p,0)} sts</td></tr>`).join("")+`<tr><td class="n">End</td><td>Fasten off and weave in the ends.</td><td></td></tr>`;
+  // swaps log
+  howTo();
+  const changes=CUR.log.length,hMix=CUR.log.filter(l=>!l.level).length;
+  $("figs").innerHTML=`<div><b>${changes}</b><span>swaps</span></div><div><b>${CUR.rows.length}</b><span>rows</span></div><div><b>${CUR.rows[CUR.rows.length-1].reduce((a,u)=>a+U[u.k].p,0)}</b><span>stitches, last row</span></div><div><b>${hMix}</b><span>height changes</span></div>`;
+  $("warn").textContent=hMix&&st.rule!=="strict"?"Some swaps change stitch height, so those rows won't sit perfectly level. Pick 'Same height' for flat rows, or block firmly.":"";
+  $("hist").innerHTML=HIST.slice(-8).reverse().map(h=>`<button data-h="${esc(h)}">${esc(h)}</button>`).join("");
+  const fk=Object.keys(FAV);$("favs").innerHTML=fk.length?fk.map(k=>`<button data-fav="${esc(k)}">${esc(k)}</button><button data-unfav="${esc(k)}" aria-label="Remove ${esc(k)}">×</button>`).join(""):'<span class="note">Nothing kept yet.</span>';
+  $("code").value=btoa(JSON.stringify({b:st.base,s:st.seed,r:st.rule,a:st.amt,l:st.locked}))}
+function go(seed){if(seed)S.seed=seed;HIST.push(S.seed);sel=-1;render()}
+$("spin").addEventListener("click",()=>{$("spin").classList.add("spinning");setTimeout(()=>$("spin").classList.remove("spinning"),400);go(newSeed())});
+$("bases").addEventListener("change",e=>{S.base=e.target.value;S.locked=[0];go()});
+$("rules").addEventListener("click",e=>{const r=e.target.dataset.r;if(!r)return;S.rule=r;render()});
+$("amt").addEventListener("input",e=>{S.amt=+e.target.value;render()});
+$("locks").addEventListener("click",e=>{const i=e.target.dataset.lock;if(i===undefined)return;const n=+i;S.locked=S.locked.includes(n)?S.locked.filter(x=>x!==n):[...S.locked,n];render()});
+$("seed").addEventListener("change",e=>{const v=e.target.value.trim();if(v)go(v)});
+$("hist").addEventListener("click",e=>{const h=e.target.dataset.h;if(h){S.seed=h;sel=-1;render()}});
+$("keep").addEventListener("click",()=>{const n=($("favName").value||"").trim()||`${S.base} · ${S.seed}`;FAV[n]={b:S.base,s:S.seed,r:S.rule,a:S.amt,l:S.locked};const ok=saveFav();$("favName").value="";$("msg").textContent=ok?`Kept "${n}".`:`Kept "${n}" for this visit only; copy its code to keep it.`;render()});
+$("favs").addEventListener("click",e=>{const k=e.target.dataset.fav,u=e.target.dataset.unfav;if(k&&FAV[k]){const f=FAV[k];Object.assign(S,{base:f.b,seed:f.s,rule:f.r,amt:f.a,locked:f.l});sel=-1;render()}if(u){delete FAV[u];saveFav();render()}});
+$("load").addEventListener("click",()=>{try{const o=JSON.parse(atob($("code").value.trim()));if(!BASES[o.b])throw 0;Object.assign(S,{base:o.b,seed:String(o.s).slice(0,40),rule:["strict","footprint","free"].includes(o.r)?o.r:"footprint",amt:Math.max(0,Math.min(100,+o.a||35)),locked:Array.isArray(o.l)?o.l.map(Number).filter(n=>n>=0&&n<20):[0]});sel=-1;render();$("msg").textContent="Loaded."}catch(e){$("msg").textContent="That code couldn't be read."}});
+$("copyCode").addEventListener("click",async()=>{try{await navigator.clipboard.writeText($("code").value);$("msg").textContent="Code copied: anyone who pastes it gets the same variation."}catch(e){$("msg").textContent="Copy was blocked; select the code and copy it."}});
+$("copyPat").addEventListener("click",async()=>{const t=`${S.base}, variation "${S.seed}"\n`+CUR.rows.map((r,i)=>`Row ${i+1}: ${tch(r)}${groupText(r)}.`).join("\n");try{await navigator.clipboard.writeText(t);$("msg").textContent="Pattern copied."}catch(e){$("msg").textContent="Copy was blocked here."}});
+const pick=e=>{const tr=e.target.closest("[data-r]");if(!tr)return;const r=+tr.dataset.r;sel=sel===r?-1:r;render()};
+$("written").addEventListener("click",pick);
+$("howRow").addEventListener("change",e=>{howSel=+e.target.value;howTo()});
+$("key").innerHTML=Object.entries(U).map(([k,u])=>{const top=4,base=24;return`<div class="ki"><svg viewBox="-12 -6 24 34"><g stroke="${CH}" fill="none" stroke-width="1.4" stroke-linecap="round" transform="translate(0 0)">${sym(k,0,base,base-Math.max(u.h,0.6)*6,CH)}</g></svg><span><b>${esc(u.n)}</b> uses ${u.c}, makes ${u.p}${u.h?`, ${u.h} ch tall`:""}</span></div>`}).join("");
+$("nerd").addEventListener("toggle",e=>{const d=e.target;d.querySelector("summary").textContent=(d.open?"[−]":"[+]")+" For the nerds: how a spin is made"});
+$("src").textContent=["// seeded number generator",rng.toString(),"","// name + settings → starting number",seedNum.toString(),"","// combinations grouped by what they use and make",fp.toString(),"","// height rules",hs.toString(),level.toString(),"","// one spin",spin.toString()].join("\n");
+go();
+}
+
+</script>
+<button id="dkT" type="button" style="background:#FFFFFF;color:#141414" aria-pressed="false">Dark view</button>
+<script>(function(){var b=document.getElementById("dkT"),K="dsgn.darkview",on=false;try{on=localStorage.getItem(K)==="1"}catch(e){}function set(v){on=v;document.documentElement.classList.toggle("dkv",v);b.textContent=v?"Light view":"Dark view";b.setAttribute("aria-pressed",v?"true":"false");try{localStorage.setItem(K,v?"1":"0")}catch(e){}}set(on);b.addEventListener("click",function(){set(!on)})})();</script>
+</body>
+</html>

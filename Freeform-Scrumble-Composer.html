@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Freeform Scrumble Composer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jura:wght@300;400;700&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{font:16px/1.55 Geist,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.05}
+h2{margin-bottom:12px}h3{margin:0 0 10px}
+.band{padding:clamp(20px,3vw,44px) max(5vw,16px)}
+.wrap{max-width:1360px;margin:0 auto}
+.lead{margin:10px 0 18px;color:var(--soft);max-width:76ch}
+.kicker{font-family:"Geist Mono",monospace;font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--soft);display:flex;justify-content:space-between;border-bottom:1px solid var(--ink);padding-bottom:6px;margin-bottom:18px}
+.kicker b{color:var(--accent);font-weight:500}
+.grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:start}
+.stage{padding:12px;position:sticky;top:12px}
+.stage svg#stage{display:block;width:100%;height:auto;max-height:80vh;touch-action:none;user-select:none}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 16px}
+.stage .bar{gap:4px 14px;margin:10px 0 0}
+.stage label.inl{color:#c9c9c4;font-family:"Geist Mono",monospace;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:8px 0 0;font-family:"Geist Mono",monospace;font-size:11px;text-transform:uppercase;color:#55554F}
+.legend i{display:inline-block;width:12px;height:12px;vertical-align:-1px;margin-right:6px}
+#spin{font-family:Jura,sans-serif!important;font-weight:700;font-size:18px!important;padding:12px 24px;border-radius:999px!important;background:var(--ds-signal)!important;color:#fff!important;border-color:var(--ds-signal)!important}
+#spin:hover{background:var(--ink)!important;border-color:var(--ink)!important;color:var(--bg)!important}
+.seedT{font-family:"Geist Mono",monospace;font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+.sec{padding:0 0 16px;margin:0 0 16px;border-bottom:1px solid var(--line)}
+.sec>h3{display:flex;justify-content:space-between;align-items:baseline}
+label{display:flex;flex-direction:column;gap:4px;margin:0 0 14px}
+label.inl{flex-direction:row;align-items:center;gap:8px;margin:0;min-height:40px}
+.row2{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+select,input,button{font-size:15px}
+select,input[type=number]{padding:8px 10px;min-height:44px;width:100%}
+input[type=range]{accent-color:var(--ds-signal);min-height:36px;width:100%}
+button{min-height:44px;padding:8px 14px;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px;align-items:center}
+.kv{font-family:"Geist Mono",monospace;font-size:13px;text-transform:uppercase;padding:0 8px}
+.lbl{font-family:"Geist Mono",monospace;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--soft);margin:0 0 6px}
+.types{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tcol{display:flex;flex-direction:column;gap:6px}
+.tcol .lbl{margin:0 0 2px;color:var(--ink)}
+label.tk{flex-direction:row;align-items:center;gap:6px;margin:0;padding:5px 6px;border:1px solid var(--line);font-size:12px;line-height:1.2;cursor:pointer}
+label.tk svg{width:30px;height:30px;background:#FFFFFF;flex:none;padding:2px}
+#pals{display:flex;flex-direction:column;gap:6px}
+#pals .pb{display:flex;gap:10px;align-items:center;justify-content:flex-start;text-align:left;border-radius:0!important}
+#pals .pb span{display:flex}#pals .pb i{width:18px;height:18px;display:block}
+.pal{display:flex;gap:6px;margin:0 0 14px;flex-wrap:wrap}
+.pal button{width:34px;height:34px;min-height:0;padding:0}
+.pal input[type=color]{width:44px;height:40px;padding:2px;border:1px solid var(--line);background:none;cursor:pointer}
+.pal button.on{outline:2px solid var(--ds-signal);outline-offset:2px}
+.selT{font-family:"Geist Mono",monospace;font-size:13px;text-transform:uppercase;letter-spacing:.05em;margin:0 0 12px}
+.selGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin:0 0 10px}
+.chartWrap{background:#FFFFFF;padding:8px;aspect-ratio:1;display:flex;align-items:center;justify-content:center}
+.chartWrap svg{width:100%;height:100%}
+ol.rnds{padding:0;margin:0 0 10px;list-style:none;border-top:1px solid var(--ink)}
+ol.rnds li{padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+ol.rnds li b{font-family:"Geist Mono",monospace;font-size:12px;text-transform:uppercase;font-weight:500;margin-right:6px}
+ol.rnds li.last>b{color:var(--ds-signal-ink)}
+.ct{font-family:"Geist Mono",monospace;font-size:12px;color:var(--soft)}
+.jn{margin:8px 0 0 12px;padding:8px 12px;border-left:3px solid var(--ds-signal)}
+.jn p{margin:0 0 6px}.jn ul{margin:0;padding-left:1.1em}.jn li{margin:0 0 6px;border:0!important;padding:0!important}
+.jn li b{font-family:Geist,sans-serif!important;text-transform:none!important;font-size:14px!important;font-weight:600!important}
+.tip,.note{font-size:14px;color:var(--soft);margin:6px 0}
+.warn{font-size:14px;color:light-dark(#b3261e,#ff8a7a);font-weight:500;margin:6px 0}
+.out{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:32px;align-items:start}
+ol.steps{list-style:none;padding:0;margin:0;border-top:1px solid var(--ink)}
+ol.steps>li{border-bottom:1px solid var(--line)}
+ol.steps>li.on{background:var(--hl)}
+ol.steps>li.bad summary{color:light-dark(#b3261e,#ff8a7a)}
+ol.steps summary{display:flex;gap:10px;align-items:center;padding:9px 4px;cursor:pointer;font-size:14px;list-style:none}
+ol.steps summary::-webkit-details-marker{display:none}
+ol.steps summary::after{content:"+";margin-left:auto;font-family:"Geist Mono",monospace;color:var(--soft)}
+ol.steps details[open] summary::after{content:"−"}
+ol.steps details>*:not(summary){margin-left:44px;margin-right:8px}
+ol.steps details>p{font-size:14px}
+ol.steps .n{font-family:"Geist Mono",monospace;width:2.6em;text-align:right;color:var(--soft);flex:none}
+.dot{display:inline-block;width:13px;height:13px;border-radius:50%;border:1px solid rgba(0,0,0,.25);flex:none;margin-right:6px;vertical-align:-2px}
+.sq{display:inline-block;width:13px;height:13px;border:1px solid rgba(0,0,0,.35);flex:none;margin-right:6px}
+.sum{font-size:14px;margin:4px 0 10px}
+.dot.hatch{background:repeating-linear-gradient(45deg,#141414 0 2px,#141414 2px 4px)}
+.figs{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:0 0 16px}
+.figs div{padding-top:6px}.figs b{display:block;font-size:28px}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:7px 10px;border-bottom:1px solid;text-align:left}td.n,th.n{font-family:"Geist Mono",monospace;text-align:right}
+.keyBox{background:#FFFFFF;color:#141414;padding:14px;margin-top:18px}
+.ky{display:flex;gap:10px;align-items:center;font-size:13px;margin:0 0 8px}
+.ky svg{width:30px;height:36px;flex:none}
+.ky b{font-family:"Geist Mono",monospace;font-weight:500;margin-right:4px;color:#FF4F1F}
+
+.zw{overflow:auto;max-height:80vh}
+.stage svg#stage{max-height:none}
+#stage.nosy .sy{display:none}
+.cap{font-family:"Geist Mono",monospace;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:#55554F;margin:8px 0 0}
+.selHead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 10px}.selHead .selT{margin:0}
+#selSec.has{border:1px solid var(--ink);padding:14px}
+.chartWrap{aspect-ratio:auto;max-height:420px;margin:0 0 6px}.chartWrap svg{max-height:400px}
+.selGrid{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:end;margin-top:10px}
+.fh{margin:14px 0 6px!important;font-size:14px!important}
+.saveRow{display:flex;gap:8px;margin:0 0 8px}.saveRow input{flex:1;min-height:44px;padding:8px 10px;font-size:15px}
+#svList{list-style:none;padding:0;margin:0 0 10px}#svList li{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}#svList li span{flex:1}
+.mv summary{cursor:pointer;font-size:14px;padding:8px 0}.mv textarea{width:100%;font:12px "Geist Mono",monospace;margin:0 0 8px}
+label.tk svg{width:34px;height:34px}
+
+.app{padding-top:14px!important;padding-bottom:20px!important}
+.head{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin:0 0 8px}
+.head h1{font-size:clamp(24px,3vw,38px)!important}
+.acts{display:flex;gap:8px}
+#spin{font-size:15px!important;padding:8px 18px!important}
+.about{margin:0 0 12px}.about summary{cursor:pointer;font-size:14px;color:var(--soft);padding:4px 0}.about .lead{margin:6px 0 0}
+.grid{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:22px}
+.stage{top:8px}
+.zw{max-height:calc(100vh - 250px);min-height:300px}
+.tools{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 0 8px}
+.tg{display:flex;gap:6px;align-items:center}
+.stage .tools select{background:#141414!important;color:#141414!important;border:1px solid #141414!important}
+.tools select{width:11em;min-height:40px;padding:6px 8px}
+.tools button{min-height:40px;min-width:44px}#addP{min-width:5.5em}
+.cap{min-height:1.5em;margin:6px 0 0}
+.stage .bar{margin:4px 0 0}
+.side{position:sticky;top:8px}
+.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;border-bottom:1px solid var(--ink)}
+.tabs button{border-radius:0!important;border-bottom:0!important;padding:8px 4px;font-size:13px;min-height:44px}
+.side .tabs button.on,.side .tabs button:hover{background:var(--ink)!important;color:var(--bg)!important}
+.tabBody{max-height:calc(100vh - 150px);overflow:auto;padding:16px 4px 16px 0}
+#selSec.has{border:0;padding:0}
+@media(max-width:1050px){.side,.stage{position:static}.tabBody{max-height:none}.zw{max-height:70vh}}
+@media(max-width:560px){.tabs button{font-size:11px;padding:6px 2px}}
+[hidden]{display:none!important}
+@media(max-width:1050px){.grid,.out{grid-template-columns:minmax(0,1fr)}.stage{position:static}}
+@media(max-width:700px){.types{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.selGrid,.row2{grid-template-columns:minmax(0,1fr)}.figs{grid-template-columns:repeat(2,1fr)}}
+@media print{.noprint{display:none!important}.stage{position:static}.grid,.out{grid-template-columns:minmax(0,1fr)}}
+/* DSGN design system: paper/ink and night/chalk grounds, one Signal-orange accent,
+   Jura display, Geist Mono labels, Geist body; 0 corners, hairlines, no cards or shadows */
+:root{--ds-paper:#FFFFFF;--ds-ink:#141414;--ds-night:#FFFFFF;--ds-chalk:#141414;--ds-signal:#FF4F1F;--ds-signal-ink:#E0461A;--ds-marker:#C8C8C5;
+  --bg:light-dark(var(--ds-paper),var(--ds-night));--ink:light-dark(var(--ds-ink),var(--ds-chalk));--soft:light-dark(#55554f,#55554F);
+  --line:light-dark(rgba(20,20,20,.28),rgba(237,237,234,.24));--panel:transparent;--accent:var(--ds-signal);--warn:var(--ds-signal-ink)}
+body{background:var(--bg);color:var(--ink);font-family:Geist,system-ui,sans-serif}
+h1,h2,h3{font-family:Jura,"Geist Mono",sans-serif!important;font-weight:700!important;text-transform:uppercase;letter-spacing:.02em}
+h1{font-size:clamp(34px,4.6vw,52px)!important;line-height:1}
+h2{font-size:22px!important}
+h3{font-size:16px!important;letter-spacing:.06em}
+.lead,.note,.sub{font-family:Geist,system-ui,sans-serif}
+label{font-family:"Geist Mono",monospace;font-size:12px!important;text-transform:uppercase;letter-spacing:.06em;color:var(--soft)}
+button{font-family:"Geist Mono",monospace!important;font-size:13px!important;text-transform:uppercase;letter-spacing:.04em;border-radius:0!important;border:1px solid var(--ink)!important;transition:none}
+button:not([style*="background"]){background:transparent!important;color:var(--ink)!important}
+button:not([style*="background"]):hover,button.on:not([style*="background"]){background:var(--ink)!important;color:var(--bg)!important}
+.rep button.up{background:var(--ink)!important}
+button[style*="background"]{border-color:var(--line)!important}
+button[style*="background"].sel,button[style*="background"].on{outline:2px solid var(--ds-signal)!important;outline-offset:1px}
+.rr,.r,.ed{border-radius:0!important}
+.rr.sel,.r.sel{border-color:var(--ds-signal)!important;box-shadow:none!important}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:1px solid var(--ink)!important;outline-offset:2px!important}
+.chips button,.presets button,.tabs button{border-radius:999px!important}
+select,input[type=number],input[type=text],textarea{border-radius:0!important;border:1px solid var(--ink)!important;background:transparent!important;color:var(--ink)!important;font-family:"Geist Mono",monospace!important}
+select option{background:var(--bg);color:var(--ink)}
+.panel,.ed,.card,.gauge,.tplbox{border-radius:0!important;box-shadow:none!important}
+.panel{background:transparent!important;border:0!important;border-top:1px solid var(--ink)!important;padding:16px 0 0!important}
+.ed{background:transparent!important;border:1px solid var(--line)!important}
+.step{border-color:var(--line)!important}
+.card{background:transparent!important;border:1px solid var(--line)!important}
+th{font-family:"Geist Mono",monospace;font-size:11px;text-transform:uppercase;letter-spacing:.08em;background:var(--bg)!important;color:var(--soft)}
+th,td{border-color:var(--line)!important}
+tr.hi td{background:var(--hl)!important;color:var(--ds-ink)}
+.figs div{border-top:1px solid var(--ink)!important}
+.figs b{font-family:Jura,sans-serif!important;font-weight:700!important}
+.figs span{font-family:"Geist Mono",monospace;font-size:11px!important;text-transform:uppercase;letter-spacing:.06em}
+.warn{font-family:"Geist Mono",monospace;font-size:12px!important;text-transform:uppercase;letter-spacing:.03em;color:var(--warn)!important}
+.band+.band{border-top:1px solid var(--line)!important}
+/* stages: always on night */
+.stage,.board,.cloth,.zoom{background:var(--ds-night)!important;border-radius:0!important;background-image:none!important;color:var(--ds-chalk)}
+.stage button:not([style*="background"]),.board button,.cloth button,.tools button,.stagebar button{border-color:var(--ds-chalk)!important;color:var(--ds-chalk)!important;background:transparent!important}
+.stage button:hover,.stage button.on,.tools button.on,.tools button:hover,.stagebar button.on,.stagebar button:hover{background:var(--ds-chalk)!important;color:var(--ds-night)!important}
+.readout,.status,.scrub{font-family:"Geist Mono",monospace;font-size:12px!important;text-transform:uppercase;letter-spacing:.05em;color:#55554F!important}
+.readout b,.status b{color:var(--ds-chalk)!important}
+.stage svg,.zoom svg,.board svg,.cloth svg{border-radius:0!important}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:2px}
+code{border-radius:0!important}
+.dot{border-radius:50%}
+
+:root{--hl:light-dark(#C8C8C5,#D5D5D0)}
+
+/* ---- light theme and polish (v2) ---- */
+:root{color-scheme:only light;--rad:12px;--lift:0 1px 2px rgba(20,20,20,.05),0 8px 24px rgba(20,20,20,.07);--tint:#F5F5F2}
+html,body{background:#FFFFFF!important}
+.stage,.board,.cloth,.zoom{border:1px solid var(--line)!important;border-radius:var(--rad)!important;box-shadow:var(--lift);overflow:hidden}
+button{transition:background-color .15s,color .15s,box-shadow .15s,transform .08s;font-weight:500}
+button:not(.gt):active{transform:translateY(1px)}
+button:not([style*="background"]):not(.gt){border-radius:999px!important}
+button.go:not([style*="background"]),#genB:not([style*="background"]),#svBtn:not([style*="background"]),#buildB:not([style*="background"]){background:var(--ds-signal)!important;color:#FFFFFF!important;border-color:var(--ds-signal)!important;box-shadow:0 2px 10px rgba(255,79,31,.28)}
+button.go:not([style*="background"]):hover,#genB:not([style*="background"]):hover,#svBtn:not([style*="background"]):hover,#buildB:not([style*="background"]):hover{background:#C93A12!important;color:#FFFFFF!important;border-color:#C93A12!important}
+button:disabled{opacity:.45;box-shadow:none!important}
+select,input[type=number],input[type=text],textarea{border-radius:10px!important;background-color:#FFFFFF!important;border:1px solid rgba(20,20,20,.3)!important;color:var(--ds-ink)!important}
+select{appearance:none;-webkit-appearance:none;padding-right:38px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23141414' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 13px center!important}
+select:hover,input:hover{border-color:rgba(20,20,20,.55)!important}
+:focus-visible{outline:2px solid var(--ds-signal)!important;outline-offset:2px}
+.tabs,#tabs{background:var(--tint);border-radius:999px;padding:4px;gap:2px!important;border:0!important;display:flex;flex-wrap:wrap}
+.tabs button:not([style*="background"]),#tabs button:not([style*="background"]){border:0!important;flex:1 1 auto}
+.gt{border-radius:var(--rad)!important;overflow:hidden;transition:transform .12s,box-shadow .15s,border-color .15s!important;box-shadow:0 1px 2px rgba(20,20,20,.05)}
+.gt:hover{transform:translateY(-2px);box-shadow:var(--lift);border-color:#141414!important}
+.gt.on{border-color:var(--ds-signal)!important;box-shadow:0 0 0 2px var(--ds-signal)!important}
+.tw{border:1px solid var(--line);border-radius:var(--rad);overflow:auto;background:#FFFFFF}
+.tw table{margin:0}.tw tr:last-child td{border-bottom:0}.tw tbody tr:hover td,.tw tr:hover td{background:var(--tint)}
+details.about{border:1px solid var(--line);border-radius:var(--rad);padding:6px 14px;background:#FFFFFF}details.about[open]{padding-bottom:12px}
+details.about summary{font-weight:500;color:var(--ds-ink)!important}
+.band{background:#FFFFFF}
+h3.st{letter-spacing:.08em}
+.legend{color:#55554F!important}.legend .ki b{color:#141414!important}
+ol.rnds li{border-radius:8px}
+.note a,.sgh a,ul.src a{text-decoration-color:var(--ds-signal);text-underline-offset:3px}
+@media print{.stage,.board{box-shadow:none}}
+
+/* light v2b */
+.stage select,.stage .tools select,.tools select,.board select,.stagebar select{background-color:#FFFFFF!important;color:#141414!important;border:1px solid rgba(20,20,20,.3)!important}
+.stage input[type=number],.stage input[type=text]{background-color:#FFFFFF!important;color:#141414!important}
+
+/* dark view switch */
+html{background:#FFFFFF}
+html.dkv{filter:invert(1) hue-rotate(180deg)}
+html.dkv img,html.dkv canvas,html.dkv video,html.dkv input[type=color]{filter:invert(1) hue-rotate(180deg)}
+#dkT{position:fixed;right:14px;bottom:14px;z-index:90;min-height:40px;padding:8px 16px;border-radius:999px!important;border:1px solid #141414!important;font:500 12px "Geist Mono",ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;box-shadow:0 2px 10px rgba(20,20,20,.18)}
+@media print{#dkT{display:none!important}html.dkv{filter:none!important}}
+</style>
+</head>
+<body>
+<section class="band app"><div class="wrap">
+<div class="kicker"><span>Generative · Freeform</span><b>Scrumbles</b><span>Pattern №_07</span></div>
+<div class="head"><h1>Freeform scrumble composer</h1><div class="acts noprint"><button id="spin">New layout ↻</button><button id="undo">Undo</button><button id="print">Print</button></div></div>
+<details class="about noprint"><summary>What this tool does</summary><p class="lead">Lay out a freeform or Irish crochet piece on a template built from your own measurements. Every motif is drawn as a real stitch chart, to scale. Each stitch runs from the stitch it is worked into up to its own top, which is the node the next stitch or a join goes into. In freeform, each piece is grown outward with graded fill rows until it meets its neighbours, and is joined to them top to top at the orange nodes. In Irish lace, the motifs sit apart and one net of picot loops runs between them, fixed into the motifs&rsquo; own edge stitches. Zoom in to read the stitches.</p></details>
+<div class="grid">
+<div class="stage">
+<div class="tools noprint"><span class="tg"><button id="zOut" aria-label="Zoom out">−</button><button id="zFit">Fit</button><button id="zIn" aria-label="Zoom in">+</button></span><span class="tg"><select id="addT" aria-label="Motif to add"></select><button id="addP">+ Add</button><button id="delP">Remove</button></span></div>
+<div class="zw"><svg id="stage" role="img" aria-label="Stitch map of the piece on the template"></svg></div>
+<p class="cap"><span id="cap"></span></p><p class="cap">Layout <b id="seedT"></b></p>
+<div class="bar noprint"><label class="inl" for="vSt"><input id="vSt" type="checkbox" checked> Stitch symbols</label><label class="inl" for="vJoin"><input id="vJoin" type="checkbox" checked> Nodes</label><label class="inl" for="vNum"><input id="vNum" type="checkbox" checked> Numbers</label><label class="inl" for="vOrd"><input id="vOrd" type="checkbox" checked> Order line</label></div>
+<div class="legend"><span><i style="background:#141414;border-radius:50%;width:8px;height:8px"></i>Node: top of a stitch</span><span><i style="background:#FF4F1F;border-radius:50%"></i>Join node</span><span><i style="border-top:2px dashed #141414;height:0;width:16px"></i>Making order, from START</span><span><i style="border:2px dashed #ff3b3b"></i>Overlap</span></div></div>
+<div class="side noprint">
+<div class="tabs" id="tabs" role="tablist"><button data-tab="shape" class="on">Shape</button><button data-tab="motifs">Motifs &amp; joins</button><button data-tab="yarn">Yarn &amp; colour</button><button data-tab="piece">Piece</button><button data-tab="saved">Saved</button></div>
+<div class="tabBody">
+<div data-pane="shape"><label for="tpl">Shape, drawn full size<select id="tpl"></select></label>
+<p class="lbl">Your measurements</p><div id="dims" class="row2"></div><p class="note">In cm, with the piece lying flat. Take them from a garment that fits you, or from your sewing or crochet pattern, and include any ease you want.</p>
+<label for="den">How many pieces: <span id="denV"></span><input id="den" type="range" min="20" max="100" step="10"></label>
+<label for="sp">Typical scrumble, <span id="spV"></span><input id="sp" type="range" min="4" max="14" step="1"></label>
+<label for="maxD">Largest scrumble, <span id="maxDV"></span><input id="maxD" type="range" min="5" max="22" step="1"></label></div>
+<div data-pane="motifs" hidden><label for="joinM">How the pieces are held together<select id="joinM"><optgroup label="Freeform: pieces grown together with fill rows"><option value="free">Plain graded rows (sc to tr)</option><option value="free-open">Open rows (dc, ch 1)</option><option value="free-granny">Granny cluster rows (3 dc groups)</option><option value="free-pop">Popcorn rows</option><option value="free-mix">Mixed: a different fill on each piece</option></optgroup><optgroup label="Mesh ground: motifs apart, joined by a net"><option value="picot">Irish picot mesh</option><option value="clones">Irish Clones knot mesh</option><option value="net">Plain chain-loop net</option><option value="filet">Filet mesh (dc, ch 2 squares)</option><option value="wild">Freeform irregular net</option></optgroup></select></label><p class="lbl" style="margin-top:6px">Motifs to use</p><div class="types" id="types"></div></div>
+<div data-pane="yarn" hidden><label for="yarnW">Yarn and hook<select id="yarnW"></select></label>
+<div class="row2"><label for="sts">sc sts per 10 cm<input id="sts" type="number" min="4" max="50" step="0.5"></label><label for="rows">sc rounds per 10 cm<input id="rows" type="number" min="4" max="50" step="0.5"></label><label for="gpa">grams per 10 × 10 cm<input id="gpa" type="number" min="1" max="60" step="0.5"></label></div>
+<p class="note" id="gInfo" style="border-left:3px solid var(--ds-signal);padding-left:10px"></p>
+<p class="note">Crochet a 10 cm sc swatch and enter your own numbers: every round count, chain count and gram figure follows from them.</p><p class="lbl" style="margin-top:14px">Yarn palette</p><div id="pals"></div><div id="custom"><p class="lbl" style="margin-top:12px">Custom palette: pick your own five yarns</p><div class="pal" id="cust"></div></div><p class="lbl" style="margin-top:12px">Colour for gap fills and border</p><div class="pal" id="fillCol"></div></div>
+<div data-pane="piece" id="selSec" hidden><div id="selBox"></div></div>
+<div data-pane="saved" hidden><div class="saveRow"><input id="svName" type="text" placeholder="Name this layout" aria-label="Name this layout"><button id="svBtn">Save</button></div><p class="note" id="svMsg">Saves the shape, measurements, yarn, colours and every piece where it is.</p><ul id="svList"></ul><details class="mv"><summary>Move a layout to another device</summary><textarea id="svCode" rows="3" aria-label="Layout code"></textarea><div class="chips"><button id="svCopy">Make code</button><button id="svLoad">Load code</button></div></details></div>
+</div></div>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap out">
+<div>
+<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap"><h2>Make it, step by step</h2><button id="expand" class="noprint">Open all steps</button></div>
+<p class="note" style="margin-top:0">Make the pieces in number order. Each step has the motif pattern, then the fill rows worked onto it, and where it joins the pieces already made.</p>
+<ol class="steps" id="steps"></ol>
+</div>
+<div>
+<h2>Numbers</h2>
+<div class="figs" id="figs"></div>
+<table><tbody id="yarn"></tbody></table>
+<div class="keyBox"><h3 style="color:#141414">Stitch key (US terms)</h3><div id="key"></div><p style="font-size:12px;color:#55554F;margin:8px 0 0">In the charts, rounds alternate light and grey. The join round is orange.</p></div>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>Before you start</h2>
+<p class="note" style="max-width:82ch">Draw the template full size on paper or interfacing from the same measurements; the map is to scale. <b>Freeform:</b> make each piece, pin it on the template, then work its fill rows onto its edge. Where a fill stitch ends at an orange node, join its top to the neighbour there. A piece that touches a neighbour directly is joined on its last round. <b>Irish lace:</b> make all the motifs, tack them face down on the template, then work the mesh in rows across the whole piece, fixing it into the motif stitches marked with orange nodes. Steam as you go. Counts follow from your gauge, so check them against your work on the template: fill rows and mesh are a plan for the space, and a stitch more or less is normal.</p>
+<p class="note">Background: the word "scrumble" was coined by James Walters and Sylvia Cosh in the 1990s (<a href="https://en.wikipedia.org/wiki/Freeform_crochet_and_knitting">Freeform crochet and knitting</a>). Joining scrumbles to a template and filling the holes follows <a href="https://patriciafentie.com/?p=10599">Patricia Fentie's freeform series</a>; the beginning shapes (circle, spiral, shell, square, triangle) follow <a href="https://patriciafentie.com/?p=10516">her beginning shapes</a>. Spirals, paisleys and bullion stitches are common freeform motifs (<a href="https://www.yarnspirations.com/blogs/how-to/freeform-crochet-tips-for-beginners">Yarnspirations</a>). Filling in ditches and joining shapes are core freeform techniques taught by Myra Wood (<a href="https://www.creativecrochetcorner.com/class/freeform-crochet">Creative Crochet Corner class</a>). Chart symbols follow the standard crochet symbol set.</p>
+</div></section>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const f1=n=>(Math.round(n*10)/10).toLocaleString();
+const TAU=Math.PI*2,PI=Math.PI;
+function rng(seed){let h=1779033703^seed.length;for(let i=0;i<seed.length;i++){h=Math.imul(h^seed.charCodeAt(i),3432918353);h=h<<13|h>>>19}return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);h^=h>>>16;return(h>>>0)/4294967296}}
+const WD=["moss","fern","tide","salt","wren","bramble","lark","ember","heron","quill","sorrel","plover","hazel","flint","kelp","rowan"];
+const newSeed=()=>`${WD[Math.random()*WD.length|0]}-${WD[Math.random()*WD.length|0]}-${(Math.random()*900+100)|0}`;
+const KH={sl:.45,sc:1,hdc:1.5,dc:2.1,tr:2.8,pc:2.1,bul:2.8,ch3:2.1};
+const MPG={"Lace thread · 1.5 mm":800,"Fingering · 2.75 mm":400,"Sport · 3.5 mm":300,"DK · 4 mm":225,"Aran · 5 mm":170,"Chunky · 6.5 mm":110,"Super chunky · 10 mm":60};
+const GA={"Lace thread · 1.5 mm":[36,42,3],"Fingering · 2.75 mm":[26,30,5],"Sport · 3.5 mm":[22,25,7],"DK · 4 mm":[18,20,9],"Aran · 5 mm":[15,16,12],"Chunky · 6.5 mm":[11,12,17],"Super chunky · 10 mm":[8,8,26]};
+let g={w:10/18,h:10/20,gpa:9};
+const rep=(k,n)=>Array(Math.max(0,n)).fill(k);
+const pl=(s,n)=>n===1?s:s+"s";
+const pol=(r,a)=>[Math.cos(a)*r,Math.sin(a)*r];
+const lerp=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+
+/* ===== stitch model: every stitch runs from its base node (what it is worked into) to its top node ===== */
+let P=[],RI=0;
+const st=(k,b,t)=>{P.push({k,bx:b[0],by:b[1],tx:t[0],ty:t[1],ri:RI});return t};
+const chp=(p,a)=>{P.push({k:"ch",x:p[0],y:p[1],a,ri:RI});return p};
+const pic=p=>P.push({k:"picot",x:p[0],y:p[1],a:0,ri:RI});
+const ringSym=r=>P.push({k:"ring",x:0,y:0,r,ri:0});
+const DC=()=>g.h*KH.dc,R0=()=>g.h*.3;
+function chArc(r,a0,a1,n){const o=[];for(let i=0;i<n;i++){const a=a0+(a1-a0)*(i+.5)/n;o.push(chp(pol(r,a),a+PI/2))}return o}
+function chLine(p0,p1,n){const a=Math.atan2(p1[1]-p0[1],p1[0]-p0[0]),o=[];for(let i=0;i<n;i++)o.push(chp(lerp(p0,p1,(i+.5)/n),a));return o}
+// a round (or half-round row) in G equal sectors with c stitches per sector; the last two stitches of a sector share a base (the increase)
+function secRound(G,c,prev,rad,kind,o={}){const span=o.span||TAU,a0=o.a0??-PI/2,O=o.o||[0,0],tops=[];
+  for(let s=0;s<G;s++)for(let q=0;q<c;q++){const a=a0-span*(s+(q+.5)/c)/G;const base=prev?prev[s*(c-1)+Math.min(q,c-2)]:(o.pt?O:[O[0]+Math.cos(a)*R0(),O[1]+Math.sin(a)*R0()]);
+    const r=typeof rad==="function"?rad(base,s*c+q):rad;const k=typeof kind==="function"?kind(s*c+q):(s+q===0&&o.first?o.first:kind);tops.push(st(k,base,[O[0]+Math.cos(a)*r,O[1]+Math.sin(a)*r]))}return tops}
+const incTxt=(r,G,flat)=>r===2?`Ch 3 (counts as a dc), dc in the same st, 2 dc in each ${flat?`of the next ${G-1} sts`:"remaining st around"}`:`Ch 3 (counts as a dc), ${r>3?`dc in the next ${r-3} ${pl("st",r-3)}, `:""}2 dc in the next st, (dc in the next ${r-2} ${pl("st",r-2)}, 2 dc in the next st) ${G-1} times`;
+function dcRounds(T,prev,from,to,radOf){for(let r=from;r<=to;r++){RI=r-1;prev=secRound(12,r,prev,radOf(r),"dc",{first:"ch3"});T.push({lb:"Rnd "+r,c:12*r,t:incTxt(r,12)+"; sl st to the top of the ch-3."})}return prev}
+function sampleClosed(pts,n,off=.5){const m=pts.length,cum=[0];for(let i=0;i<m;i++)cum.push(cum[i]+dist(pts[i],pts[(i+1)%m]));const T=cum[m],o=[];
+  for(let j=0;j<n;j++){const s=(j+off)/n*T;let i=0;while(i<m-1&&cum[i+1]<s)i++;o.push(lerp(pts[i],pts[(i+1)%m],(s-cum[i])/((cum[i+1]-cum[i])||1)))}return o}
+function lensPts(L,W){const o=[];for(let i=0;i<=20;i++){const x=-L+2*L*i/20;o.push([x,-W*(1-(x/L)**2)])}for(let i=19;i>=1;i--){const x=-L+2*L*i/20;o.push([x,W*(1-(x/L)**2)])}return o}
+function tearPts(L,W){return Array.from({length:44},(_,i)=>{const t=PI+TAU*i/44;const f=Math.sqrt((1+Math.cos(t))/2);return[L*Math.cos(t),-W*Math.sin(t)*(.2+.8*f)]})}
+// square worked in rounds: granny (3-dc clusters into spaces) or solid (dc into every dc)
+function square(k,solid,T){const H=DC(),a0=-PI/4;let prevV=null,prevTops=null;ringSym(R0());
+  for(let r=1;r<=k;r++){RI=r-1;const Rc=r*H*Math.SQRT2;const V=[0,1,2,3].map(q=>pol(Rc,a0-q*PI/2));let first=true;const tops=[];
+    for(let q=0;q<4;q++){const A=V[q],B=V[(q+1)%4],sa=Math.atan2(B[1]-A[1],B[0]-A[0]),side=[];
+      if(solid&&r>1){const n=4*r-1,pv=prevTops[q];for(let i=0;i<n;i++){const base=i<2?prevV[q]:i>=n-2?prevV[(q+1)%4]:pv[i-2];side.push(st(first?"ch3x":"dc",base,lerp(A,B,(i+1.2)/(n+1.4))));first=false}
+        // the ch-3 sits on the first plain dc of the round, which is the third stitch of side 0
+      }else for(let c=0;c<r;c++){const ctr=lerp(A,B,(c+.5)/r);const base=r===1?pol(R0(),sa-PI/2):c===0?prevV[q]:c===r-1?prevV[(q+1)%4]:lerp(prevV[q],prevV[(q+1)%4],c/(r-1));
+          for(let d=-1;d<=1;d++){side.push(st(first?"ch3":"dc",base,[ctr[0]+Math.cos(sa)*d*g.w*.82,ctr[1]+Math.sin(sa)*d*g.w*.82]));first=false}
+          if(c<r-1)chp(lerp(A,B,(c+1)/r),sa)}
+      tops.push(side);chp([B[0]-Math.cos(sa)*g.w*.32,B[1]-Math.sin(sa)*g.w*.32],sa);chp([B[0]-Math.sin(sa)*g.w*.32,B[1]+Math.cos(sa)*g.w*.32],sa-PI/2)}
+    P.forEach(p=>{if(p.k==="ch3x")p.k="dc"});if(solid&&r>1){const p0=P.find(p=>p.ri===RI&&p.k==="dc"&&dist([p.bx,p.by],prevTops[0][0])<1e-6);if(p0)p0.k="ch3"}
+    prevV=V;prevTops=tops;
+    if(r===1)T.push({lb:"Rnd 1",c:12,t:"Make a magic ring (or ch 4 and sl st into a ring). Ch 3 (counts as a dc), 2 dc into the ring, ch 2, then (3 dc into the ring, ch 2) 3 times; sl st to the top of the ch-3. (4 groups of 3 dc, 4 corner sps)"});
+    else if(solid)T.push({lb:"Rnd "+r,c:16*r-4,t:"Ch 3 (counts as a dc), *dc in each dc to the next corner sp, (2 dc, ch 2, 2 dc) in the corner sp; repeat from * 3 more times, dc in each remaining dc; sl st to the top of the ch-3."});
+    else T.push({lb:"Rnd "+r,c:12*r,t:`Sl st in the next 2 dc and into the corner sp. Ch 3 (counts as a dc), (2 dc, ch 2, 3 dc) in the same sp, ch 1, *${r>2?`(3 dc in the next ch-1 sp, ch 1) ${r-2} ${pl("time",r-2)}, `:""}(3 dc, ch 2, 3 dc) in the next corner sp, ch 1; repeat from * 2 more times${r>2?`, (3 dc in the next ch-1 sp, ch 1) ${r-2} ${pl("time",r-2)}`:""}; sl st to the top of the ch-3.`})}}
+function roseLayers(L,T){const h=g.h,H=DC(),r1=H*.95;let spaces=[];RI=0;ringSym(h*.4);
+  for(let p=0;p<6;p++){const a=-PI/2-TAU*p/6,a2=-PI/2-TAU*(p+1)/6;st(p?"dc":"ch3",pol(h*.4,a),pol(r1,a));spaces.push(chArc(r1*.98,a-.14,a2+.14,3)[1])}
+  T.push({lb:"Rnd 1",c:null,t:"Ch 6 and sl st into the first ch to make a ring. Ch 6 (counts as a dc and ch 3), (dc into the ring, ch 3) 5 times; sl st into the 3rd ch of the ch-6. (6 dc, 6 ch-3 sps)"});
+  let outer=r1,rn=1;
+  for(let j=1;j<=L;j++){const m=2*j+1,o2=outer+H*(j===1?1.1:1);
+    if(j>1){RI++;rn++;const lc=2*j+1;spaces=[];for(let p=0;p<6;p++){const a=-PI/2-TAU*p/6,a2=-PI/2-TAU*(p+1)/6;spaces.push(chArc(outer*.8,a,a2,lc)[j])}
+      T.push({lb:"Rnd "+rn,c:null,t:`Working behind the petals: (ch ${lc}, sc around the post of the next dc of Rnd 1, from the back) 6 times; sl st to the first ch. (6 ch-${lc} loops, hidden behind the petals)`})}
+    RI++;rn++;const kinds=["sc","hdc",...rep("dc",m),"hdc","sc"];
+    for(let p=0;p<6;p++){const ac=-PI/2-TAU*(p+.5)/6;kinds.forEach((s,i)=>{const f=(i+.5)/kinds.length,a=ac-(TAU/6)*.88*(f-.5);st(s,spaces[p],pol(outer*.9+(o2-outer*.9)*(.55+.45*Math.sin(f*PI)),a))})}
+    T.push({lb:"Rnd "+rn,c:6*kinds.length,t:`${j===1?"Sl st into the next ch-3 sp. ":""}(sc, hdc, ${m} dc, hdc, sc) in each ${j===1?"ch-3 sp":`ch-${2*j+1} loop`} around; sl st to the first sc. (6 petals)`});outer=o2}}
+
+const GEN={
+circle:{n:"Circle",col:"basic",min:1,max:10,rot:0,make(k){const T=[],H=DC();ringSym(R0());RI=0;let prev=secRound(12,1,null,H,"dc",{first:"ch3"});
+  T.push({lb:"Rnd 1",c:12,t:"Make a magic ring (or ch 4 and sl st into a ring). Ch 3 (counts as a dc), 11 dc into the ring; pull the ring tight and sl st to the top of the ch-3."});
+  dcRounds(T,prev,2,k,r=>r*H);return{T,tip:"Every round adds 12 dc, so it stays flat. If it cups, your stitches are short: add a ch to the turning chain. If it ruffles, they are tall: start with 11 dc."}}},
+half:{n:"Half circle",col:"basic",min:2,max:9,rot:1,make(k){const T=[],H=DC(),O=[0,.42*k*H],o={span:PI,a0:0,o:O,first:"ch3"};RI=0;chLine([O[0]-g.w*.9,O[1]+g.w*.35],[O[0]+g.w*.9,O[1]+g.w*.35],3);
+  let prev=secRound(7,1,null,H,"dc",{...o,pt:1});T.push({lb:"Row 1",c:7,t:"Ch 4. Work 6 dc into the 4th ch from the hook. (The 3 skipped ch count as a dc: 7 dc.)"});
+  for(let r=2;r<=k;r++){RI=r-1;prev=secRound(7,r,prev,r*H,"dc",o);T.push({lb:"Row "+r,c:7*r,t:"Turn. "+incTxt(r,7,1)+". (The last st of every row is worked into the top of the turning ch-3.)"})}
+  return{T,tip:"Every row adds 7 dc. The straight edge is the row ends."}}},
+granny:{n:"Granny square",col:"basic",min:1,max:8,rot:1,make(k){const T=[];square(k,0,T);return{T,tip:"The stitch counts are dc only. Clusters always go into spaces, never into stitches."}}},
+solid:{n:"Solid square",col:"basic",min:1,max:8,rot:1,make(k){const T=[];square(k,1,T);return{T,tip:"Each side gains 4 dc every round: 3, 7, 11, 15…"}}},
+spiral:{n:"Spiral",col:"free",min:2,max:9,rot:0,make(k){const h=g.h,H=DC(),T=[];ringSym(R0());RI=0;const k1=["sl","sc","hdc","hdc","dc","dc","dc","dc","dc","dc","dc","dc"];
+  let prev=secRound(12,1,null,(b,i)=>Math.max(h*.8,Math.min(H,KH[k1[i]]*h)),i=>k1[i]);
+  T.push({lb:"Rnd 1",c:12,t:"Make a magic ring. Into it work sl st, sc, 2 hdc, 8 dc, and pull the ring tight. Do not join: the piece is worked round and round. Put a marker in the last st and move it up each round."});
+  for(let r=2;r<=k;r++){RI=r-1;prev=secRound(12,r,prev,b=>Math.hypot(b[0],b[1])+H,"dc");T.push({lb:"Rnd "+r,c:12*r,t:r===2?"Working in the back loop only from here on: 2 dc in each st around.":`Back loop only: (dc in the next ${r-2} ${pl("st",r-2)}, 2 dc in the next st) 12 times.`})}
+  T.push({lb:"Finish",c:null,t:"Step down so the end blends in: hdc in the next st, sc in the next st, sl st in the next 2 sts. Fasten off."});return{T,tip:"The unused front loops leave a raised line that coils round like a snail shell."}}},
+popcorn:{n:"Popcorn circle",col:"free",min:2,max:8,rot:0,make(k){const H=DC(),T=[];ringSym(R0());RI=0;let prev=secRound(12,1,null,H,"dc",{first:"ch3"});
+  T.push({lb:"Rnd 1",c:12,t:"Make a magic ring. Ch 3 (counts as a dc), 11 dc into the ring; pull tight and sl st to the top of the ch-3."});
+  RI=1;const pcs=[],sps=[];prev.forEach((b,s)=>{const a=-PI/2-TAU*(s+.3)/12;pcs.push(st("pc",b,pol(2*H,a)));sps.push(chp(pol(2*H*.97,-PI/2-TAU*(s+.78)/12),-PI/2-TAU*(s+.78)/12+PI/2))});
+  T.push({lb:"Rnd 2",c:null,t:"Ch 3, 4 dc in the same st, take the hook out, put it through the top of the ch-3, pick the loop up again and pull it through (first popcorn). Ch 1. (5-dc popcorn in the next st, ch 1) 11 times; sl st to the top of the first popcorn. (12 popcorns, 12 ch-1 sps)"});
+  if(k>=3){RI=2;prev=[];for(let s=0;s<12;s++)for(let q=0;q<3;q++){const a=-PI/2-TAU*(s+(q+.5)/3)/12;prev.push(st(s+q===0?"ch3":"dc",q===0?pcs[s]:sps[s],pol(3*H,a)))}
+    T.push({lb:"Rnd 3",c:36,t:"Ch 3 (counts as a dc), 2 dc in the next ch-1 sp, (dc in the top of the next popcorn, 2 dc in the next ch-1 sp) 11 times; sl st to the top of the ch-3."});dcRounds(T,prev,4,k,r=>r*H)}
+  return{T,tip:"Push each popcorn through to the right side as you close it."}}},
+bullion:{n:"Bullion circle",col:"free",min:1,max:8,rot:0,make(k){const H=DC(),B=g.h*KH.bul,T=[];ringSym(R0());RI=0;let prev=secRound(12,1,null,B,"bul",{first:"ch3"});
+  T.push({lb:"Rnd 1",c:12,t:"Make a magic ring. Ch 3 (counts as a st), then 11 bullion sts into the ring (yarn over 7 times for each); pull tight and sl st to the top of the ch-3."});
+  dcRounds(T,prev,2,k,r=>B+(r-1)*H);return{T,tip:"Keep the wraps loose and even, and hold them under your thumb as you pull through."}}},
+ruffle:{n:"Ruffle circle",col:"free",min:2,max:9,rot:0,make(k){const H=DC(),T=[];ringSym(R0());RI=0;let prev=secRound(12,1,null,H,"dc",{first:"ch3"});
+  T.push({lb:"Rnd 1",c:12,t:"Make a magic ring. Ch 3 (counts as a dc), 11 dc into the ring; pull tight and sl st to the top of the ch-3."});prev=dcRounds(T,prev,2,k-1,r=>r*H);
+  RI=k-1;const n=prev.length*3;prev.forEach((b,j)=>{const a=Math.atan2(b[1],b[0]),w=TAU/prev.length;for(let q=0;q<3;q++)st(j+q===0?"ch3":"dc",b,pol((k-1)*H+H*(q===1?1:.82),a-w*(q-1)/3))});
+  T.push({lb:"Rnd "+k,c:n,t:"Ch 3 (counts as a dc), 2 dc in the same st, then 3 dc in each st around; sl st to the top of the ch-3. Three stitches where one fits makes the edge ruffle."});return{T,tip:"A ruffled edge is joined to its neighbours at the peaks only."}}},
+leaf:{n:"Leaf",col:"free",min:1,max:10,rot:1,make(k){const h=g.h,w=g.w,T=[];const C=Math.max(9,Math.round((2.4+k*1.05)/w)),e=Math.floor((k-1)/3),side=C-1;
+  let a=Math.max(1,Math.round(side*.13)),b=a,c=a,d=side-2*(a+b+c);while(d<1){if(c>1)c--;else if(b>1)b--;else a--;d=side-2*(a+b+c)}
+  const Lc=C*w,seq=[...rep("sc",a),...rep("hdc",b),...rep("dc",c),...rep("tr",d),...rep("dc",c),...rep("hdc",b),...rep("sc",a)];
+  RI=0;const chs=chLine([Lc/2,0],[-Lc/2,0],C+1);RI=1;seq.forEach((s,i)=>{const p=chs[i+1];st(s,p,[p[0],-KH[s]*h*.95])});
+  [-.7,0,.7].forEach(o=>st("sc",chs[C],[chs[C][0]+Math.cos(PI+o)*h,Math.sin(PI+o)*h]));seq.forEach((s,i)=>{const p=chs[C-1-i];st(s,p,[p[0],KH[s]*h*.95])});
+  T.push({lb:"Rnd 1",c:2*C+1,t:`Ch ${C+1}. Starting in the 2nd ch from the hook: sc in the next ${a} ch, hdc in the next ${b}, dc in the next ${c}, tr in the next ${d}, dc in the next ${c}, hdc in the next ${b}, sc in the next ${a}. Work 3 sc into the last ch to turn the tip. Now work along the other side of the chain: sc in the next ${a}, hdc in the next ${b}, dc in the next ${c}, tr in the next ${d}, dc in the next ${c}, hdc in the next ${b}, sc in the next ${a}; sl st to the first sc.`});
+  let Lh=Lc/2+h*.4,Wh=KH.tr*h*.95;for(let j=1;j<=e;j++){RI=1+j;const n=2*C+1+4*j;const A=sampleClosed(lensPts(Lh,Wh),n),B=sampleClosed(lensPts(Lh+h*.9,Wh+h*.9),n);A.forEach((p,i)=>st("sc",p,B[i]));Lh+=h*.9;Wh+=h*.9;
+    T.push({lb:"Rnd "+(1+j),c:n,t:"Ch 1, sc in each st around, working 3 sc in the middle st at each tip; sl st to the first sc."})}
+  return{T,tip:"Stitch heights rise to the middle of each side and fall again: that makes the leaf shape."}}},
+paisley:{n:"Paisley",col:"free",min:1,max:10,rot:1,make(k){const h=g.h,w=g.w,T=[];const C=Math.max(10,Math.round((2.6+k*1.1)/w)),e=Math.floor((k-1)/3),side=C-1;
+  let a=Math.max(1,Math.round(side*.2)),b=a,c=a,d=side-(a+b+c);while(d<1){if(c>1)c--;else if(b>1)b--;else a--;d=side-(a+b+c)}
+  const Lc=C*w,Tt=KH.tr*h,top=[...rep("sc",a),...rep("hdc",b),...rep("dc",c),...rep("tr",d)],bot=[...rep("dc",d),...rep("hdc",c),...rep("sc",a+b)];
+  RI=0;const chs=chLine([-Lc/2,0],[Lc/2,0],C+1);RI=1;top.forEach((s,i)=>{const p=chs[i+1];st(s,p,[p[0],-KH[s]*h*.95])});for(let i=0;i<7;i++){const th=-PI/2+PI*(i+.5)/7;st("tr",chs[C],[chs[C][0]+Math.cos(th)*Tt*.95,Math.sin(th)*Tt*.95])}
+  bot.forEach((s,i)=>{const p=chs[C-1-i];st(s,p,[p[0],KH[s]*h*.95])});[-.7,0,.7].forEach(o=>st("sc",chs[0],[chs[0][0]+Math.cos(PI+o)*h,Math.sin(PI+o)*h]));
+  T.push({lb:"Rnd 1",c:2*C+8,t:`Ch ${C+1}. Starting in the 2nd ch from the hook: sc in the next ${a} ch, hdc in the next ${b}, dc in the next ${c}, tr in the next ${d}. Work 7 tr into the last ch for the rounded head. Now along the other side of the chain: dc in the next ${d}, hdc in the next ${c}, sc in the next ${a+b}. Work 3 sc into the first ch for the tail; sl st to the first sc.`});
+  let Lh=Lc/2+Tt*.8,Wd=Tt*1.2;for(let j=1;j<=e;j++){RI=1+j;const n=2*C+8+9*j;const A=sampleClosed(tearPts(Lh,Wd),n),B=sampleClosed(tearPts(Lh+h*.9,Wd+h*.9),n);A.forEach((p,i)=>st("sc",p,B[i]));Lh+=h*.9;Wd+=h*.9;
+    T.push({lb:"Rnd "+(1+j),c:n,t:"Ch 1, sc in each st around, working 2 sc in each of the 7 head sts and 3 sc in the tail st; sl st to the first sc."})}
+  return{T,tip:"One side climbs from sc to tr; the fan of tr in the last chain rounds the head."}}},
+rose:{n:"Irish rose",col:"irish",min:1,max:3,rot:0,make(L){const T=[];roseLayers(L,T);return{T,tip:"Each new round of loops sits behind the petals before it, so the petals stand in tiers."}}},
+shamrock:{n:"Shamrock",col:"irish",min:1,max:7,rot:1,make(k){const h=g.h,w=g.w,T=[];const Lc=8+2*k,rl=Lc*w*.9/TAU,a=Math.max(2,Math.round(Lc*.15)),m=2*Lc-4*a,Sn=6+k;
+  const kinds=[...rep("sc",a),...rep("hdc",a),...rep("dc",m),...rep("hdc",a),...rep("sc",a)];
+  [-PI/2,-PI/2+TAU/3,-PI/2-TAU/3].forEach(la=>{RI=0;const c=pol(rl,la);for(let i=0;i<Lc;i++){const t=la+PI+TAU*(i+.5)/Lc;chp([c[0]+Math.cos(t)*rl,c[1]+Math.sin(t)*rl],t+PI/2)}
+    RI=1;kinds.forEach((s,i)=>{const t=la+PI+.35+(TAU-.7)*(i+.5)/kinds.length;const ht=KH[s]*h*.95;st(s,[c[0]+Math.cos(t)*rl,c[1]+Math.sin(t)*rl],[c[0]+Math.cos(t)*(rl+ht),c[1]+Math.sin(t)*(rl+ht)])})});
+  RI=0;const stem=chLine([0,h*.4],[0,h*.4+Sn*w],Sn);RI=1;stem.forEach(p=>st("sc",p,[p[0]+h*.9,p[1]]));
+  T.push({lb:"Base",c:null,t:`Ch ${Lc}, sl st into the 1st ch to make a loop. (Ch ${Lc}, sl st into the same ch) twice more. (3 loops, one for each leaf)`});
+  T.push({lb:"Rnd 1",c:3*kinds.length,t:`Into the first loop work ${a} sc, ${a} hdc, ${m} dc, ${a} hdc, ${a} sc. Repeat into each of the other 2 loops; sl st into the base.`});
+  T.push({lb:"Stem",c:null,t:`Ch ${Sn+1}, sc in the 2nd ch from the hook and in each ch back to the leaves (${Sn} sc); sl st into the base and fasten off.`});
+  return{T,tip:"In Irish crochet the leaves are often worked over a padding cord (2 to 4 strands laid along the loop) for a raised edge."}}},
+irishleaf:{n:"Ridged leaf",col:"irish",min:2,max:9,rot:1,make(k){const h=g.h,w=g.w,T=[];const C=Math.max(10,Math.round((3+k*.9)/w)),Lc=C*w;
+  RI=0;chLine([-Lc/2,0],[Lc/2,0],C+1);RI=1;let L=Lc/2,W=h;const A=sampleClosed(lensPts(L-.05,.05),2*C+1),B0=sampleClosed(lensPts(L,W),2*C+1);A.forEach((p,i)=>st("sc",p,B0[i]));
+  T.push({lb:"Row 1",c:2*C,t:`Ch ${C+1}. Sc in the 2nd ch from the hook and in each ch to the end (${C} sc), 3 sc in the last ch for the tip, then sc along the other side of the chain, stopping 3 ch before the end (${C-3} sc).`});
+  for(let r=2;r<=k;r++){RI=r-1;const n=2*C+1-(r-1);const prev=lensPts(L,W);L+=h*.25;W+=h*.95;const keep=Math.max(.6,1-.06*(r-1)),pa=sampleClosed(prev,Math.round(n/keep)),pb=sampleClosed(lensPts(L,W),Math.round(n/keep));pa.slice(0,n).forEach((p,i)=>st("sc",p,pb[i]));
+    T.push({lb:"Row "+r,c:null,t:"Ch 1, turn. Working in the back loop only: sc in each st up to the middle st of the tip, 3 sc in that st, then sc down the other side, stopping 3 sts before the end of the row below."})}
+  return{T,tip:"The back loop makes the ridges, and stopping 3 short each row makes the notched edge."}}},
+ring:{n:"Padded ring",col:"irish",min:1,max:6,rot:0,make(k){const h=g.h,w=g.w,T=[];const D=.6+.3*k,r0=D/2,n=Math.max(8,Math.round(PI*(D+h)/w));RI=0;ringSym(r0);
+  RI=1;const tops=[...Array(n)].map((_,i)=>{const a=-PI/2-TAU*(i+.5)/n;return st("sc",pol(r0,a),pol(r0+h,a))});
+  T.push({lb:"Ring",c:null,t:`Wind the yarn 10 to 15 times round a pen or dowel about ${f1(D)} cm across and slide it off: this is the padding ring.`});
+  T.push({lb:"Rnd 1",c:n,t:`Join the yarn into the ring with a sl st and work ${n} sc over it, covering it completely; sl st to the first sc.`});
+  if(k>=3){RI=2;const pn=Math.floor(n/3);tops.forEach((t,i)=>{if(i%3===2)pic(pol(r0+h*1.6,Math.atan2(t[1],t[0])))});T.push({lb:"Rnd 2",c:n,t:`Ch 1, (sc in the next 3 sts, ch 3, sl st into the sc just made: a picot) ${pn} times${n%3?`, sc in the last ${n%3}`:""}; sl st to the first sc.`})}
+  return{T,tip:"Rings are the small fillers of Irish crochet: tuck them into spaces between bigger motifs."}}}
+};
+const TYPES=Object.keys(GEN),COLS={basic:"Basic shapes",free:"Freeform",irish:"Irish lace"};
+
+/* ===== symbols ===== */
+const F3=v=>v.toFixed(2);
+function glyph(p,cw){if(p.k==="ring")return`M${F3(p.x-p.r)} ${F3(p.y)}a${F3(p.r)} ${F3(p.r)} 0 1 0 ${F3(2*p.r)} 0a${F3(p.r)} ${F3(p.r)} 0 1 0 ${F3(-2*p.r)} 0`;
+  if(p.k==="ch"){const ux=Math.cos(p.a),uy=Math.sin(p.a),r=cw*.8,q=cw*.42;return`M${F3(p.x-ux*r)} ${F3(p.y-uy*r)}Q${F3(p.x-uy*q)} ${F3(p.y+ux*q)} ${F3(p.x+ux*r)} ${F3(p.y+uy*r)}Q${F3(p.x+uy*q)} ${F3(p.y-ux*q)} ${F3(p.x-ux*r)} ${F3(p.y-uy*r)}`}
+  if(p.k==="picot"){const r=cw*.5;return`M${F3(p.x-r)} ${F3(p.y)}a${F3(r)} ${F3(r)} 0 1 0 ${F3(2*r)} 0a${F3(r)} ${F3(r)} 0 1 0 ${F3(-2*r)} 0`}
+  const dx=p.tx-p.bx,dy=p.ty-p.by,l=Math.hypot(dx,dy)||1e-6,ux=dx/l,uy=dy/l,px=-uy,py=ux;const at=(t,s)=>[p.bx+ux*l*t+px*s,p.by+uy*l*t+py*s];
+  const L=(a,b)=>`M${F3(a[0])} ${F3(a[1])}L${F3(b[0])} ${F3(b[1])}`;const stem=()=>L(at(.05,0),at(1,0)),bar=()=>L(at(1,-cw),at(1,cw)),sl=t=>L(at(t-.08,-cw*.7),at(t+.08,cw*.7));
+  switch(p.k){case"sc":{const s=Math.min(l*.34,cw*.9),c=at(.55,0);return L([c[0]+(ux+px)*s*.7,c[1]+(uy+py)*s*.7],[c[0]-(ux+px)*s*.7,c[1]-(uy+py)*s*.7])+L([c[0]+(ux-px)*s*.7,c[1]+(uy-py)*s*.7],[c[0]-(ux-px)*s*.7,c[1]-(uy-py)*s*.7])}
+    case"hdc":return stem()+bar();case"dc":return stem()+bar()+sl(.5);case"tr":return stem()+bar()+sl(.4)+sl(.62);
+    case"pc":{const a=at(.06,0),b=at(.9,0),c1=at(.5,cw*1.2),c2=at(.5,-cw*1.2);return`M${F3(a[0])} ${F3(a[1])}Q${F3(c1[0])} ${F3(c1[1])} ${F3(b[0])} ${F3(b[1])}Q${F3(c2[0])} ${F3(c2[1])} ${F3(a[0])} ${F3(a[1])}`+L(at(.9,0),at(1,0))+bar()}
+    case"bul":{let d=L(at(.05,0),at(.14,0));for(let i=0;i<6;i++){const q=at(.18+i*.12,(i%2?-1:1)*cw*.7);d+=`L${F3(q[0])} ${F3(q[1])}`}const e=at(1,0);return d+`L${F3(e[0])} ${F3(e[1])}`+bar()}
+    case"ch3":{let d="";for(let i=0;i<3;i++){const c=at((i+.5)/3,0),r=Math.min(cw*.6,l/6.4),q=cw*.42;d+=`M${F3(c[0]-ux*r)} ${F3(c[1]-uy*r)}Q${F3(c[0]+px*q)} ${F3(c[1]+py*q)} ${F3(c[0]+ux*r)} ${F3(c[1]+uy*r)}Q${F3(c[0]-px*q)} ${F3(c[1]-py*q)} ${F3(c[0]-ux*r)} ${F3(c[1]-uy*r)}`}return d}
+    case"sl":{const c=at(.6,0),r=cw*.3;return`M${F3(c[0]-r)} ${F3(c[1])}a${F3(r)} ${F3(r)} 0 1 0 ${F3(2*r)} 0a${F3(r)} ${F3(r)} 0 1 0 ${F3(-2*r)} 0`}}return""}
+const thickOf=p=>p.k==="ring"||p.k==="picot"?"":p.k==="ch"?`M${F3(p.x-Math.cos(p.a)*g.w*.4)} ${F3(p.y-Math.sin(p.a)*g.w*.4)}L${F3(p.x+Math.cos(p.a)*g.w*.4)} ${F3(p.y+Math.sin(p.a)*g.w*.4)}`:`M${F3(p.bx)} ${F3(p.by)}L${F3(p.tx)} ${F3(p.ty)}`;
+const KEY={ring:"magic ring, or a ring of chain",ch:"chain",ch3:"ch 3 that counts as a dc",sl:"slip stitch",sc:"single crochet",hdc:"half double crochet",dc:"double crochet",tr:"treble",pc:"5-dc popcorn",bul:"bullion st (yarn over 7 times)",picot:"picot: ch 3, sl st back into the first ch"};
+
+/* ===== motif cache: stitches, outline, edge nodes ===== */
+function hull(P){const NB=72,r=new Array(NB).fill(0),pts=[];P.forEach(p=>{if(p.k==="ring")return;if(p.k==="ch"||p.k==="picot")pts.push([p.x,p.y]);else pts.push([p.tx,p.ty],[p.bx,p.by])});
+  pts.forEach(([x,y])=>{const d=Math.hypot(x,y),a=Math.atan2(y,x),i0=Math.round(a/TAU*NB-.5);for(let k=-2;k<=2;k++){const i=((i0+k)%NB+NB)%NB,ca=(i+.5)/NB*TAU,da=Math.abs(((a-ca+PI)%TAU+TAU)%TAU-PI);r[i]=Math.max(r[i],d*Math.cos(da*1.5))}});
+  const out=r.map((v,i)=>pol(v+g.w*.3,(i+.5)/NB*TAU));let E=[];
+  P.forEach(p=>{if(p.k==="ring"||p.k==="sl"||p.k==="picot")return;const q=p.k==="ch"?[p.x,p.y]:[p.tx,p.ty],d=Math.hypot(q[0],q[1]),a=((Math.atan2(q[1],q[0])%TAU)+TAU)%TAU,i=Math.floor(a/TAU*NB)%NB;if(d>=r[i]*.9-.05&&d>g.h*.6)E.push({q,a})});
+  E.sort((x,y)=>y.a-x.a);const edge=[];E.forEach(e=>{if(!edge.length||dist(edge[edge.length-1],e.q)>g.w*.55)edge.push(e.q)});if(edge.length>2&&dist(edge[0],edge[edge.length-1])<g.w*.55)edge.pop();return{out,edge}}
+const GC=new Map();let gk="";
+function G(t,k){const key=t+"|"+k+"|"+gk;let o=GC.get(key);if(!o){P=[];RI=0;o=GEN[t].make(k);o.P=P;Object.assign(o,hull(P));o.R=Math.max(...o.out.map(p=>Math.hypot(p[0],p[1])));o.nR=Math.max(...P.map(p=>p.ri))+1;
+  const cw=g.w*.4;o.thick=P.map(thickOf).join("");o.sym=P.map(p=>glyph(p,cw)).join("");o.id="mk"+GC.size;GC.set(key,o)}return o}
+
+/* ===== geometry ===== */
+function pip(V,x,y){let c=false;for(let i=0,j=V.length-1;i<V.length;j=i++){const[xi,yi]=V[i],[xj,yj]=V[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c}
+function edgeD(V,x,y){let d=1e9;for(let i=0,j=V.length-1;i<V.length;j=i++){const ax=V[j][0],ay=V[j][1],dx=V[i][0]-ax,dy=V[i][1]-ay;let t=((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy||1);t=t<0?0:t>1?1:t;const ex=ax+t*dx-x,ey=ay+t*dy-y,q=ex*ex+ey*ey;if(q<d)d=q}return Math.sqrt(d)}
+const sd=(V,x,y)=>pip(V,x,y)?-edgeD(V,x,y):edgeD(V,x,y);
+function polyArea(V){let a=0;for(let i=0,j=V.length-1;i<V.length;j=i++)a+=(V[j][0]+V[i][0])*(V[j][1]-V[i][1]);return Math.abs(a/2)}
+const bbNear=(a,b,d)=>!(a[0]>b[2]+d||b[0]>a[2]+d||a[1]>b[3]+d||b[1]>a[3]+d);
+const hid=(o,k,v)=>Object.defineProperty(o,k,{value:v,writable:true,configurable:true,enumerable:false});
+function wout(m){const key=m.t+"|"+m.k+"|"+m.x+"|"+m.y+"|"+m.rot+"|"+gk;if(m._k===key)return m._o;const gg=G(m.t,m.k),c=Math.cos(m.rot*PI/180),s=Math.sin(m.rot*PI/180),W=([x,y])=>[m.x+x*c-y*s,m.y+x*s+y*c];
+  const o=gg.out.map(W);let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;o.forEach(([x,y])=>{if(x<x0)x0=x;if(y<y0)y0=y;if(x>x1)x1=x;if(y>y1)y1=y});
+  const E=gg.edge.map(W),n=E.length,e=E.map((p,i)=>{const a=E[(i+n-1)%n],b=E[(i+1)%n];let nx=-(b[1]-a[1]),ny=b[0]-a[0];const L=Math.hypot(nx,ny)||1;nx/=L;ny/=L;if(nx*(p[0]-m.x)+ny*(p[1]-m.y)<0){nx=-nx;ny=-ny}return{p,n:[nx,ny]}});
+  hid(m,"_o",o);hid(m,"_bb",[x0,y0,x1,y1]);hid(m,"_e",e);hid(m,"_k",key);return o}
+function hits(A,B,bb,mg){for(const p of A){if(p[0]<bb[0]-mg-.06||p[0]>bb[2]+mg+.06||p[1]<bb[1]-mg-.06||p[1]>bb[3]+mg+.06)continue;if(pip(B,p[0],p[1])||edgeD(B,p[0],p[1])<.05+mg)return true}return false}
+
+/* ===== templates: built from your own measurements (cm, lying flat) ===== */
+const D=(k,l,d)=>({k,l,d});
+const arm=(AD,AI,dr)=>[0,1,2,3,4,5].map(i=>{const t=i/5;return[2*t*(1-t)*AI+t*t*AI,(1-t)*(1-t)*AD+2*t*(1-t)*AD+t*t*dr]});
+const rect=d=>[[0,0],[d.w,0],[d.w,d.h],[0,d.h]],circ=d=>Array.from({length:96},(_,i)=>[d.d/2+d.d/2*Math.cos(TAU*i/96),d.d/2+d.d/2*Math.sin(TAU*i/96)]);
+function body(d){const dr=Math.min(2.5,d.ad*.15),xs=Math.min(d.ai+d.sw,d.w/2-2),nw=d.w-2*xs,L=arm(d.ad,d.ai,dr),o=[[0,d.l],...L,[xs,0]];for(let i=1;i<12;i++){const th=PI*i/12;o.push([d.w/2-nw/2*Math.cos(th),d.nd*Math.sin(th)])}o.push([d.w-xs,0],...L.map(([x,y])=>[d.w-x,y]).reverse(),[d.w,d.l]);return o}
+function halfFront(d){const dr=Math.min(2.5,d.ad*.15);return[[0,d.l],...arm(d.ad,d.ai,dr),[Math.min(d.ai+d.sw,d.w-1),0],[d.w,d.vd],[d.w,d.l]]}
+const WP=[D("w","Width across the chest",46),D("l","Length, shoulder to hem",52),D("ad","Armhole depth",20),D("ai","Armhole cut-in",4.5),D("sw","Shoulder width",9)];
+const TPL={
+"Bag front":{grp:"home",p:[D("w","Width",30),D("h","Height",34)],f:rect},
+"Cushion":{grp:"home",p:[D("w","Width",40),D("h","Height",40)],f:rect},
+"Scarf or cowl band":{grp:"home",p:[D("w","Width",60),D("h","Height",22)],f:rect},
+"Wall hanging":{grp:"home",p:[D("w","Width",45),D("h","Height",70)],f:rect},
+"Tote with a rounded base":{grp:"home",p:[D("w","Width",36),D("h","Height",40),D("r","Corner radius",7)],f:d=>{const r=Math.min(d.r,d.w/2,d.h/2),o=[[0,0],[d.w,0]];for(let i=0;i<=6;i++){const a=PI/2*i/6;o.push([d.w-r+Math.cos(a)*r,d.h-r+Math.sin(a)*r])}for(let i=0;i<=6;i++){const a=PI/2+PI/2*i/6;o.push([r+Math.cos(a)*r,d.h-r+Math.sin(a)*r])}return o}},
+"Circle (cushion, mandala, beret crown)":{grp:"home",p:[D("d","Diameter",36)],f:circ},
+"Shawl triangle":{grp:"wear",p:[D("w","Wingspan",120),D("h","Depth at the centre",60)],f:d=>[[0,0],[d.w,0],[d.w/2,d.h]]},
+"Top or vest: front":{grp:"wear",p:[...WP,D("nd","Neck depth",9)],f:body},
+"Top or vest: back":{grp:"wear",p:[...WP,D("nd","Neck depth",2.5)],f:body},
+"Cardigan or waistcoat: half front":{grp:"wear",p:[D("w","Width, side seam to front edge",25),D("l","Length, shoulder to hem",56),D("ad","Armhole depth",21),D("ai","Armhole cut-in",4.5),D("sw","Shoulder width",9),D("vd","V-neck depth",26)],f:halfFront},
+"Sleeve":{grp:"wear",p:[D("tw","Width at the upper arm",36),D("cw","Width at the cuff",22),D("l","Length, underarm to cuff",44),D("ch","Sleeve cap height",12)],f:d=>[...Array.from({length:21},(_,i)=>{const x=d.tw*i/20;return[x,d.ch*(1-Math.pow(Math.sin(PI*x/d.tw),1.4))]}),[(d.tw+d.cw)/2,d.ch+d.l],[(d.tw-d.cw)/2,d.ch+d.l]]},
+"Skirt panel (trapezium)":{grp:"wear",p:[D("t","Top width",38),D("b","Bottom width",58),D("h","Height",56)],f:d=>{const W=Math.max(d.t,d.b);return[[(W-d.t)/2,0],[(W+d.t)/2,0],[(W+d.b)/2,d.h],[(W-d.b)/2,d.h]]}},
+"Poncho panel":{grp:"wear",p:[D("w","Width",50),D("h","Length",70)],f:rect},
+"Collar":{grp:"wear",p:[D("n","Neck opening, across",28),D("dp","Collar depth",12)],f:d=>{const ri=d.n/2,ro=ri+d.dp;return[...Array.from({length:25},(_,i)=>{const a=PI+PI*i/24;return[ro+ro*Math.cos(a),ro+ro*Math.sin(a)]}),...Array.from({length:25},(_,i)=>{const a=TAU-PI*i/24;return[ro+ri*Math.cos(a),ro+ri*Math.sin(a)]})]}}
+};
+let TP=[],TW=30,TH=34;
+function dimsOf(n){const t=TPL[n],d={};t.p.forEach(p=>{const v=S.dims[n]&&+S.dims[n][p.k];d[p.k]=v>0?v:p.d});return d}
+function setTpl(){let v=TPL[S.tpl].f(dimsOf(S.tpl));const x0=Math.min(...v.map(p=>p[0])),y0=Math.min(...v.map(p=>p[1]));TP=v.map(([x,y])=>[x-x0,y-y0]);TW=Math.max(...TP.map(p=>p[0]));TH=Math.max(...TP.map(p=>p[1]))}
+const inTpl=o=>o.every(p=>pip(TP,p[0],p[1]));
+
+/* ===== state ===== */
+const PALS={"Moss and rust":["#4f6b3a","#8a9a5b","#c2a878","#b5532c","#e8dcc0"],"Greens":["#2f5a34","#4f7f45","#7aa457","#a9c17a","#dfe8c4"],"Sea glass":["#2a6478","#3e8e9a","#9cc9c2","#e6e1cf","#c9a66b"],"Berry":["#7a2a50","#9b2c5a","#d36b8c","#f2c4ce","#6a5a8a"],"Undyed":["#efe6d2","#d9c9a8","#a8957a","#8a765c","#f7f1e3"],"Irish linen":["#f4efe3","#e6dcc6","#cdbf9f","#b8a98a","#fbf8f0"],"Signal":["#6b6b68","#141414","#9a9a95","#FF4F1F","#c9c9c4"],"Custom":["#2d6a8b","#c8553d","#f2d0a4","#588b8b","#ffd5c2"]};
+let S={tpl:"Bag front",dims:{},seed:"fern-tide-271",pal:"Greens",types:["circle","half","granny","solid","spiral","popcorn","leaf"],sp:7,maxD:11,den:100,yarn:"DK · 4 mm",sts:18,rows:20,gpa:9,join:"free",fillCol:4};
+let items=[],MESH=null,GRID=null,sel=-1,UID=0,Z=1;const locked=new Set();const hist=[];
+const view={st:true,nums:true,ord:true,nodes:true};
+const isF=j=>j.startsWith("free"),irish=()=>!isF(S.join);const MN={picot:"Picot mesh",clones:"Clones knot mesh",net:"Chain-loop net",filet:"Filet mesh",wild:"Freeform irregular net"},FN={"":"Plain graded rows",open:"Open rows",granny:"Granny cluster rows",pop:"Popcorn rows"};const fillOf=m=>S.join==="free-mix"?["","open","granny","pop"][m.id%4]:S.join.slice(5);
+function setG(){g={w:10/S.sts,h:10/S.rows,gpa:S.gpa};gk=g.w.toFixed(4)+"|"+g.h.toFixed(4)}
+const snap=()=>JSON.stringify({S,cust:PALS.Custom,items:items.map(m=>({id:m.id,t:m.t,x:m.x,y:m.y,k:m.k,rot:m.rot,col:m.col,cap:m.cap})),locked:[...locked]});
+function restore(o){S=Object.assign({},S,o.S);if(!TPL[S.tpl])S.tpl="Bag front";S.types=S.types.filter(t=>GEN[t]);if(!S.types.length)S.types=["circle"];if(o.cust)PALS.Custom=o.cust;setG();items=(o.items||[]).filter(m=>GEN[m.t]);UID=Math.max(0,...items.map(m=>m.id));locked.clear();(o.locked||[]).forEach(x=>locked.add(x));sel=-1;derive();render()}
+const save=()=>{hist.push(snap());if(hist.length>40)hist.shift()};
+const margin=()=>irish()?2.1*g.w*1.25:0;
+
+/* ===== layout ===== */
+function fits(m){const o=wout(m);if(!inTpl(o))return false;const bb=m._bb,mg=margin();for(const q of items){if(q===m)continue;wout(q);if(!bbNear(bb,q._bb,mg+.1))continue;if(hits(o,q._o,q._bb,mg)||hits(q._o,o,bb,mg))return false}return true}
+function grow(list,R){let ch=true,it=0;while(ch&&it<30){ch=false;it++;const L=list.slice();for(let i=L.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[L[i],L[j]]=[L[j],L[i]]}
+  for(const m of L){if(m.k>=GEN[m.t].max)continue;m.k++;if(2*G(m.t,m.k).R>m.cap||!fits(m))m.k--;else ch=true}}}
+function layout(){setG();setTpl();const R=rng(S.seed+"|"+S.tpl+"|"+JSON.stringify(dimsOf(S.tpl))+"|"+S.types.join()+"|"+S.sp+"|"+S.maxD+"|"+S.join);
+  items=items.filter(m=>locked.has(m.id)&&inTpl(wout(m)));const pick=()=>S.types[Math.floor(R()*S.types.length)];
+  const mk=(x,y)=>{const t=pick();return{id:++UID,t,x:+x.toFixed(2),y:+y.toFixed(2),k:GEN[t].min,rot:GEN[t].rot?Math.floor(R()*24)*15:0,cap:S.maxD*(S.den<100?Math.sqrt(1/(S.den/100)):1)*(.72+.28*R()),col:0}};
+  const dk=1/Math.sqrt(S.den/100),seeds=[],sp=S.sp*dk+margin();for(let i=0;i<5000&&seeds.length<500;i++){const x=R()*TW,y=R()*TH;if(!pip(TP,x,y))continue;const rr=sp*(.35+.35*R());if(seeds.some(s=>Math.hypot(s.x-x,s.y-y)<rr+s.rr))continue;if(items.some(q=>pip(wout(q),x,y)))continue;seeds.push({x,y,rr})}
+  const fresh=[];seeds.forEach(s=>{const m=mk(s.x,s.y);if(fits(m)){items.push(m);fresh.push(m)}});grow(fresh,R);
+  for(let pass=0;pass<(irish()?2:4);pass++){for(let i=0;i<450;i++){const x=R()*TW,y=R()*TH;if(!pip(TP,x,y))continue;if(items.some(q=>{wout(q);return x>=q._bb[0]&&x<=q._bb[2]&&y>=q._bb[1]&&y<=q._bb[3]&&pip(q._o,x,y)}))continue;
+    const m=mk(x,y);m.cap=Math.min(m.cap,S.maxD*dk*.7);if(!fits(m))continue;items.push(m);grow([m],R);if(2*G(m.t,m.k).R<2.6*dk*dk)items.pop();else fresh.push(m)}}
+  grow(fresh,R);const pal=PALS[S.pal],cnt=new Array(pal.length).fill(0);items.forEach(m=>{if(!locked.has(m.id))m.col=-1});
+  items.forEach(m=>{if(m.col>=0){cnt[m.col]++;return}const Rm=G(m.t,m.k).R;const used=new Set(items.filter(o=>o!==m&&o.col>=0&&Math.hypot(o.x-m.x,o.y-m.y)<Rm+G(o.t,o.k).R+1.5).map(o=>o.col));let best=-1;
+    for(let c=0;c<pal.length;c++){if(c===S.fillCol||used.has(c))continue;if(best<0||cnt[c]<cnt[best]||(cnt[c]===cnt[best]&&R()<.5))best=c}if(best<0)best=(S.fillCol+1)%pal.length;m.col=best;cnt[best]++});
+  sel=-1;derive()}
+
+/* ===== derive: making order, ownership grid, fill rows or mesh ===== */
+function derive(){setG();setTpl();const n=items.length;items.forEach(m=>{wout(m);m.over=false;m.halo=[];m.direct=[]});
+  for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const A=items[i],B=items[j];if(bbNear(A._bb,B._bb,0)&&(hits(A._o,B._o,B._bb,-.3)||hits(B._o,A._o,A._bb,-.3)))A.over=B.over=true}
+  if(n){const Rr=items.map(m=>G(m.t,m.k).R);let s0=0;items.forEach((m,i)=>{if(m.x+(TH-m.y)<items[s0].x+(TH-items[s0].y))s0=i});const done=new Set([s0]),ord=[s0];
+    while(ord.length<n){let best=-1,bs=1e9;const L=items[ord[ord.length-1]],S0=items[s0];for(let o=0;o<n;o++){if(done.has(o))continue;let gp=1e9;for(const p of ord){const d=Math.hypot(items[o].x-items[p].x,items[o].y-items[p].y)-Rr[o]-Rr[p];if(d<gp)gp=d}
+      const sc=Math.max(0,gp)*4+Math.hypot(items[o].x-L.x,items[o].y-L.y)+Math.hypot(items[o].x-S0.x,items[o].y-S0.y)*.25;if(sc<bs){bs=sc;best=o}}done.add(best);ord.push(best)}
+    const sm=items[sel];items=ord.map(i=>items[i]);sel=sm?items.indexOf(sm):-1}
+  items.forEach((m,i)=>m.no=i+1);
+  const cs=Math.max(TW,TH)>90?.35:.25,nx=Math.ceil(TW/cs)+1,ny=Math.ceil(TH/cs)+1,N=nx*ny,d1=new Float32Array(N).fill(1e9),own=new Int16Array(N).fill(-1);
+  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++)if(!pip(TP,(i+.5)*cs,(j+.5)*cs))own[j*nx+i]=-2;
+  items.forEach((m,mi)=>{const bb=m._bb,ex=items.length>45?5:items.length>18?10:40,i0=Math.max(0,Math.floor((bb[0]-ex)/cs)),i1=Math.min(nx-1,Math.ceil((bb[2]+ex)/cs)),j0=Math.max(0,Math.floor((bb[1]-ex)/cs)),j1=Math.min(ny-1,Math.ceil((bb[3]+ex)/cs));
+    for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const c=j*nx+i;if(own[c]===-2)continue;const d=sd(m._o,(i+.5)*cs,(j+.5)*cs);if(d<d1[c]){d1[c]=d;own[c]=mi}}});
+  GRID={nx,ny,cs,own,d1};MESH=null;if(irish())mesh();else halos()}
+const cellAt=(x,y)=>{const{nx,ny,cs}=GRID,i=Math.floor(x/cs),j=Math.floor(y/cs);return i<0||j<0||i>=nx||j>=ny?-1:j*nx+i};
+const kindOf=h=>{const r=h/g.h;return r<1.25?"sc":r<1.8?"hdc":r<2.45?"dc":"tr"};
+// freeform: each piece is extended with graded rows worked onto its own edge until it meets its neighbours, and is joined to them there
+function halos(){const{own,cs}=GRID,minH=.5*g.h,TRH=KH.tr*g.h*1.05,DCH=DC(),stp=cs*.5;
+  items.forEach((m,mi)=>{const march=(p,d)=>{let t=0,hit=-1;while(t<20){const c=cellAt(p[0]+d[0]*(t+stp),p[1]+d[1]*(t+stp)),o=c<0?-2:own[c];if(o!==mi){hit=o;break}t+=stp}return[t,hit]};
+    const H=[],byTop=new Map(),fst=fillOf(m);let run=0,gB=null,fronts=[{pts:m._e.map(e=>e.p),closed:true}];
+    for(let row=0;row<18&&fronts.length;row++){const next=[];
+      fronts.forEach(F=>{const pts=F.pts,n=pts.length;if(!n)return;const seg=F.closed?n:n-1,cum=[0];for(let i=0;i<seg;i++)cum.push(cum[i]+dist(pts[i],pts[(i+1)%n]));const L=cum[seg];
+        const pass=cnt=>{const o=[];for(let q=0;q<cnt;q++){const sa=n===1?0:F.closed?q/cnt*L:cnt===1?L/2:q/(cnt-1)*L;let i=0;while(i<seg-1&&cum[i+1]<sa)i++;const A=pts[i],B=pts[(i+1)%n],f=n===1?0:(sa-cum[i])/((cum[i+1]-cum[i])||1),p=lerp(A,B,f);
+            let tx=B[0]-A[0],ty=B[1]-A[1];if(n===1){tx=-(A[1]-m.y);ty=A[0]-m.x}const tl=Math.hypot(tx,ty)||1;let ux=-ty/tl,uy=tx/tl;if(ux*(p[0]-m.x)+uy*(p[1]-m.y)<0){ux=-ux;uy=-uy}
+            const[t,hit]=march(p,[ux,uy]),hgt=t<minH?0:t<=TRH?t:DCH;o.push({base:f<.5?A:B,t,hit,hgt,top:[p[0]+ux*hgt,p[1]+uy*hgt]})}return o};
+        // one stitch per stitch-width, measured along the tops, so the row closes up with no wedges; extra stitches share a base (increases)
+        let cnt=n===1?1:F.closed?Math.max(3,Math.round(L/g.w)):Math.max(2,Math.round(L/g.w)+1),S0=pass(cnt);
+        if(n>1){let Lt=0,k=0;for(let q=0;q<S0.length-(F.closed?0:1);q++){const a=S0[q],b=S0[(q+1)%S0.length];if(a.hgt&&b.hgt){Lt+=dist(a.top,b.top);k++}}if(k>1){const c2=Math.round(cnt*(Lt/k)/g.w);if(c2!==cnt&&c2>=2&&c2<cnt*2.5){cnt=c2;S0=pass(cnt)}}}
+        const res=[];let gap=true;
+        S0.forEach((x,q)=>{const{base,t,hit,hgt,top}=x;
+          if(!hgt){gap=true;res.push(null);if(hit>=0){if(row===0){const d=m.direct;if(!d.length||d[d.length-1].p!==base)d.push({p:base,hit})}else{const s0=byTop.get(base);if(s0&&!s0.fin){s0.fin=true;s0.hit=hit}}}return}
+          if(gap){run++;gap=false;gB=null}const sx={k:kindOf(hgt),b:base,t:top,row,run,hgt,fin:t<=TRH,hit};
+          if(fst==="open"&&q%2&&cnt>2)sx.k="sp";else if(fst==="pop"&&q%2&&hgt>g.h*1.7)sx.k="pc";else if(fst==="granny"&&hgt>g.h*1.2){if(q%3===0||!gB)gB=base;sx.b=gB;sx.k=hgt>g.h*2.45?"tr":"dc"}
+          H.push(sx);byTop.set(top,sx);res.push(sx.fin?null:top)});
+        if(F.closed&&res.every(Boolean)){next.push({pts:res,closed:true});return}
+        if(F.closed){const z=res.findIndex(x=>!x);res.push(...res.splice(0,z+1))}
+        let cur=[];res.forEach(x=>{if(x)cur.push(x);else if(cur.length){next.push({pts:cur,closed:false});cur=[]}});if(cur.length)next.push({pts:cur,closed:false})});
+      fronts=next}
+    m.halo=H})}
+// Irish lace: one net of picot loops across the whole piece, bent by a gentle warp and fixed into the motifs' own edge stitches
+function mesh(){const{own,d1}=GRID,kd=S.join,sq=kd==="filet",lw=sq?3*g.w:3.8*g.w,rh=sq?DC():2.1*g.w,R=rng(S.seed+"|mesh"),ph=[R()*TAU,R()*TAU,R()*TAU,R()*TAU];
+  const hsh=(i,j,k)=>{const v=Math.sin(i*127.1+j*311.7+k*74.7+ph[0])*43758.5453;return v-Math.floor(v)-.5};
+  const warp=sq?(x,y)=>[x+lw*.35,y+rh*.4]:kd==="wild"?(x,y,i,j)=>[x+lw*.7*hsh(i,j,1),y+rh*.8*hsh(i,j,2)]:(x,y)=>[x+.32*lw*Math.sin(y/6.5+ph[0])+.16*lw*Math.sin(x/4.3+ph[1]),y+.34*rh*Math.sin(x/7.5+ph[2])+.2*rh*Math.sin(y/5+ph[3])];
+  const stat=p=>{const c=cellAt(p[0],p[1]);if(c<0||own[c]===-2)return{out:1};if(d1[c]<.35&&own[c]>=0)return{m:items[own[c]]};return{ok:1}};
+  const J=Math.ceil(TH/rh)+2,I=Math.ceil(TW/lw)+3,node=(i,j)=>warp((i+(sq?0:(j&1)/2))*lw,j*rh,i,j),arcs=[],seen=new Set(),nodes=[],rows=[];
+  const anchor=(m,A)=>{let b=null,bd=1e9;m._e.forEach(e=>{const d=dist(e.p,A);if(d<bd){bd=d;b=e.p}});return b};
+  const edgeHit=(A,B)=>{let lo=0,hi=1;for(let k=0;k<12;k++){const md=(lo+hi)/2;if(stat(lerp(A,B,md)).out)hi=md;else lo=md}return lerp(A,B,lo)};
+  const add=(a,b,j,an,ty)=>{if(!b)return;const L=dist(a,b);if(L<.3*Math.min(lw,rh*1.4)||L>1.9*lw)return;const key=[a,b].map(p=>p.map(v=>Math.round(v*4)).join(",")).join("|");if(seen.has(key))return;seen.add(key);arcs.push({a,b,j,an,L,ty,bg:kd==="wild"?.08+.3*Math.abs(hsh(a[0],b[1],3)):.2});const r=rows[j]||(rows[j]={n:0,an:new Map(),ev:[]});r.n++;r.ev.push({x:(a[0]+b[0])/2,y:(a[1]+b[1])/2,an});if(an)r.an.set(an,(r.an.get(an)||0)+1)};
+  for(let j=-2;j<J;j++)for(let i=-3;i<I;i++){const A=node(i,j),sa=stat(A);if(sa.ok)nodes.push(A);
+    (sq?[[i+1,j,"ch"],[i,j+1,"dc"]]:[[i-1+(j&1),j+1],[i+(j&1),j+1]]).forEach(([i2,j2,ty])=>{const B=node(i2,j2),sb=stat(B);const jj=Math.max(0,j2);
+      if(sa.ok&&sb.ok){const sm=stat(lerp(A,B,.5));if(sm.m){add(A,anchor(sm.m,A),jj,sm.m,ty);add(B,anchor(sm.m,B),jj,sm.m,ty)}else add(A,B,jj,null,ty)}
+      else if(sa.ok&&sb.m)add(A,anchor(sb.m,A),jj,sb.m,ty);else if(sb.ok&&sa.m)add(B,anchor(sa.m,B),jj,sa.m,ty);
+      else if(sa.ok&&sb.out)add(A,edgeHit(A,B),jj,"e",ty);else if(sb.ok&&sa.out)add(B,edgeHit(B,A),jj,"e",ty)})}
+  MESH={arcs,nodes,rows:rows.filter(Boolean),lw,rh}}
+
+/* ===== written instructions ===== */
+const clock=(m,p)=>Math.round(((Math.atan2(p[0]-m.x,-(p[1]-m.y))*180/PI+360)%360)/30)%12||12;
+const seqTxt=ks=>{const o=[];ks.forEach(k=>{if(o.length&&o[o.length-1][0]===k)o[o.length-1][1]++;else o.push([k,1])});return o.map(([k,n])=>k==="sp"?"ch 1 and skip 1":k==="pc"?(n>1?n+" popcorns":"popcorn"):n>1?`${n} ${k}`:k).join(", ")};
+const JOIN="take the hook out of the loop, put it through the top of the stitch you are joining to, pick the loop up again and pull it through, then carry on";
+function nbs(m){const mi=items.indexOf(m),e=new Map(),l=new Set();const add=(hit,p)=>{if(hit<0)return;if(hit<mi){const o=e.get(hit)||{n:0,x:0,y:0};o.n++;o.x+=p[0];o.y+=p[1];e.set(hit,o)}else l.add(hit)};
+  m.direct.forEach(d=>add(d.hit,d.p));m.halo.forEach(s=>{if(s.fin)add(s.hit,s.t)});return{e,l}}
+function patHTML(m){const gg=G(m.t,m.k),{e,l}=nbs(m);let s=`<ol class="rnds">`;gg.T.forEach(r=>{s+=`<li><b>${r.lb}</b> ${esc(r.t)}${r.c!=null?` <span class="ct">(${r.c} sts)</span>`:""}</li>`});s+=`</ol>`;
+  if(irish())s+=`<div class="jn"><p>Fasten off and weave in the ends. Tack the motif face down on the template where the map shows it. The mesh is worked last and fixes into the stitches marked with orange nodes.</p></div>`;
+  else{const dj=new Map();m.direct.forEach(d=>{if(d.hit<items.indexOf(m)){const o=dj.get(d.hit)||[];o.push(d.p);dj.set(d.hit,o)}});
+    if(dj.size)s+=`<div class="jn"><p><b>Join on the last round.</b> Pin the piece on the template first. Where it touches a piece already made, join as you work: ${JOIN}.</p><ul>${[...dj].map(([h,ps])=>`<li>To no. ${items[h].no} at about ${clock(m,ps[Math.floor(ps.length/2)])} o'clock: ${ps.length} ${pl("st",ps.length)} touch; join every other one.</li>`).join("")}</ul></div>`;
+    const rows=new Map();m.halo.forEach(h=>{const r=rows.get(h.row)||new Map();const q=r.get(h.run)||[];q.push(h);r.set(h.run,q);rows.set(h.row,r)});
+    if(rows.size){s+=`<h3 class="fh">Fill rows, worked onto this piece: ${FN[fillOf(m)].toLowerCase()}</h3>${{open:`<p class="note">Open rows: alternate a stitch with ch 1, skipping one stitch below, so the fill is lacy.</p>`,granny:`<p class="note">Granny cluster rows: work the dc in groups of 3 into one stitch (or space), skipping the 2 stitches between groups.</p>`,pop:`<p class="note">Popcorn rows: every other tall stitch is a 5-dc popcorn.</p>`}[fillOf(m)]||""}<p class="note">These rows grow the piece out to meet its neighbours (orange on the chart). Row 1 is worked into the last round; each later row into the row before. Two stitches drawn from one base are worked into the same stitch. Stitches get taller where the space is deeper. At an orange node, join the top to the neighbour: ${JOIN}.</p><ol class="rnds">`;
+      [...rows].forEach(([ri,runs])=>{s+=`<li><b>Fill row ${ri+1}</b> ${[...runs.values()].map(q=>{const js=new Set(),ed=q.some(h=>h.fin&&h.hit===-2);q.forEach(h=>{if(h.fin&&h.hit>=0&&h.hit<items.indexOf(m))js.add(items[h.hit].no)});return`Join yarn at ${clock(m,q[0].b)} o'clock: ${seqTxt(q.map(h=>h.k))}${js.size?`, joining to no. ${[...js].join(" and no. ")} at the nodes`:""}${ed?" (to the template line)":""}.`}).join(" ")}</li>`});s+=`</ol>`}
+    if(!dj.size&&!e.size&&m.no>1)s+=`<p class="note">Nothing made so far touches this piece. Pin it in place: later pieces join onto it.</p>`}
+  if(l.size&&!irish())s+=`<p class="note">Later, no. ${[...l].map(i=>items[i].no).join(", no. ")} ${l.size>1?"join":"joins"} onto this piece.</p>`;
+  if(m.over)s+=`<p class="warn">This piece overlaps a neighbour. Make it smaller or move it.</p>`;if(gg.tip)s+=`<p class="tip">Tip: ${esc(gg.tip)}</p>`;return s}
+function meshHTML(){const M=MESH,kd=S.join,kn=kd==="clones",u=kd==="filet"?"square":"loop";
+  const rec={picot:"<b>One loop:</b> ch 2, picot (ch 3, sl st into the first of the 3 ch), ch 4, picot, ch 2, then sc into the next loop of the row below, between its two picots.",clones:"<b>One loop:</b> ch 2, Clones knot, ch 4, Clones knot, ch 2, then sc into the next loop of the row below, between its two knots. <b>Clones knot:</b> ch 5, wrap the yarn over and under that chain about 10 times, yarn over and pull through all the wraps, then sc into the ch at the base of the knot to lock it.",net:"<b>One loop:</b> ch 7, then sc into the middle of the next loop of the row below.",filet:"<b>One square:</b> dc into the next dc of the row below, ch 2. Turn each row with ch 5 (counts as a dc and ch 2). The map draws every dc and every ch-2 bar.",wild:"<b>Loops:</b> ch 5 to 9 for each loop, longer where the map draws a longer one, then sc into a loop of the row below where the map shows an ✕. The loops are meant to be uneven."}[kd];
+  let s=`<p>Work the mesh last, in rows back and forth across the whole piece, with every motif tacked face down on the template. ${rec}</p><p>${kd==="filet"?"When a square reaches a motif, work the dc, or the last ch of the bar, into the motif stitch marked with an orange node.":"Each loop is drawn as two halves that meet at an ✕ (the sc). When a loop reaches a motif, work its sc into the motif stitch marked with an orange node."} Then either turn there, or sl st along the motif edge to the next orange node and carry on. Rows are numbered R1, R2… down the left of the map. Each row below lists what you meet, in order.</p><ol class="rnds">`;
+  M.rows.forEach((r,i)=>{const ev=r.ev.slice().sort((a,b)=>a.x-b.x);if(i%2)ev.reverse();const out=[];let free=0;const fl=()=>{if(free){const n=free/2;out.push(n<1?"a half "+u:`${Math.round(n)} ${pl(u,Math.round(n))}`);free=0}};
+    ev.forEach(e=>{if(!e.an){free++;return}fl();const t=e.an==="e"?"the template line":`fix into no. ${e.an.no}`;if(out[out.length-1]!==t)out.push(t)});fl();
+    s+=`<li><b>Row ${i+1}</b> ${i%2?"Right to left":"Left to right"}: ${out.join(" · ")}.</li>`});return s+`</ol>`}
+function perimeter(){let L=0;for(let i=0;i<TP.length;i++)L+=dist(TP[i],TP[(i+1)%TP.length]);return L}
+
+/* ===== drawing ===== */
+function haloPaths(m){let th="",sy="",nd="",jn="";const cw=g.w*.4,mi=items.indexOf(m),r=g.w*.14;const dot=p=>`M${F3(p[0]-r)} ${F3(p[1])}a${F3(r)} ${F3(r)} 0 1 0 ${F3(2*r)} 0a${F3(r)} ${F3(r)} 0 1 0 ${F3(-2*r)} 0`;
+  m.halo.forEach(h=>{if(h.k==="sp"){sy+=glyph({k:"ch",x:h.t[0],y:h.t[1],a:Math.atan2(h.t[1]-h.b[1],h.t[0]-h.b[0])+PI/2},cw)}else{const p={k:h.k,bx:h.b[0],by:h.b[1],tx:h.t[0],ty:h.t[1]};th+=thickOf(p);sy+=glyph(p,cw)}if(h.fin&&h.hit>=0&&h.hit<mi)jn+=dot(h.t);else nd+=dot(h.t)});
+  m.direct.forEach(d=>{if(d.hit<mi)jn+=dot(d.p)});m._e.forEach(e=>nd+=dot(e.p));return{th,sy,nd,jn}}
+function meshPaths(){const cw=g.w*.36,few=MESH.arcs.length<2600;let ch="",cv="",kn="",sc="",an="";const r=g.w*.16;
+  MESH.arcs.forEach(a=>{if(a.ty==="dc"){ch+=glyph({k:"dc",bx:a.a[0],by:a.a[1],tx:a.b[0],ty:a.b[1]},cw);if(a.an&&a.an!=="e")an+=`M${F3(a.b[0]-r)} ${F3(a.b[1])}a${F3(r)} ${F3(r)} 0 1 0 ${F3(2*r)} 0a${F3(r)} ${F3(r)} 0 1 0 ${F3(-2*r)} 0`;return}const dx=a.b[0]-a.a[0],dy=a.b[1]-a.a[1];let nx=-dy/a.L,ny=dx/a.L;if(ny<0){nx=-nx;ny=-ny}const bg=a.ty==="ch"?0:a.bg,c=[(a.a[0]+a.b[0])/2+nx*a.L*bg,(a.a[1]+a.b[1])/2+ny*a.L*bg];
+    const at=t=>[(1-t)*(1-t)*a.a[0]+2*t*(1-t)*c[0]+t*t*a.b[0],(1-t)*(1-t)*a.a[1]+2*t*(1-t)*c[1]+t*t*a.b[1]];
+    if(few){const n=Math.max(3,Math.round(a.L*1.08/(g.w*.8)));for(let i=0;i<n;i++){const t=(i+.5)/n,p=at(t),q=at(t+.02);ch+=glyph({k:"ch",x:p[0],y:p[1],a:Math.atan2(q[1]-p[1],q[0]-p[0])},cw)}}else cv+=`M${F3(a.a[0])} ${F3(a.a[1])}Q${F3(c[0])} ${F3(c[1])} ${F3(a.b[0])} ${F3(a.b[1])}`;
+    const pm=at(.5),pp=[pm[0]+nx*g.w*.42,pm[1]+ny*g.w*.42];if(S.join==="picot"||S.join==="clones")kn+=`M${F3(pp[0]-r)} ${F3(pp[1])}a${F3(r)} ${F3(r)} 0 1 0 ${F3(2*r)} 0a${F3(r)} ${F3(r)} 0 1 0 ${F3(-2*r)} 0`;
+    if(a.an&&a.an!=="e")an+=`M${F3(a.b[0]-r)} ${F3(a.b[1])}a${F3(r)} ${F3(r)} 0 1 0 ${F3(2*r)} 0a${F3(r)} ${F3(r)} 0 1 0 ${F3(-2*r)} 0`});
+  const s=g.w*.2;if(S.join!=="filet")MESH.nodes.forEach(p=>{sc+=`M${F3(p[0]-s)} ${F3(p[1]-s)}l${F3(2*s)} ${F3(2*s)}M${F3(p[0]+s)} ${F3(p[1]-s)}l${F3(-2*s)} ${F3(2*s)}`});return{ch,cv,kn,sc,an}}
+function draw(){const pal=PALS[S.pal],pad=Math.max(TW,TH)*.04+.5,fs=Math.max(TW,TH)/50/Math.sqrt(Z),svg=$("stage"),fc=pal[S.fillCol%pal.length],ink="#141414";svg.setAttribute("viewBox",`${-pad} ${-pad} ${TW+2*pad} ${TH+2*pad}`);svg.style.width=Z*100+"%";svg.style.maxHeight=Z===1?(innerWidth>1050?"calc(100vh - 262px)":"68vh"):"none";
+  const defs=new Map();items.forEach(m=>{const gg=G(m.t,m.k);defs.set(gg.id,gg)});
+  let h=`<defs>${[...defs.values()].map(gg=>`<g id="${gg.id}"><path d="${gg.thick}" fill="none" stroke="currentColor" stroke-width="${F3(g.w*.86)}" stroke-linecap="round"/><path class="sy" d="${gg.sym}" fill="none" stroke="${ink}" stroke-width=".8" stroke-linecap="round" vector-effect="non-scaling-stroke"/></g>`).join("")}</defs>`;
+  h+=`<path d="M${TP.map(p=>p.map(F3).join(" ")).join("L")}Z" fill="none" stroke="#141414" stroke-width="1.2" vector-effect="non-scaling-stroke" stroke-dasharray="6 4"/><g id="fl">`;
+  if(MESH){const mp=meshPaths();h+=`<path d="${mp.ch}${mp.cv}" fill="none" stroke="${fc}" stroke-width=".9" vector-effect="non-scaling-stroke"/><path d="${mp.kn}" fill="${S.join==="clones"?fc:"none"}" stroke="${fc}" stroke-width=".8" vector-effect="non-scaling-stroke"/><path d="${mp.sc}" fill="none" stroke="${fc}" stroke-width="1.1" vector-effect="non-scaling-stroke"/>`;hid(draw,"an",mp.an)}
+  else{let th="",sy="",nd="",jn="";items.forEach(m=>{const p=haloPaths(m);th+=p.th;sy+=p.sy;nd+=p.nd;jn+=p.jn});
+    h+=`<path d="${th}" fill="none" stroke="${fc}" stroke-width="${F3(g.w*.86)}" stroke-linecap="round" pointer-events="none"/><path class="sy" d="${sy}" fill="none" stroke="${ink}" stroke-width=".8" stroke-linecap="round" vector-effect="non-scaling-stroke" pointer-events="none"/>`;hid(draw,"nd",nd);hid(draw,"jn",jn)}
+  h+=`</g>`;items.forEach((m,i)=>{h+=`<g data-i="${i}" transform="translate(${m.x} ${m.y}) rotate(${m.rot})" style="cursor:grab;color:${pal[m.col%pal.length]}"><path d="M${G(m.t,m.k).out.map(p=>p.map(F3).join(" ")).join("L")}Z" fill="#000" fill-opacity="0"/><use href="#${G(m.t,m.k).id}"/></g>`});
+  h+=`<g id="ov" pointer-events="none">`;if(MESH&&view.nodes)h+=`<path d="${draw.an}" fill="#FF4F1F" stroke="#FFFFFF" stroke-width=".5" vector-effect="non-scaling-stroke"/>`;if(!MESH&&view.nodes)h+=`<path d="${draw.nd}" fill="#141414" fill-opacity=".75"/><path d="${draw.jn}" fill="#FF4F1F" stroke="#FFFFFF" stroke-width=".5" vector-effect="non-scaling-stroke" transform=""/>`;
+  items.forEach((m,i)=>{const od=`M${m._o.map(p=>p.map(F3).join(" ")).join("L")}Z`;if(m.over)h+=`<path d="${od}" fill="none" stroke="#ff3b3b" stroke-width="2.5" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/>`;if(i===sel)h+=`<path d="${od}" fill="none" stroke="#FF4F1F" stroke-width="2.5" vector-effect="non-scaling-stroke"/>`});
+  if(view.ord&&items.length>1){const d="M"+items.map(m=>F3(m.x)+" "+F3(m.y)).join("L");h+=`<path d="${d}" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-opacity=".5" vector-effect="non-scaling-stroke"/><path d="${d}" fill="none" stroke="#141414" stroke-width="1.3" stroke-dasharray="5 4" vector-effect="non-scaling-stroke"/><text x="${items[0].x}" y="${items[0].y-fs*1.1}" text-anchor="middle" font-size="${fs*.7}" fill="#FF4F1F" font-family="Geist Mono,monospace" paint-order="stroke" stroke="#FFFFFF" stroke-width="${fs*.18}">START</text>`}
+  if(MESH&&view.nums)MESH.rows.forEach((r,i)=>{const e=r.ev.reduce((a,b)=>b.x<a.x?b:a);h+=`<text x="${F3(Math.max(.2,e.x-fs*.9))}" y="${F3(e.y+fs*.2)}" font-size="${fs*.55}" fill="#FF4F1F" font-family="Geist Mono,monospace" paint-order="stroke" stroke="#FFFFFF" stroke-width="${fs*.14}">R${i+1}</text>`});
+  if(view.nums)items.forEach(m=>{h+=`<circle cx="${m.x}" cy="${m.y}" r="${fs*.72}" fill="#FFFFFF" fill-opacity=".88"/><text x="${m.x}" y="${m.y+fs*.3}" text-anchor="middle" font-size="${fs*.8}" fill="${locked.has(m.id)?"#FF4F1F":"#141414"}" font-family="Geist Mono,monospace">${m.no}</text>`});
+  h+=`</g>`;svg.innerHTML=h;svg.classList.toggle("nosy",!view.st);$("cap").textContent=`${S.tpl} · ${f1(TW)} × ${f1(TH)} cm · drawn to scale · zoom ${Z}×`}
+function chartSVG(m){const gg=G(m.t,m.k),cw=g.w*.42,c=Math.cos(-m.rot*PI/180),s=Math.sin(-m.rot*PI/180),L=p=>[(p[0]-m.x)*c-(p[1]-m.y)*s,(p[0]-m.x)*s+(p[1]-m.y)*c];
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const ext=p=>{x0=Math.min(x0,p[0]);y0=Math.min(y0,p[1]);x1=Math.max(x1,p[0]);y1=Math.max(y1,p[1])};gg.out.forEach(ext);
+  const by=Array.from({length:gg.nR},()=>"");gg.P.forEach(p=>{by[p.ri]+=glyph(p,cw)});let hs="",jn="",mi=items.indexOf(m);const r=g.w*.2;
+  m.halo.forEach(h=>{const b=L(h.b),t=L(h.t);ext(t);hs+=h.k==="sp"?glyph({k:"ch",x:t[0],y:t[1],a:Math.atan2(t[1]-b[1],t[0]-b[0])+PI/2},cw):glyph({k:h.k,bx:b[0],by:b[1],tx:t[0],ty:t[1]},cw);if(h.fin&&h.hit>=0&&h.hit<mi)jn+=`M${F3(t[0]-r)} ${F3(t[1])}a${F3(r)} ${F3(r)} 0 1 0 ${F3(2*r)} 0a${F3(r)} ${F3(r)} 0 1 0 ${F3(-2*r)} 0`});
+  m.direct.forEach(d=>{if(d.hit<mi){const t=L(d.p);jn+=`M${F3(t[0]-r)} ${F3(t[1])}a${F3(r)} ${F3(r)} 0 1 0 ${F3(2*r)} 0a${F3(r)} ${F3(r)} 0 1 0 ${F3(-2*r)} 0`}});
+  const pad=(x1-x0)*.04+.3;return`<svg viewBox="${x0-pad} ${y0-pad} ${x1-x0+2*pad} ${y1-y0+2*pad}" class="chart" role="img" aria-label="Stitch chart">${by.map((d,i)=>`<path d="${d}" fill="none" stroke="${i%2?"#9a9a95":"#141414"}" stroke-width="1.2" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`).join("")}<path d="${hs}" fill="none" stroke="#FF4F1F" stroke-width="1.2" stroke-linecap="round" vector-effect="non-scaling-stroke"/><path d="${jn}" fill="#FF4F1F"/></svg>`}
+let lastSel=null;function showTab(t){document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===t));document.querySelectorAll("[data-pane]").forEach(p=>p.hidden=p.dataset.pane!==t)}
+$("tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b)showTab(b.dataset.tab)});
+function panel(){const pal=PALS[S.pal],m=items[sel];if(m&&m!==lastSel)showTab("piece");lastSel=m||null;$("delP").disabled=!m;$("selSec").classList.toggle("has",!!m);
+  if(!m){$("selBox").innerHTML=`<p class="note">Tap a piece on the map to see its stitch chart and full pattern, with its fill rows and joins. Drag a piece to move it. Tap it again, press Esc, or use Close to unselect. To add a piece, pick a motif above the map, press “+ Add”, then tap a space on the map. “Remove” or the Delete key takes a piece out. The fill rows close up around any change.</p>`;return}
+  const gg=G(m.t,m.k),G0=GEN[m.t];$("selBox").innerHTML=`<div class="selHead"><p class="selT">No. ${m.no} · ${esc(G0.n)} · ${f1(2*gg.R)} cm across</p><button id="sClose">Close ✕</button></div>
+<div class="chartWrap">${chartSVG(m)}</div><p class="note">Rounds alternate white and grey. ${irish()?"":"Orange is the fill rows; orange nodes are joins to pieces already made."}</p>
+<div class="selGrid"><label for="sType">Motif<select id="sType">${Object.entries(COLS).map(([c,l])=>`<optgroup label="${l}">${TYPES.filter(t=>GEN[t].col===c).map(t=>`<option value="${t}"${t===m.t?" selected":""}>${GEN[t].n}</option>`).join("")}</optgroup>`).join("")}</select></label>
+<div><p class="lbl">Size</p><div class="chips"><button id="sMinus" aria-label="Smaller">−</button><span class="kv">${m.k}</span><button id="sPlus" aria-label="Bigger">+</button>${G0.rot?`<button id="sRot">Turn 15°</button>`:""}</div></div></div>
+<p class="lbl">Colour</p><div class="pal" id="sCol">${pal.map((c,i)=>`<button style="background:${c}" data-c="${i}" class="${i===m.col?"on":""}" aria-label="Colour ${i+1}"></button>`).join("")}</div>
+<div class="chips"><button id="sLock">${locked.has(m.id)?"Unlock":"Lock in place"}</button><button id="sDel">Remove</button></div><h3 style="margin-top:6px">Pattern</h3>${patHTML(m)}`;
+  const upd=f=>{save();f();derive();render()};$("sClose").onclick=()=>{sel=-1;draw();panel();steps()};
+  $("sType").onchange=e=>upd(()=>{m.t=e.target.value;m.k=Math.min(GEN[m.t].max,Math.max(GEN[m.t].min,m.k));if(!GEN[m.t].rot)m.rot=0});
+  $("sMinus").onclick=()=>{if(m.k>G0.min)upd(()=>m.k--)};$("sPlus").onclick=()=>{if(m.k<G0.max)upd(()=>m.k++)};if($("sRot"))$("sRot").onclick=()=>upd(()=>m.rot=(m.rot+15)%360);
+  $("sCol").onclick=e=>{const c=e.target.dataset.c;if(c!==undefined)upd(()=>m.col=+c)};$("sLock").onclick=()=>{locked.has(m.id)?locked.delete(m.id):locked.add(m.id);render()};$("sDel").onclick=()=>upd(()=>{items.splice(sel,1);sel=-1})}
+function steps(){const pal=PALS[S.pal];let s="";items.forEach((m,i)=>{const{e}=nbs(m);s+=`<li data-i="${i}" class="${i===sel?"on":""}${m.over?" bad":""}"><details${i===sel?" open":""}><summary><span class="n">${m.no}</span><span class="dot" style="background:${pal[m.col%pal.length]}"></span><span><b>${esc(GEN[m.t].n)}</b>, ${f1(2*G(m.t,m.k).R)} cm${irish()?"":e.size?` · joins to ${[...e.keys()].map(k=>items[k].no).join(", ")}`:m.no===1?" · first piece":""}</span></summary>${patHTML(m)}</details></li>`});
+  let n=items.length;if(MESH){n++;s+=`<li class="fill"><details><summary><span class="n">${n}</span><span class="sq" style="background:${pal[S.fillCol%pal.length]}"></span><span><b>${MN[S.join]}</b>, ${MESH.rows.length} rows, joining every motif</span></summary>${meshHTML()}</details></li>`}
+  const Pm=perimeter();n++;s+=`<li class="fill"><details><summary><span class="n">${n}</span><span class="sq" style="background:${pal[S.fillCol%pal.length]}"></span><span><b>Border</b>, all the way round</span></summary><p>Join yarn anywhere on the edge. Rnd 1: ch 1, sc evenly round the whole piece along the template line, about ${Math.round(Pm/g.w)} sts (${f1(Pm)} cm), with 3 sc at each outer corner and sc2tog at inner corners such as a neckline; sl st to the first sc. Rnd 2: ${irish()?"(sc in the next 3 sts, picot) around":"ch 1, sc in each st around, or crab stitch (reverse sc) for a corded edge"}; sl st to join. Fasten off, weave in the ends and steam the piece flat on the template.</p></details></li>`;$("steps").innerHTML=s}
+function numbers(){const pal=PALS[S.pal],gp=g.gpa/100,byC=new Array(pal.length).fill(0);let hs=0,ha=0,jn=0;items.forEach((m,mi)=>{byC[m.col%pal.length]+=polyArea(m._o);m.halo.forEach(h=>{hs++;ha+=h.hgt*g.w;if(h.fin&&h.hit>=0&&h.hit<mi)jn++});m.direct.forEach(d=>{if(d.hit<mi)jn++})});
+  const ma=MESH?MESH.arcs.reduce((a,x)=>a+x.L,0)*g.w*.55:0,bord=perimeter()*g.h*2,tot=Math.round((byC.reduce((a,b)=>a+b,0)+ha+ma+bord)*gp);if(MESH)jn=MESH.arcs.filter(a=>a.an&&a.an!=="e").length;
+  $("figs").innerHTML=`<div><b>${items.length}</b><span>pieces</span></div><div><b>${MESH?Math.ceil(MESH.arcs.length/2):hs}</b><span>${MESH?"mesh loops":"fill stitches"}</span></div><div><b>${jn}</b><span>${MESH?"mesh fixings":"join nodes"}</span></div><div><b>${tot} g</b><span>yarn, about</span></div>`;
+  $("yarn").innerHTML=`<tr><th>Yarn</th><th class="n">Grams</th></tr>`+pal.map((c,i)=>`<tr><td><span class="dot" style="background:${c}"></span>Colour ${i+1}${i===S.fillCol?` + ${MESH?"mesh":"fill rows"} and border`:""}</td><td class="n">${Math.round((byC[i]+(i===S.fillCol?ha+ma+bord:0))*gp)} g</td></tr>`).join("")+`<tr><td>Total${MPG[S.yarn]?`, about ${Math.round(tot*MPG[S.yarn]/100/5)*5} m of this yarn`:""}</td><td class="n">${tot} g</td></tr>`;let ns=0;items.forEach(m=>{ns+=G(m.t,m.k).P.filter(p=>p.k!=="ch"&&p.k!=="ring").length+m.halo.length});const cr=Math.max(1,Math.round(S.sp/2/DC()));
+  $("gInfo").innerHTML=`<b>What this gauge does:</b> one stitch is ${f1(g.w*10)} mm wide; a dc is ${f1(DC()*10)} mm tall. A ${S.sp} cm circle takes ${cr} ${pl("round",cr)} and has ${12*cr} dc in its last round. This layout has about ${ns.toLocaleString()} stitches${MESH?" in its motifs, plus the mesh":""} and needs about ${tot} g${MPG[S.yarn]?` (${Math.round(tot*MPG[S.yarn]/100/5)*5} m)`:""}. The pieces stay where they are when you change yarn, so you can compare.`;
+  const used=new Set(["ch","sc"]);items.forEach(m=>{G(m.t,m.k).P.forEach(p=>used.add(p.k));m.halo.forEach(h=>used.add(h.k==="sp"?"ch":h.k))});if(S.join==="picot")used.add("picot");
+  const demo=k=>k==="ring"?{k,x:0,y:-.4,r:.45}:k==="ch"?{k,x:0,y:-.4,a:0}:k==="picot"?{k,x:0,y:-.4}:{k,bx:0,by:.55,tx:0,ty:k==="sc"?-.2:k==="sl"?.1:-1.3};
+  $("key").innerHTML=Object.keys(KEY).filter(k=>used.has(k)).map(k=>`<div class="ky"><svg viewBox="-1 -1.6 2 2.3"><path d="${glyph(demo(k),.42)}" fill="${k==="sl"?"#141414":"none"}" stroke="#141414" stroke-width="1.3" vector-effect="non-scaling-stroke"/></svg><span><b>${k==="ch3"?"ch 3":k}</b> ${esc(KEY[k])}</span></div>`).join("")+`<div class="ky"><svg viewBox="-1 -1 2 2"><circle r=".4" fill="#141414"/></svg><span><b>node</b> the top of a stitch, where the next stitch or a join goes in</span></div><div class="ky"><svg viewBox="-1 -1 2 2"><circle r=".5" fill="#FF4F1F"/></svg><span><b>join node</b> ${MESH?"a motif stitch the mesh is fixed into":"a top joined to a piece made earlier"}</span></div>`}
+function controls(){const opt=(g0,l)=>`<optgroup label="${l}">${Object.keys(TPL).filter(k=>TPL[k].grp===g0).map(k=>`<option${k===S.tpl?" selected":""}>${k}</option>`).join("")}</optgroup>`;$("tpl").innerHTML=opt("home","Home and accessories")+opt("wear","Garments and wearables");
+  const d=dimsOf(S.tpl);$("dims").innerHTML=TPL[S.tpl].p.map(p=>`<label for="dm_${p.k}">${p.l}, cm<input id="dm_${p.k}" data-k="${p.k}" type="number" min="3" max="300" step="0.5" value="${d[p.k]}"></label>`).join("");
+  $("yarnW").innerHTML=Object.keys(GA).map(k=>`<option${k===S.yarn?" selected":""}>${k}</option>`).join("")+`<option${GA[S.yarn]?"":" selected"}>My own gauge</option>`;$("sts").value=S.sts;$("rows").value=S.rows;$("gpa").value=S.gpa;$("joinM").value=S.join;
+  $("pals").innerHTML=Object.entries(PALS).map(([k,c])=>`<button class="pb${k===S.pal?" on":""}" data-p="${esc(k)}"><span>${c.map(x=>`<i style="background:${x}"></i>`).join("")}</span>${esc(k)}</button>`).join("");
+  $("cust").innerHTML=PALS.Custom.map((c,i)=>`<input type="color" value="${c}" data-c="${i}" aria-label="Custom colour ${i+1}">`).join("");$("fillCol").innerHTML=PALS[S.pal].map((c,i)=>`<button style="background:${c}" data-c="${i}" class="${i===S.fillCol?"on":""}" aria-label="Fill colour ${i+1}"></button>`).join("");
+  $("types").innerHTML=Object.entries(COLS).map(([c,l])=>`<div class="tcol"><p class="lbl">${l}</p>${TYPES.filter(t=>GEN[t].col===c).map(t=>{const gg=G(t,Math.min(GEN[t].max,GEN[t].min+2)),R=gg.R+.2;return`<label class="tk"><input type="checkbox" value="${t}"${S.types.includes(t)?" checked":""}><svg viewBox="${-R} ${-R} ${2*R} ${2*R}"><path d="${gg.sym}" stroke="#141414" stroke-width=".7" vector-effect="non-scaling-stroke" fill="none"/></svg><span>${GEN[t].n}</span></label>`}).join("")}</div>`).join("");
+  {const av=$("addT").value;$("addT").innerHTML=Object.entries(COLS).map(([c,l])=>`<optgroup label="${l}">${TYPES.filter(t=>GEN[t].col===c).map(t=>`<option value="${t}">${GEN[t].n}</option>`).join("")}</optgroup>`).join("");$("addT").value=av||S.types[0]}$("delP").disabled=sel<0;$("den").value=S.den;$("denV").textContent=S.den===100?"many, small":S.den>=60?"fewer, bigger":"few, large";$("seedT").textContent=S.seed;$("sp").value=S.sp;$("maxD").value=S.maxD;$("spV").textContent=S.sp+" cm";$("maxDV").textContent=S.maxD+" cm";saves()}
+function render(){draw();panel();steps();numbers();controls()}
+
+/* ===== saved layouts ===== */
+const SK="scrumble.saves";const getS=()=>{try{return JSON.parse(localStorage.getItem(SK)||"{}")}catch(e){return{}}};const putS=o=>{try{localStorage.setItem(SK,JSON.stringify(o));return true}catch(e){return false}};
+function saves(){const o=getS(),ks=Object.keys(o);$("svList").innerHTML=ks.length?ks.map(k=>`<li><span>${esc(k)}</span><button data-l="${esc(k)}">Load</button><button data-d="${esc(k)}">Delete</button></li>`).join(""):`<li class="note">Nothing saved yet.</li>`}
+$("svBtn").addEventListener("click",()=>{const n=$("svName").value.trim()||S.tpl+" · "+S.seed,o=getS();o[n]=snap();$("svMsg").textContent=putS(o)?`Saved as "${n}" in this browser.`:"This browser won't store it. Use the code below instead.";$("svName").value="";saves()});
+$("svList").addEventListener("click",e=>{const o=getS(),l=e.target.dataset.l,d=e.target.dataset.d;if(l&&o[l]){save();restore(JSON.parse(o[l]));$("svMsg").textContent=`Loaded "${l}".`}if(d){delete o[d];putS(o);saves()}});
+$("svCopy").addEventListener("click",()=>{$("svCode").value=btoa(unescape(encodeURIComponent(snap())));$("svCode").select();$("svMsg").textContent="Code made. Copy it and keep it anywhere."});
+$("svLoad").addEventListener("click",()=>{try{const o=JSON.parse(decodeURIComponent(escape(atob($("svCode").value.trim()))));save();restore(o);$("svMsg").textContent="Layout loaded from the code."}catch(e){$("svMsg").textContent="That code doesn't read. Paste the whole code."}});
+
+/* ===== events ===== */
+const relayout=()=>{save();layout();render()};
+$("spin").addEventListener("click",()=>{S.seed=newSeed();relayout()});
+$("tpl").addEventListener("change",e=>{S.tpl=e.target.value;locked.clear();items=[];Z=1;relayout()});
+$("dims").addEventListener("change",e=>{const k=e.target.dataset.k,v=+e.target.value;if(!k||!(v>=3&&v<=300))return;(S.dims[S.tpl]=S.dims[S.tpl]||dimsOf(S.tpl))[k]=v;locked.clear();items=[];relayout()});
+$("yarnW").addEventListener("change",e=>{const v=GA[e.target.value];if(!v)return;S.yarn=e.target.value;[S.sts,S.rows,S.gpa]=v;relayout()});
+["sts","rows"].forEach(id=>$(id).addEventListener("change",e=>{const v=+e.target.value;if(!(v>=4&&v<=50))return;S[id]=v;S.yarn="My own gauge";relayout()}));
+$("gpa").addEventListener("change",e=>{const v=+e.target.value;if(v>0){S.gpa=v;setG();numbers()}});
+$("joinM").addEventListener("change",e=>{const was=S.join;S.join=e.target.value;const ir=["rose","shamrock","irishleaf","ring"];if(irish()&&isF(was)&&!S.types.some(t=>ir.includes(t))){S.types=[...ir,"circle"];if(S.pal==="Greens")S.pal="Irish linen"}if(!irish()&&!isF(was)&&S.types.every(t=>ir.includes(t)||t==="circle"))S.types=["circle","half","granny","solid","spiral","popcorn","leaf"];relayout()});
+$("pals").addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(!b)return;S.pal=b.dataset.p;render()});
+$("cust").addEventListener("change",e=>{const i=e.target.dataset.c;if(i===undefined)return;PALS.Custom[+i]=e.target.value;S.pal="Custom";render()});
+$("fillCol").addEventListener("click",e=>{const c=e.target.dataset.c;if(c===undefined)return;S.fillCol=+c;render()});
+$("types").addEventListener("change",()=>{const v=[...document.querySelectorAll("#types input:checked")].map(i=>i.value);if(!v.length){controls();return}S.types=v;relayout()});
+$("sp").addEventListener("input",e=>$("spV").textContent=e.target.value+" cm");$("maxD").addEventListener("input",e=>$("maxDV").textContent=e.target.value+" cm");
+$("den").addEventListener("change",e=>{S.den=+e.target.value;locked.size||(items=[]);relayout()});
+let addMode=false;const setAdd=v=>{addMode=v;$("addP").textContent=v?"Cancel":"+ Add";$("cap").textContent=v?"Tap the map where you want the piece. The others move to make room.":`${S.tpl} · ${f1(TW)} × ${f1(TH)} cm · drawn to scale · zoom ${Z}×`;$("stage").style.cursor=v?"crosshair":""};
+$("addP").addEventListener("click",()=>setAdd(!addMode));
+function overl(a,b){const mg=margin();wout(a);wout(b);return bbNear(a._bb,b._bb,mg)&&(hits(a._o,b._o,b._bb,mg)||hits(b._o,a._o,a._bb,mg))}
+// make room: push neighbours aside, then shrink them a round at a time, and only as a last resort take one out
+function settle(fix){const mv=(m,sx,sy)=>{const ox=m.x,oy=m.y;m.x=+(m.x+sx).toFixed(2);m.y=+(m.y+sy).toFixed(2);if(inTpl(wout(m)))return;m.x=ox;m.y=oy;wout(m)};let gone=0;
+  for(let round=0;round<10;round++){let clear=false;
+    for(let it=0;it<60&&!clear;it++){clear=true;for(let i=0;i<items.length;i++)for(let j=i+1;j<items.length;j++){const a=items[i],b=items[j];if(!overl(a,b))continue;clear=false;
+      let dx=b.x-a.x,dy=b.y-a.y;const L=Math.hypot(dx,dy);if(L<.01){dx=1;dy=0}else{dx/=L;dy/=L}const fa=a===fix||locked.has(a.id),fb=b===fix||locked.has(b.id),st=.4;
+      if(!fb)mv(b,dx*st*(fa?1:.5),dy*st*(fa?1:.5));if(!fa)mv(a,-dx*st*(fb?1:.5),-dy*st*(fb?1:.5))}}
+    if(clear)return gone;let shrunk=false;items.forEach(m=>{if(m!==fix&&!locked.has(m.id)&&m.k>GEN[m.t].min&&items.some(o=>o!==m&&overl(m,o))){m.k--;shrunk=true}});
+    if(!shrunk){if(fix.k>GEN[fix.t].min)fix.k--;else{const bad=items.filter(m=>m!==fix&&items.some(o=>o!==m&&overl(m,o))).sort((a,b)=>G(a.t,a.k).R-G(b.t,b.k).R)[0];if(!bad)return gone;items.splice(items.indexOf(bad),1);gone++}}}
+  return gone}
+function placeAt(x,y){if(!pip(TP,x,y)){$("cap").textContent="That spot is outside the template. Tap inside the dashed line.";return}
+  const t=$("addT").value,G0=GEN[t],m={id:++UID,t,x:+x.toFixed(2),y:+y.toFixed(2),k:G0.min,rot:0,cap:99,col:(S.fillCol+1+items.length)%PALS[S.pal].length};
+  while(m.k<G0.max&&2*G(t,m.k+1).R<=S.sp)m.k++;while(m.k>G0.min&&!inTpl(wout(m)))m.k--;
+  if(!inTpl(wout(m))){let cx=0,cy=0;TP.forEach(p=>{cx+=p[0];cy+=p[1]});cx/=TP.length;cy/=TP.length;for(let i=0;i<40&&!inTpl(wout(m));i++){m.x=+(m.x+(cx-m.x)*.06).toFixed(2);m.y=+(m.y+(cy-m.y)*.06).toFixed(2)}}
+  if(!inTpl(wout(m))){$("cap").textContent="The template is too narrow there for a "+G0.n.toLowerCase()+". Try a smaller motif.";return}
+  save();items.push(m);const gone=settle(m);while(m.k<G0.max&&2*G(t,m.k+1).R<=S.maxD){m.k++;if(!fits(m)){m.k--;break}}
+  setAdd(false);derive();sel=items.indexOf(m);render();$("cap").textContent="Added. The pieces around it moved"+(gone?`, and ${gone} small ${pl("piece",gone)} had to come out`:"")+" to make room. Undo puts everything back."}
+function removeSel(){if(sel<0)return;save();items.splice(sel,1);sel=-1;derive();render()}
+$("delP").addEventListener("click",removeSel);addEventListener("keydown",e=>{if((e.key==="Delete"||e.key==="Backspace")&&sel>=0&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();removeSel()}});
+$("sp").addEventListener("change",e=>{S.sp=+e.target.value;relayout()});$("maxD").addEventListener("change",e=>{S.maxD=+e.target.value;relayout()});
+[["vSt","st"],["vNum","nums"],["vOrd","ord"],["vJoin","nodes"]].forEach(([id,k])=>$(id).addEventListener("change",e=>{view[k]=e.target.checked;draw()}));
+$("zIn").addEventListener("click",()=>{Z=Math.min(6,Z+1);draw()});$("zOut").addEventListener("click",()=>{Z=Math.max(1,Z-1);draw()});$("zFit").addEventListener("click",()=>{Z=1;draw()});
+$("undo").addEventListener("click",()=>{if(hist.length)restore(JSON.parse(hist.pop()))});
+addEventListener("keydown",e=>{if(e.key==="Escape"&&sel>=0){sel=-1;draw();panel();steps()}});
+$("steps").addEventListener("click",e=>{if(!e.target.closest("summary"))return;const li=e.target.closest("li[data-i]");if(!li)return;const i=+li.dataset.i;sel=sel===i?-1:i;draw();panel()});
+const svg=$("stage");let drag=null;
+const pt=e=>{const m=svg.getScreenCTM(),p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(m.inverse())};
+svg.addEventListener("pointerdown",e=>{if(addMode){const p=pt(e);placeAt(p.x,p.y);return}const el=e.target.closest("[data-i]");if(!el){if(sel>=0){sel=-1;draw();panel();steps()}return}e.preventDefault();const i=+el.dataset.i,p=pt(e),m=items[i];drag={i,was:sel===i,dx:m.x-p.x,dy:m.y-p.y,moved:false,sx:e.clientX,sy:e.clientY,snap:snap()};try{svg.setPointerCapture(e.pointerId)}catch(err){}});
+svg.addEventListener("pointermove",e=>{if(!drag)return;if(!drag.moved&&Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)<5)return;const p=pt(e),m=items[drag.i];m.x=+(p.x+drag.dx).toFixed(2);m.y=+(p.y+drag.dy).toFixed(2);if(!drag.moved){drag.moved=true;["ov","fl"].forEach(id=>{const o=$(id);if(o)o.style.display="none"});drag.el=svg.querySelector(`[data-i="${drag.i}"]`)}drag.el.setAttribute("transform",`translate(${m.x} ${m.y}) rotate(${m.rot})`)});
+const end=()=>{if(!drag)return;const d=drag;drag=null;if(d.moved){hist.push(d.snap);sel=d.i;const m=items[d.i];if(!inTpl(wout(m))){const o=JSON.parse(d.snap).items.find(q=>q.id===m.id);m.x=o.x;m.y=o.y}else settle(m);derive();sel=items.indexOf(m);render()}else{sel=d.was?-1:d.i;draw();panel();steps()}};svg.addEventListener("pointerup",end);svg.addEventListener("pointercancel",end);
+$("print").addEventListener("click",()=>{document.querySelectorAll("#steps details").forEach(d=>d.open=true);setTimeout(()=>window.print(),50)});
+$("expand").addEventListener("click",()=>{const o=[...document.querySelectorAll("#steps details")],open=!o.every(d=>d.open);o.forEach(d=>d.open=open);$("expand").textContent=open?"Close all steps":"Open all steps"});
+setG();layout();render();
+}
+
+</script>
+<button id="dkT" type="button" style="background:#FFFFFF;color:#141414" aria-pressed="false">Dark view</button>
+<script>(function(){var b=document.getElementById("dkT"),K="dsgn.darkview",on=false;try{on=localStorage.getItem(K)==="1"}catch(e){}function set(v){on=v;document.documentElement.classList.toggle("dkv",v);b.textContent=v?"Light view":"Dark view";b.setAttribute("aria-pressed",v?"true":"false");try{localStorage.setItem(K,v?"1":"0")}catch(e){}}set(on);b.addEventListener("click",function(){set(!on)})})();</script>
+</body>
+</html>

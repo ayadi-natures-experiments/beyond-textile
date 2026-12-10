@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teneriffe Wheel Generator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jura:wght@300;400;700&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday craft tool, calm and exact
+   IDEA a Teneriffe pin board: thread wound across pins, worked ring by ring
+   PICTURE the live wheel on a felt board, pins round the rim, rings drawn as you edit
+   COLOUR white ground, felt green field, cream thread, pin red accent
+   TYPE DM Serif Display + Work Sans
+   LAYOUT laptop: board left, ring editor right; phone: title, board, editor */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1513);--ink:light-dark(#17201d,#e9efe9);--soft:light-dark(#5b6b65,#9fb0a8);--line:light-dark(#d9e1dc,#2a3632);--panel:light-dark(#f3f6f4,#16201d);--felt:light-dark(#1f4a3c,#163a2f);--felt2:light-dark(#2a5c4b,#1d4739);--thread:#141414;--pin:#FF4F1F;--warn:light-dark(#b3361f,#ff8a6f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Work Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"DM Serif Display",Georgia,serif;font-weight:400;line-height:1.05;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(32px,4.4vw,48px);text-wrap:balance}
+h2{font-size:26px;margin-bottom:12px}
+.band{padding:clamp(20px,3vw,40px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:end;justify-content:space-between;margin-bottom:18px}
+.top p{margin:4px 0 0;color:var(--soft);max-width:60ch}
+.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;align-items:start}
+.board{background:radial-gradient(circle at 35% 30%,var(--felt2),var(--felt) 70%);border-radius:18px;padding:12px;position:sticky;top:12px}
+.fig{position:relative;aspect-ratio:1/1;width:100%}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.readout{display:flex;flex-wrap:wrap;gap:6px 18px;color:#55554F;font-size:14px;padding:8px 6px 2px}
+.readout b{font-weight:600;color:#fff}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:12px}
+label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--soft)}
+input,select,button{font:inherit;font-size:16px;color:var(--ink)}
+input[type=number],select{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:44px}
+input[type=number]{width:7em}
+input[type=range]{accent-color:var(--pin);min-height:32px;width:100%}
+button{min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer}
+button:hover{border-color:var(--pin)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid color-mix(in srgb,var(--pin) 60%,transparent);outline-offset:2px}
+button.main{background:var(--pin);border-color:var(--pin);color:#fff}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.rings{display:flex;flex-direction:column;gap:10px}
+.ring{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px}
+.ring header{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:8px}
+.ring header strong{font-weight:600}
+.ring .x{min-height:36px;padding:4px 10px;font-size:14px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.warn{color:var(--warn);font-size:14px;margin:6px 0 0}
+.out{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+ol{margin:0;padding-left:1.4em}
+ol li{margin-bottom:8px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px;margin-bottom:14px}
+.figs div{border-top:2px solid var(--ink);padding-top:6px}
+.figs b{display:block;font-family:"DM Serif Display",Georgia,serif;font-size:30px;font-weight:400;white-space:nowrap}
+.figs span{font-size:14px;color:var(--soft)}
+.note{font-size:14px;color:var(--soft)}
+.tpl{background:#fff;border:1px solid var(--line);border-radius:12px;aspect-ratio:1/1;max-width:360px}
+.tpl svg{width:100%;height:100%}
+a{color:inherit}
+@media(max-width:860px){.grid,.out{grid-template-columns:minmax(0,1fr)}.board{position:static}}
+@media(max-width:600px){.two{grid-template-columns:minmax(0,1fr)}}
+/* DSGN design system: paper/ink and night/chalk grounds, one Signal-orange accent,
+   Jura display, Geist Mono labels, Geist body; 0 corners, hairlines, no cards or shadows */
+:root{--ds-paper:#FFFFFF;--ds-ink:#141414;--ds-night:#FFFFFF;--ds-chalk:#141414;--ds-signal:#FF4F1F;--ds-signal-ink:#E0461A;--ds-marker:#C8C8C5;
+  --bg:light-dark(var(--ds-paper),var(--ds-night));--ink:light-dark(var(--ds-ink),var(--ds-chalk));--soft:light-dark(#55554f,#55554F);
+  --line:light-dark(rgba(20,20,20,.28),rgba(237,237,234,.24));--panel:transparent;--accent:var(--ds-signal);--warn:var(--ds-signal-ink)}
+body{background:var(--bg);color:var(--ink);font-family:Geist,system-ui,sans-serif}
+h1,h2,h3{font-family:Jura,"Geist Mono",sans-serif!important;font-weight:700!important;text-transform:uppercase;letter-spacing:.02em}
+h1{font-size:clamp(34px,4.6vw,52px)!important;line-height:1}
+h2{font-size:22px!important}
+h3{font-size:16px!important;letter-spacing:.06em}
+.lead,.note,.sub{font-family:Geist,system-ui,sans-serif}
+label{font-family:"Geist Mono",monospace;font-size:12px!important;text-transform:uppercase;letter-spacing:.06em;color:var(--soft)}
+button{font-family:"Geist Mono",monospace!important;font-size:13px!important;text-transform:uppercase;letter-spacing:.04em;border-radius:0!important;border:1px solid var(--ink)!important;transition:none}
+button:not([style*="background"]){background:transparent!important;color:var(--ink)!important}
+button:not([style*="background"]):hover,button.on:not([style*="background"]){background:var(--ink)!important;color:var(--bg)!important}
+.rep button.up{background:var(--ink)!important}
+button[style*="background"]{border-color:var(--line)!important}
+button[style*="background"].sel,button[style*="background"].on{outline:2px solid var(--ds-signal)!important;outline-offset:1px}
+.rr,.r,.ed{border-radius:0!important}
+.rr.sel,.r.sel{border-color:var(--ds-signal)!important;box-shadow:none!important}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:1px solid var(--ink)!important;outline-offset:2px!important}
+.chips button,.presets button,.tabs button{border-radius:999px!important}
+select,input[type=number],input[type=text],textarea{border-radius:0!important;border:1px solid var(--ink)!important;background:transparent!important;color:var(--ink)!important;font-family:"Geist Mono",monospace!important}
+select option{background:var(--bg);color:var(--ink)}
+.panel,.ed,.card,.gauge,.tplbox{border-radius:0!important;box-shadow:none!important}
+.panel{background:transparent!important;border:0!important;border-top:1px solid var(--ink)!important;padding:16px 0 0!important}
+.ed{background:transparent!important;border:1px solid var(--line)!important}
+.step{border-color:var(--line)!important}
+.card{background:transparent!important;border:1px solid var(--line)!important}
+th{font-family:"Geist Mono",monospace;font-size:11px;text-transform:uppercase;letter-spacing:.08em;background:var(--bg)!important;color:var(--soft)}
+th,td{border-color:var(--line)!important}
+tr.hi td{background:var(--ds-marker)!important;color:var(--ds-ink)}
+.figs div{border-top:1px solid var(--ink)!important}
+.figs b{font-family:Jura,sans-serif!important;font-weight:700!important}
+.figs span{font-family:"Geist Mono",monospace;font-size:11px!important;text-transform:uppercase;letter-spacing:.06em}
+.warn{font-family:"Geist Mono",monospace;font-size:12px!important;text-transform:uppercase;letter-spacing:.03em;color:var(--warn)!important}
+.band+.band{border-top:1px solid var(--line)!important}
+/* stages: always on night */
+.stage,.board,.cloth,.zoom{background:var(--ds-night)!important;border-radius:0!important;background-image:none!important;color:var(--ds-chalk)}
+.stage button:not([style*="background"]),.board button,.cloth button,.tools button,.stagebar button{border-color:var(--ds-chalk)!important;color:var(--ds-chalk)!important;background:transparent!important}
+.stage button:hover,.stage button.on,.tools button.on,.tools button:hover,.stagebar button.on,.stagebar button:hover{background:var(--ds-chalk)!important;color:var(--ds-night)!important}
+.readout,.status,.scrub{font-family:"Geist Mono",monospace;font-size:12px!important;text-transform:uppercase;letter-spacing:.05em;color:#55554F!important}
+.readout b,.status b{color:var(--ds-chalk)!important}
+.stage svg,.zoom svg,.board svg,.cloth svg{border-radius:0!important}
+.ring,.rings>*{border-radius:0!important;background:transparent!important;border-color:var(--line)!important}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:2px}
+code{border-radius:0!important}
+.dot{border-radius:50%}
+
+
+/* ---- light theme and polish (v2) ---- */
+:root{color-scheme:only light;--rad:12px;--lift:0 1px 2px rgba(20,20,20,.05),0 8px 24px rgba(20,20,20,.07);--tint:#F5F5F2}
+html,body{background:#FFFFFF!important}
+.stage,.board,.cloth,.zoom{border:1px solid var(--line)!important;border-radius:var(--rad)!important;box-shadow:var(--lift);overflow:hidden}
+button{transition:background-color .15s,color .15s,box-shadow .15s,transform .08s;font-weight:500}
+button:not(.gt):active{transform:translateY(1px)}
+button:not([style*="background"]):not(.gt){border-radius:999px!important}
+button.go:not([style*="background"]),#genB:not([style*="background"]),#svBtn:not([style*="background"]),#buildB:not([style*="background"]){background:var(--ds-signal)!important;color:#FFFFFF!important;border-color:var(--ds-signal)!important;box-shadow:0 2px 10px rgba(255,79,31,.28)}
+button.go:not([style*="background"]):hover,#genB:not([style*="background"]):hover,#svBtn:not([style*="background"]):hover,#buildB:not([style*="background"]):hover{background:#C93A12!important;color:#FFFFFF!important;border-color:#C93A12!important}
+button:disabled{opacity:.45;box-shadow:none!important}
+select,input[type=number],input[type=text],textarea{border-radius:10px!important;background-color:#FFFFFF!important;border:1px solid rgba(20,20,20,.3)!important;color:var(--ds-ink)!important}
+select{appearance:none;-webkit-appearance:none;padding-right:38px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23141414' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 13px center!important}
+select:hover,input:hover{border-color:rgba(20,20,20,.55)!important}
+:focus-visible{outline:2px solid var(--ds-signal)!important;outline-offset:2px}
+.tabs,#tabs{background:var(--tint);border-radius:999px;padding:4px;gap:2px!important;border:0!important;display:flex;flex-wrap:wrap}
+.tabs button:not([style*="background"]),#tabs button:not([style*="background"]){border:0!important;flex:1 1 auto}
+.gt{border-radius:var(--rad)!important;overflow:hidden;transition:transform .12s,box-shadow .15s,border-color .15s!important;box-shadow:0 1px 2px rgba(20,20,20,.05)}
+.gt:hover{transform:translateY(-2px);box-shadow:var(--lift);border-color:#141414!important}
+.gt.on{border-color:var(--ds-signal)!important;box-shadow:0 0 0 2px var(--ds-signal)!important}
+.tw{border:1px solid var(--line);border-radius:var(--rad);overflow:auto;background:#FFFFFF}
+.tw table{margin:0}.tw tr:last-child td{border-bottom:0}.tw tbody tr:hover td,.tw tr:hover td{background:var(--tint)}
+details.about{border:1px solid var(--line);border-radius:var(--rad);padding:6px 14px;background:#FFFFFF}details.about[open]{padding-bottom:12px}
+details.about summary{font-weight:500;color:var(--ds-ink)!important}
+.band{background:#FFFFFF}
+h3.st{letter-spacing:.08em}
+.legend{color:#55554F!important}.legend .ki b{color:#141414!important}
+ol.rnds li{border-radius:8px}
+.note a,.sgh a,ul.src a{text-decoration-color:var(--ds-signal);text-underline-offset:3px}
+@media print{.stage,.board{box-shadow:none}}
+
+/* light v2b */
+.stage select,.stage .tools select,.tools select,.board select,.stagebar select{background-color:#FFFFFF!important;color:#141414!important;border:1px solid rgba(20,20,20,.3)!important}
+.stage input[type=number],.stage input[type=text]{background-color:#FFFFFF!important;color:#141414!important}
+
+/* dark view switch */
+html{background:#FFFFFF}
+html.dkv{filter:invert(1) hue-rotate(180deg)}
+html.dkv img,html.dkv canvas,html.dkv video,html.dkv input[type=color]{filter:invert(1) hue-rotate(180deg)}
+#dkT{position:fixed;right:14px;bottom:14px;z-index:90;min-height:40px;padding:8px 16px;border-radius:999px!important;border:1px solid #141414!important;font:500 12px "Geist Mono",ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;box-shadow:0 2px 10px rgba(20,20,20,.18)}
+@media print{#dkT{display:none!important}html.dkv{filter:none!important}}
+</style>
+</head>
+<body>
+<section class="band"><div class="wrap">
+<div class="top">
+<div><h1>Teneriffe wheel generator</h1>
+<p>Set the spokes, stack the rings from the centre out, and the board, pin template, steps, thread estimate and crochet version update together.</p></div>
+</div>
+<div class="grid">
+<div class="board" aria-label="Wheel preview">
+<div class="fig"><svg id="wheel" role="img" aria-label="Preview of the Teneriffe wheel"></svg></div>
+<div class="readout" id="readout"></div>
+</div>
+<div class="panel">
+<div class="presets" id="presets"></div>
+<div class="row">
+<label for="spokes">Spokes (pins)<input id="spokes" type="number" min="8" max="200" step="1"></label>
+<label for="diam">Diameter, cm<input id="diam" type="number" min="2" max="40" step="0.5"></label>
+<label for="thread">Thread<select id="thread">
+<option value="0.25">Cotton no. 80 (about 0.25 mm)</option>
+<option value="0.3">Cotton no. 40 (about 0.3 mm)</option>
+<option value="0.4">Cotton no. 20 (about 0.4 mm)</option>
+<option value="0.5">Cotton no. 10 (about 0.5 mm)</option>
+</select></label>
+</div>
+<div class="rings" id="rings"></div>
+<div class="row" style="margin-top:12px">
+<button class="main" id="add">Add ring</button>
+<button id="undo">Undo</button>
+</div>
+<p class="warn" id="gwarn"></p>
+</div>
+</div>
+</div></section>
+
+<section class="band" style="border-top:1px solid var(--line)"><div class="wrap out">
+<div>
+<h2>Steps</h2>
+<div class="figs" id="figs"></div>
+<ol id="steps"></ol>
+</div>
+<div>
+<h2>Pin template</h2>
+<div class="tpl" id="tpl"></div>
+<p class="note" id="tplnote"></p>
+<div class="row"><button id="copy">Copy template SVG</button><span class="note" id="copied"></span></div>
+<h2 style="margin-top:18px">As a crochet doily</h2>
+<ol id="cro"></ol>
+<p class="note">An approximate translation: spokes become stitches or chain spaces, knots become clusters, woven wedges become stitch fans. Swatch before you commit.</p>
+</div>
+</div></section>
+
+<section class="band" style="border-top:1px solid var(--line)"><div class="wrap">
+<p class="note">Division rules (96 strands in sections of 8, 80 in sections of 10) follow the 1903 Teneriffe pattern booklets in the <a href="https://www.antiquepatternlibrary.org/pub/PDF/6-DS001Teneriffe.pdf">Antique Pattern Library</a> and the <a href="https://www2.cs.arizona.edu/patterns/weaving/books/archive_012.pdf">University of Arizona weaving archive</a>. Background: <a href="https://en.wikipedia.org/wiki/Tenerife_lace">Tenerife lace</a>, <a href="https://www.trc-leiden.nl/trc/index.php/en/blog/1591-tenerife-lace-at-the-trc">TRC Leiden</a>, <a href="https://www.theedkins.co.uk/jo/lace/collection/sol.htm">Jo Edkins on sol lace</a>. Thread lengths are rough estimates; thread diameters are approximate.</p>
+</div></section>
+
+<script>
+{
+const TYPES={darn:"Darned band",knot:"Knot ring",wedge:"Woven wedges",twist:"Twisted pairs",bare:"Bare spokes"};
+const PRESETS={
+"Proctor star, 96":{n:96,d:12,rings:[{t:"darn",a:0,b:14,g:8},{t:"knot",a:22,b:22,g:8},{t:"wedge",a:30,b:62,g:8,taper:"point"},{t:"knot",a:72,b:72,g:4},{t:"twist",a:84,b:84,g:2}]},
+"Ten petals, 80":{n:80,d:10,rings:[{t:"darn",a:0,b:18,g:10},{t:"wedge",a:24,b:70,g:10,taper:"point",alt:false},{t:"knot",a:80,b:80,g:5}]},
+"Simple daisy, 32":{n:32,d:6,rings:[{t:"darn",a:0,b:20,g:4},{t:"wedge",a:26,b:78,g:4,taper:"fan",alt:true},{t:"knot",a:88,b:88,g:2}]}
+};
+const $=id=>document.getElementById(id);
+const clone=o=>JSON.parse(JSON.stringify(o));
+let S=clone(PRESETS["Proctor star, 96"]);let thr=0.4;const hist=[];
+const save=()=>{hist.push(clone(S));if(hist.length>50)hist.shift()};
+const divisors=n=>{const r=[];for(let i=2;i<=Math.min(24,n/2);i++)if(n%i===0)r.push(i);return r};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function angleAt(i,r){
+  const N=S.n,base=2*Math.PI*i/N-Math.PI/2;const cps=[[0,base]];
+  for(const g of S.rings){const rm=g.t==="knot"||g.t==="twist"?g.a/100:null;if(rm===null)continue;
+    if(g.t==="knot"){const k=Math.floor(i/g.g);cps.push([rm,2*Math.PI*(k*g.g+(g.g-1)/2)/N-Math.PI/2])}
+    else{let j=i%2===0?i+1:i-1;if(j>=N)j=i;cps.push([rm,2*Math.PI*j/N-Math.PI/2])}}
+  cps.push([1,base]);cps.sort((p,q)=>p[0]-q[0]);
+  for(let k=1;k<cps.length;k++){if(r<=cps[k][0]){const[r0,a0]=cps[k-1],[r1,a1]=cps[k];const f=r1===r0?1:(r-r0)/(r1-r0);return a0+(a1-a0)*f}}
+  return base}
+const pt=(i,r,R,c)=>{const a=angleAt(i,r);return[c+Math.cos(a)*r*R,c+Math.sin(a)*r*R]};
+
+function rowsFor(g){const span=(g.b-g.a)/100;const n=Math.max(2,Math.round(span*S.d*10/thr/2.2));return n}
+function wedgeGroups(g){const G=Math.floor(S.n/g.g);const out=[];for(let k=0;k<G;k++){if(g.alt&&k%2)continue;out.push(k)}return out}
+
+function drawWheel(){
+  const s=$("wheel");const W=s.clientWidth||400;const c=W/2,R=W/2-18;let h="";
+  h+=`<circle cx="${c}" cy="${c}" r="${R+8}" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="10"/>`;
+  for(let i=0;i<S.n;i++){let d="";for(let k=0;k<=40;k++){const r=k/40;const[x,y]=pt(i,r,R,c);d+=(k?"L":"M")+x.toFixed(1)+" "+y.toFixed(1)}h+=`<path class="spk" d="${d}" fill="none" stroke="var(--thread)" stroke-opacity=".75" stroke-width="${Math.max(.5,W/900)}"/>`}
+  for(const g of S.rings){
+    if(g.t==="darn"){const n=Math.min(40,rowsFor(g));for(let k=0;k<=n;k++){const r=(g.a+(g.b-g.a)*k/n)/100;if(r<=0)continue;let d="";for(let i=0;i<=S.n;i++){const[x,y]=pt(i%S.n,r,R,c);d+=(i?"L":"M")+x.toFixed(1)+" "+y.toFixed(1)}h+=`<path d="${d}" fill="none" stroke="var(--thread)" stroke-width="${W/260}"/>`}}
+    if(g.t==="wedge"){const n=Math.min(28,rowsFor(g));for(const k of wedgeGroups(g)){for(let q=0;q<=n;q++){const f=q/n;const r=(g.a+(g.b-g.a)*f)/100;let lo=k*g.g,hi=k*g.g+g.g-1;if(g.taper==="point"){const cut=Math.floor(f*(g.g-1)/2);lo+=cut;hi-=cut;if(hi<=lo)hi=lo+1>k*g.g+g.g-1?lo:lo+1}let d="";for(let i=lo;i<=hi;i++){const[x,y]=pt(i,r,R,c);d+=(i>lo?"L":"M")+x.toFixed(1)+" "+y.toFixed(1)}h+=`<path d="${d}" fill="none" stroke="var(--thread)" stroke-width="${W/300}"/>`}}}
+    if(g.t==="knot"){const r=g.a/100;const G=Math.floor(S.n/g.g);for(let k=0;k<G;k++){const[x,y]=pt(k*g.g,r,R,c);h+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${Math.max(2,W/140)}" fill="var(--thread)"/>`}
+      let d="";for(let k=0;k<=G;k++){const[x,y]=pt((k%G)*g.g,r,R,c);d+=(k?"L":"M")+x.toFixed(1)+" "+y.toFixed(1)}h+=`<path d="${d}" fill="none" stroke="var(--thread)" stroke-opacity=".6" stroke-width="${W/500}"/>`}
+    if(g.t==="twist"){const r=g.a/100;for(let i=0;i<S.n;i+=2){const[x,y]=pt(i,r,R,c);h+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${Math.max(1.5,W/220)}" fill="var(--thread)"/>`}}
+  }
+  for(let i=0;i<S.n;i++){const a=2*Math.PI*i/S.n-Math.PI/2;h+=`<circle cx="${(c+Math.cos(a)*(R+8)).toFixed(1)}" cy="${(c+Math.sin(a)*(R+8)).toFixed(1)}" r="${Math.max(1.6,W/260)}" fill="var(--pin)"/>`}
+  h+=`<circle cx="${c}" cy="${c}" r="${Math.max(2,W/160)}" fill="var(--thread)"/>`;
+  s.innerHTML=h}
+
+function estimate(){
+  const Rmm=S.d*10/2;let m=S.n*Rmm;
+  for(const g of S.rings){
+    if(g.t==="darn"||g.t==="wedge"){const n=Math.round((g.b-g.a)/100*Rmm/thr);for(let q=0;q<n;q++){const r=(g.a+(g.b-g.a)*q/Math.max(1,n))/100*Rmm;if(g.t==="darn")m+=2*Math.PI*r;else{const groups=wedgeGroups(g).length;let span=g.g;if(g.taper==="point")span=Math.max(1,g.g-2*Math.floor(q/n*(g.g-1)/2));m+=groups*(2*Math.PI*r)*(span-1)/S.n+groups*2}}}
+    if(g.t==="knot"){const G=Math.floor(S.n/g.g);m+=2*Math.PI*g.a/100*Rmm+G*15}
+    if(g.t==="twist")m+=2*Math.PI*g.a/100*Rmm+S.n/2*6}
+  return m/1000}
+
+function warnings(){const w=[];for(const g of S.rings){if(["knot","wedge"].includes(g.t)&&S.n%g.g)w.push(`${TYPES[g.t]} at ${g.a}%: ${S.n} spokes don't divide into groups of ${g.g}; ${S.n%g.g} spoke${S.n%g.g>1?"s":""} will be left over.`);
+  if(g.t==="darn"&&S.n%2===0)w.push(`Darned band at ${g.a}–${g.b}%: ${S.n} is even, so plain over-under weaving round and round won't alternate. Add one extra thread at the centre, the usual trick.`);
+  if(g.t==="twist"&&S.n%2)w.push(`Twisted pairs: ${S.n} is odd, so one spoke has no partner.`);
+  if(g.b<g.a)w.push(`${TYPES[g.t]}: the end radius is inside the start.`)}
+  const sorted=[...S.rings].filter(g=>g.t!=="knot"&&g.t!=="twist").sort((p,q)=>p.a-q.a);for(let k=1;k<sorted.length;k++)if(sorted[k].a<sorted[k-1].b)w.push(`${TYPES[sorted[k-1].t]} and ${TYPES[sorted[k].t]} overlap between ${sorted[k].a}% and ${sorted[k-1].b}%.`);
+  return w}
+
+function stepText(g,Rmm){const r1=(g.a/100*Rmm).toFixed(0),r2=(g.b/100*Rmm).toFixed(0),G=Math.floor(S.n/g.g);
+  switch(g.t){
+  case"darn":return`Darn a solid band from ${r1} to ${r2} mm out: weave over one, under one, round and round, packing each round against the last (about ${Math.round((g.b-g.a)/100*Rmm/thr)} rounds).`;
+  case"knot":return`At ${r1} mm, tie the spokes into ${G} groups of ${g.g} with a single knot, carrying the working thread from knot to knot.`;
+  case"wedge":return`From ${r1} to ${r2} mm, weave back and forth across each group of ${g.g} spokes${g.alt?", every other group only":""}${g.taper==="point"?", dropping one spoke at each side every few rows so each wedge ends in a point":", keeping the full width so the wedges fan out"} (${wedgeGroups(g).length} wedges).`;
+  case"twist":return`At ${r1} mm, cross each pair of neighbouring spokes and catch the cross with a knot (${Math.floor(S.n/2)} twists).`;
+  default:return`Leave the spokes bare from ${r1} to ${r2} mm.`}}
+
+function croText(g){const G=Math.floor(S.n/g.g);switch(g.t){
+  case"darn":return`Rounds of sc on ${S.n} stitches until the band is ${(g.b-g.a)}% of the radius.`;
+  case"knot":return`Next round: (sc cluster joining ${g.g} sts, ch 3) × ${G}.`;
+  case"wedge":return g.taper==="point"?`Petals: work ${G} triangles of ${g.g} dc${g.alt?" in every other section":""}, decreasing 1 st each side per row; ch spaces between.`:`Fans: (${g.g} dc, ch 2) × ${G}${g.alt?", alternating with ch-sp sections":""}, adding a stitch to each fan every row.`;
+  case"twist":return`Round of crossed dc (X-stitch) over pairs: ${Math.floor(S.n/2)} crosses.`;
+  default:return`Chain spaces: (ch 5, sk 1) around.`}}
+
+function renderRings(){
+  const opts=divisors(S.n);
+  $("rings").innerHTML=S.rings.map((g,k)=>{const gs=[...new Set([...opts,g.g])].sort((p,q)=>p-q);const single=g.t==="knot"||g.t==="twist";
+    return`<div class="ring" data-k="${k}"><header><strong>Ring ${k+1}</strong><button class="x" data-del="${k}" aria-label="Remove ring ${k+1}">Remove</button></header>
+    <div class="two"><label for="t${k}">Kind<select id="t${k}" data-f="t">${Object.entries(TYPES).map(([v,l])=>`<option value="${v}"${v===g.t?" selected":""}>${l}</option>`).join("")}</select></label>
+    ${g.t==="twist"||g.t==="darn"||g.t==="bare"?"<span></span>":`<label for="g${k}">Spokes per group<select id="g${k}" data-f="g">${gs.map(v=>`<option${v===g.g?" selected":""}>${v}</option>`).join("")}</select></label>`}</div>
+    <label for="a${k}">${single?"At":"From"} ${g.a}% of the radius<input id="a${k}" type="range" min="0" max="100" value="${g.a}" data-f="a"></label>
+    ${single?"":`<label for="b${k}">To ${g.b}%<input id="b${k}" type="range" min="0" max="100" value="${g.b}" data-f="b"></label>`}
+    ${g.t==="wedge"?`<div class="two"><label for="p${k}">Shape<select id="p${k}" data-f="taper"><option value="point"${g.taper==="point"?" selected":""}>Pointed petals</option><option value="fan"${g.taper==="fan"?" selected":""}>Straight fans</option></select></label><label for="al${k}">Groups<select id="al${k}" data-f="alt"><option value="0"${!g.alt?" selected":""}>Every group</option><option value="1"${g.alt?" selected":""}>Every other group</option></select></label></div>`:""}
+    </div>`}).join("")}
+
+function render(full){
+  $("spokes").value=S.n;$("diam").value=S.d;$("thread").value=String(thr);
+  if(full)renderRings();drawWheel();
+  const Rmm=S.d*10/2;const pitch=Math.PI*S.d*10/S.n;const m=estimate();
+  $("readout").innerHTML=`<span><b>${S.n}</b> spokes</span><span><b>${S.d} cm</b> across</span><span>pins <b>${pitch.toFixed(1)} mm</b> apart</span><span>about <b>${m.toFixed(1)} m</b> of thread</span>`;
+  $("figs").innerHTML=`<div><b>${S.n}</b><span>pins on the rim</span></div><div><b>${pitch.toFixed(1)} mm</b><span>between pins</span></div><div><b>${m.toFixed(0)} m</b><span>thread, roughly</span></div>`;
+  const sorted=[...S.rings].sort((p,q)=>p.a-q.a);
+  $("steps").innerHTML=[`Pin a ${S.d} cm circle with ${S.n} pins, ${pitch.toFixed(1)} mm apart (template beside).`,`Wind the spokes: take the thread from pin 1 across the centre to the opposite pin, back to pin 2, and so on, until every pin holds a thread. Tie off the crossing at the centre.`,...sorted.map(g=>stepText(g,Rmm)),`Fasten off, lift the wheel from the pins and press it flat.`].map(t=>`<li>${esc(t)}</li>`).join("");
+  $("cro").innerHTML=[`Base: ring of ${S.n} sc (each stitch stands for one spoke).`,...sorted.map(croText),`Last round: (sc, ch 3 picot) in each of ${S.n} sts for the pin loops.`].map(t=>`<li>${esc(t)}</li>`).join("");
+  const w=warnings();$("gwarn").innerHTML=w.map(esc).join("<br>");
+  tpl(pitch)}
+
+function tpl(pitch){
+  const N=S.n,D=S.d*10;const size=D+20;const c=size/2,R=D/2;let h=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" width="${size}mm" height="${size}mm"><circle cx="${c}" cy="${c}" r="${R}" fill="none" stroke="#999" stroke-width=".3"/><circle cx="${c}" cy="${c}" r="1" fill="#000"/>`;
+  const step=N%8===0?8:N%10===0?10:N%6===0?6:5;
+  for(let i=0;i<N;i++){const a=2*Math.PI*i/N-Math.PI/2;const x=c+Math.cos(a)*R,y=c+Math.sin(a)*R;h+=`<circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r=".7" fill="#e0482f"/>`;
+    if(i%step===0){const lx=c+Math.cos(a)*(R+5),ly=c+Math.sin(a)*(R+5);h+=`<text x="${lx.toFixed(1)}" y="${(ly+1.3).toFixed(1)}" font-size="3.4" text-anchor="middle" font-family="sans-serif" fill="#333">${i+1}</text>`}}
+  h+=`<line x1="${c-R}" y1="${size-3}" x2="${c-R+10}" y2="${size-3}" stroke="#000" stroke-width=".4"/><text x="${c-R+12}" y="${size-2}" font-size="3" font-family="sans-serif">10 mm check</text></svg>`;
+  $("tpl").innerHTML=h;$("tpl").dataset.svg=h;
+  $("tplnote").textContent=`Drawn at true size: ${S.d} cm circle, ${N} pins numbered every ${step}. Paste the SVG into a drawing app and print at 100%, then check the 10 mm bar.`}
+
+$("presets").innerHTML=Object.keys(PRESETS).map(k=>`<button data-p="${esc(k)}">${esc(k)}</button>`).join("");
+$("presets").addEventListener("click",e=>{const p=e.target.dataset.p;if(!p)return;save();S=clone(PRESETS[p]);render(true)});
+$("spokes").addEventListener("change",e=>{const v=Math.round(+e.target.value);if(v>=8&&v<=200){save();S.n=v;render(true)}});
+$("diam").addEventListener("change",e=>{const v=+e.target.value;if(v>=2&&v<=40){save();S.d=v;render(false)}});
+$("thread").addEventListener("change",e=>{thr=+e.target.value;render(false)});
+$("add").addEventListener("click",()=>{save();const last=Math.max(0,...S.rings.map(g=>Math.max(g.a,g.b)));const a=Math.min(95,last+6);S.rings.push({t:"knot",a,b:a,g:divisors(S.n)[1]||2});render(true)});
+$("undo").addEventListener("click",()=>{if(hist.length){S=hist.pop();render(true)}});
+$("rings").addEventListener("click",e=>{const d=e.target.dataset.del;if(d===undefined)return;save();S.rings.splice(+d,1);render(true)});
+$("rings").addEventListener("input",e=>{const f=e.target.dataset.f;if(f!=="a"&&f!=="b")return;const k=+e.target.closest(".ring").dataset.k;const g=S.rings[k];g[f]=+e.target.value;if(g.t==="knot"||g.t==="twist")g.b=g.a;const single=g.t==="knot"||g.t==="twist";e.target.parentElement.firstChild.textContent=single?`At ${g.a}% of the radius`:(f==="a"?`From ${g.a}% of the radius`:`To ${g.b}%`);render(false)});
+$("rings").addEventListener("pointerdown",e=>{if(e.target.type==="range")save()});
+$("rings").addEventListener("change",e=>{const f=e.target.dataset.f;if(!f||f==="a"||f==="b")return;save();const k=+e.target.closest(".ring").dataset.k;const g=S.rings[k];
+  if(f==="t"){g.t=e.target.value;if(g.t==="knot"||g.t==="twist")g.b=g.a;else if(g.b<=g.a)g.b=Math.min(100,g.a+15);if(g.t==="wedge"&&!g.taper)g.taper="point";if(g.t==="twist")g.g=2}
+  else if(f==="g")g.g=+e.target.value;else if(f==="taper")g.taper=e.target.value;else if(f==="alt")g.alt=e.target.value==="1";render(true)});
+$("copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText($("tpl").dataset.svg);$("copied").textContent="Copied."}catch(err){$("copied").textContent="Copy was blocked; select the template and copy it instead."}});
+const ro=new ResizeObserver(()=>drawWheel());ro.observe($("wheel"));
+render(true);
+}
+</script>
+<button id="dkT" type="button" style="background:#FFFFFF;color:#141414" aria-pressed="false">Dark view</button>
+<script>(function(){var b=document.getElementById("dkT"),K="dsgn.darkview",on=false;try{on=localStorage.getItem(K)==="1"}catch(e){}function set(v){on=v;document.documentElement.classList.toggle("dkv",v);b.textContent=v?"Light view":"Dark view";b.setAttribute("aria-pressed",v?"true":"false");try{localStorage.setItem(K,v?"1":"0")}catch(e){}}set(on);b.addEventListener("click",function(){set(!on)})})();</script>
+</body>
+</html>

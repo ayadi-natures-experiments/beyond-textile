@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Doily and Mandala Builder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jura:wght@300;400;700&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{font:16px/1.55 Geist,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.05}
+h2{margin-bottom:12px}h3{margin:0 0 10px}
+.band{padding:clamp(20px,3vw,44px) max(5vw,16px)}
+.wrap{max-width:1360px;margin:0 auto}
+.lead{margin:10px 0 18px;color:var(--soft);max-width:76ch}
+.kicker{font-family:"Geist Mono",monospace;font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--soft);display:flex;justify-content:space-between;border-bottom:1px solid var(--ink);padding-bottom:6px;margin-bottom:18px}
+.kicker b{color:var(--accent);font-weight:500}
+.grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:start}
+.stage{padding:12px;position:sticky;top:12px}
+.stage svg#stage{display:block;width:100%;height:auto;max-height:80vh;touch-action:none;user-select:none}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 16px}
+.stage .bar{gap:4px 14px;margin:10px 0 0}
+.stage label.inl{color:#c9c9c4;font-family:"Geist Mono",monospace;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:8px 0 0;font-family:"Geist Mono",monospace;font-size:11px;text-transform:uppercase;color:#55554F}
+.legend i{display:inline-block;width:12px;height:12px;vertical-align:-1px;margin-right:6px}
+#spin{font-family:Jura,sans-serif!important;font-weight:700;font-size:18px!important;padding:12px 24px;border-radius:999px!important;background:var(--ds-signal)!important;color:#fff!important;border-color:var(--ds-signal)!important}
+#spin:hover{background:var(--ink)!important;border-color:var(--ink)!important;color:var(--bg)!important}
+.seedT{font-family:"Geist Mono",monospace;font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+.sec{padding:0 0 16px;margin:0 0 16px;border-bottom:1px solid var(--line)}
+.sec>h3{display:flex;justify-content:space-between;align-items:baseline}
+label{display:flex;flex-direction:column;gap:4px;margin:0 0 14px}
+label.inl{flex-direction:row;align-items:center;gap:8px;margin:0;min-height:40px}
+.row2{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+select,input,button{font-size:15px}
+select,input[type=number]{padding:8px 10px;min-height:44px;width:100%}
+input[type=range]{accent-color:var(--ds-signal);min-height:36px;width:100%}
+button{min-height:44px;padding:8px 14px;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px;align-items:center}
+.kv{font-family:"Geist Mono",monospace;font-size:13px;text-transform:uppercase;padding:0 8px}
+.lbl{font-family:"Geist Mono",monospace;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--soft);margin:0 0 6px}
+.types{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tcol{display:flex;flex-direction:column;gap:6px}
+.tcol .lbl{margin:0 0 2px;color:var(--ink)}
+label.tk{flex-direction:row;align-items:center;gap:6px;margin:0;padding:5px 6px;border:1px solid var(--line);font-size:12px;line-height:1.2;cursor:pointer}
+label.tk svg{width:30px;height:30px;background:#FFFFFF;flex:none;padding:2px}
+#pals{display:flex;flex-direction:column;gap:6px}
+#pals .pb{display:flex;gap:10px;align-items:center;justify-content:flex-start;text-align:left;border-radius:0!important}
+#pals .pb span{display:flex}#pals .pb i{width:18px;height:18px;display:block}
+.pal{display:flex;gap:6px;margin:0 0 14px;flex-wrap:wrap}
+.pal button{width:34px;height:34px;min-height:0;padding:0}
+.pal input[type=color]{width:44px;height:40px;padding:2px;border:1px solid var(--line);background:none;cursor:pointer}
+.pal button.on{outline:2px solid var(--ds-signal);outline-offset:2px}
+.selT{font-family:"Geist Mono",monospace;font-size:13px;text-transform:uppercase;letter-spacing:.05em;margin:0 0 12px}
+.selGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin:0 0 10px}
+.chartWrap{background:#FFFFFF;padding:8px;aspect-ratio:1;display:flex;align-items:center;justify-content:center}
+.chartWrap svg{width:100%;height:100%}
+ol.rnds{padding:0;margin:0 0 10px;list-style:none;border-top:1px solid var(--ink)}
+ol.rnds li{padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+ol.rnds li b{font-family:"Geist Mono",monospace;font-size:12px;text-transform:uppercase;font-weight:500;margin-right:6px}
+ol.rnds li.last>b{color:var(--ds-signal-ink)}
+.ct{font-family:"Geist Mono",monospace;font-size:12px;color:var(--soft)}
+.jn{margin:8px 0 0 12px;padding:8px 12px;border-left:3px solid var(--ds-signal)}
+.jn p{margin:0 0 6px}.jn ul{margin:0;padding-left:1.1em}.jn li{margin:0 0 6px;border:0!important;padding:0!important}
+.jn li b{font-family:Geist,sans-serif!important;text-transform:none!important;font-size:14px!important;font-weight:600!important}
+.tip,.note{font-size:14px;color:var(--soft);margin:6px 0}
+.warn{font-size:14px;color:light-dark(#b3261e,#ff8a7a);font-weight:500;margin:6px 0}
+.out{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:32px;align-items:start}
+ol.steps{list-style:none;padding:0;margin:0;border-top:1px solid var(--ink)}
+ol.steps>li{border-bottom:1px solid var(--line)}
+ol.steps>li.on{background:var(--hl)}
+ol.steps>li.bad summary{color:light-dark(#b3261e,#ff8a7a)}
+ol.steps summary{display:flex;gap:10px;align-items:center;padding:9px 4px;cursor:pointer;font-size:14px;list-style:none}
+ol.steps summary::-webkit-details-marker{display:none}
+ol.steps summary::after{content:"+";margin-left:auto;font-family:"Geist Mono",monospace;color:var(--soft)}
+ol.steps details[open] summary::after{content:"−"}
+ol.steps details>*:not(summary){margin-left:44px;margin-right:8px}
+ol.steps details>p{font-size:14px}
+ol.steps .n{font-family:"Geist Mono",monospace;width:2.6em;text-align:right;color:var(--soft);flex:none}
+.dot{display:inline-block;width:13px;height:13px;border-radius:50%;border:1px solid rgba(0,0,0,.25);flex:none;margin-right:6px;vertical-align:-2px}
+.sq{display:inline-block;width:13px;height:13px;border:1px solid rgba(0,0,0,.35);flex:none;margin-right:6px}
+.sum{font-size:14px;margin:4px 0 10px}
+.dot.hatch{background:repeating-linear-gradient(45deg,#141414 0 2px,#141414 2px 4px)}
+.figs{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:0 0 16px}
+.figs div{padding-top:6px}.figs b{display:block;font-size:28px}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:7px 10px;border-bottom:1px solid;text-align:left}td.n,th.n{font-family:"Geist Mono",monospace;text-align:right}
+.keyBox{background:#FFFFFF;color:#141414;padding:14px;margin-top:18px}
+.ky{display:flex;gap:10px;align-items:center;font-size:13px;margin:0 0 8px}
+.ky svg{width:30px;height:36px;flex:none}
+.ky b{font-family:"Geist Mono",monospace;font-weight:500;margin-right:4px;color:#FF4F1F}
+
+.zw{overflow:auto;max-height:80vh}
+.stage svg#stage{max-height:none}
+#stage.nosy .sy{display:none}
+.cap{font-family:"Geist Mono",monospace;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:#55554F;margin:8px 0 0}
+.selHead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 10px}.selHead .selT{margin:0}
+#selSec.has{border:1px solid var(--ink);padding:14px}
+.chartWrap{aspect-ratio:auto;max-height:420px;margin:0 0 6px}.chartWrap svg{max-height:400px}
+.selGrid{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:end;margin-top:10px}
+.fh{margin:14px 0 6px!important;font-size:14px!important}
+.saveRow{display:flex;gap:8px;margin:0 0 8px}.saveRow input{flex:1;min-height:44px;padding:8px 10px;font-size:15px}
+#svList{list-style:none;padding:0;margin:0 0 10px}#svList li{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}#svList li span{flex:1}
+.mv summary{cursor:pointer;font-size:14px;padding:8px 0}.mv textarea{width:100%;font:12px "Geist Mono",monospace;margin:0 0 8px}
+label.tk svg{width:34px;height:34px}
+
+.app{padding-top:14px!important;padding-bottom:20px!important}
+.head{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin:0 0 8px}
+.head h1{font-size:clamp(24px,3vw,38px)!important}
+.acts{display:flex;gap:8px}
+#spin{font-size:15px!important;padding:8px 18px!important}
+.about{margin:0 0 12px}.about summary{cursor:pointer;font-size:14px;color:var(--soft);padding:4px 0}.about .lead{margin:6px 0 0}
+.grid{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:22px}
+.stage{top:8px}
+.zw{max-height:calc(100vh - 250px);min-height:300px}
+.tools{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 0 8px}
+.tg{display:flex;gap:6px;align-items:center}
+.stage .tools select{background:#141414!important;color:#141414!important;border:1px solid #141414!important}
+.tools select{width:11em;min-height:40px;padding:6px 8px}
+.tools button{min-height:40px;min-width:44px}#addP{min-width:5.5em}
+.cap{min-height:1.5em;margin:6px 0 0}
+.stage .bar{margin:4px 0 0}
+.side{position:sticky;top:8px}
+.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;border-bottom:1px solid var(--ink)}
+.tabs button{border-radius:0!important;border-bottom:0!important;padding:8px 4px;font-size:13px;min-height:44px}
+.side .tabs button.on,.side .tabs button:hover{background:var(--ink)!important;color:var(--bg)!important}
+.tabBody{max-height:calc(100vh - 150px);overflow:auto;padding:16px 4px 16px 0}
+#selSec.has{border:0;padding:0}
+@media(max-width:1050px){.side,.stage{position:static}.tabBody{max-height:none}.zw{max-height:70vh}}
+@media(max-width:560px){.tabs button{font-size:11px;padding:6px 2px}}
+[hidden]{display:none!important}
+@media(max-width:1050px){.grid,.out{grid-template-columns:minmax(0,1fr)}.stage{position:static}}
+@media(max-width:700px){.types{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.selGrid,.row2{grid-template-columns:minmax(0,1fr)}.figs{grid-template-columns:repeat(2,1fr)}}
+@media print{.noprint{display:none!important}.stage{position:static}.grid,.out{grid-template-columns:minmax(0,1fr)}}
+/* DSGN design system: paper/ink and night/chalk grounds, one Signal-orange accent,
+   Jura display, Geist Mono labels, Geist body; 0 corners, hairlines, no cards or shadows */
+:root{--ds-paper:#FFFFFF;--ds-ink:#141414;--ds-night:#FFFFFF;--ds-chalk:#141414;--ds-signal:#FF4F1F;--ds-signal-ink:#E0461A;--ds-marker:#C8C8C5;
+  --bg:light-dark(var(--ds-paper),var(--ds-night));--ink:light-dark(var(--ds-ink),var(--ds-chalk));--soft:light-dark(#55554f,#55554F);
+  --line:light-dark(rgba(20,20,20,.28),rgba(237,237,234,.24));--panel:transparent;--accent:var(--ds-signal);--warn:var(--ds-signal-ink)}
+body{background:var(--bg);color:var(--ink);font-family:Geist,system-ui,sans-serif}
+h1,h2,h3{font-family:Jura,"Geist Mono",sans-serif!important;font-weight:700!important;text-transform:uppercase;letter-spacing:.02em}
+h1{font-size:clamp(34px,4.6vw,52px)!important;line-height:1}
+h2{font-size:22px!important}
+h3{font-size:16px!important;letter-spacing:.06em}
+.lead,.note,.sub{font-family:Geist,system-ui,sans-serif}
+label{font-family:"Geist Mono",monospace;font-size:12px!important;text-transform:uppercase;letter-spacing:.06em;color:var(--soft)}
+button{font-family:"Geist Mono",monospace!important;font-size:13px!important;text-transform:uppercase;letter-spacing:.04em;border-radius:0!important;border:1px solid var(--ink)!important;transition:none}
+button:not([style*="background"]){background:transparent!important;color:var(--ink)!important}
+button:not([style*="background"]):hover,button.on:not([style*="background"]){background:var(--ink)!important;color:var(--bg)!important}
+.rep button.up{background:var(--ink)!important}
+button[style*="background"]{border-color:var(--line)!important}
+button[style*="background"].sel,button[style*="background"].on{outline:2px solid var(--ds-signal)!important;outline-offset:1px}
+.rr,.r,.ed{border-radius:0!important}
+.rr.sel,.r.sel{border-color:var(--ds-signal)!important;box-shadow:none!important}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:1px solid var(--ink)!important;outline-offset:2px!important}
+.chips button,.presets button,.tabs button{border-radius:999px!important}
+select,input[type=number],input[type=text],textarea{border-radius:0!important;border:1px solid var(--ink)!important;background:transparent!important;color:var(--ink)!important;font-family:"Geist Mono",monospace!important}
+select option{background:var(--bg);color:var(--ink)}
+.panel,.ed,.card,.gauge,.tplbox{border-radius:0!important;box-shadow:none!important}
+.panel{background:transparent!important;border:0!important;border-top:1px solid var(--ink)!important;padding:16px 0 0!important}
+.ed{background:transparent!important;border:1px solid var(--line)!important}
+.step{border-color:var(--line)!important}
+.card{background:transparent!important;border:1px solid var(--line)!important}
+th{font-family:"Geist Mono",monospace;font-size:11px;text-transform:uppercase;letter-spacing:.08em;background:var(--bg)!important;color:var(--soft)}
+th,td{border-color:var(--line)!important}
+tr.hi td{background:var(--hl)!important;color:var(--ds-ink)}
+.figs div{border-top:1px solid var(--ink)!important}
+.figs b{font-family:Jura,sans-serif!important;font-weight:700!important}
+.figs span{font-family:"Geist Mono",monospace;font-size:11px!important;text-transform:uppercase;letter-spacing:.06em}
+.warn{font-family:"Geist Mono",monospace;font-size:12px!important;text-transform:uppercase;letter-spacing:.03em;color:var(--warn)!important}
+.band+.band{border-top:1px solid var(--line)!important}
+/* stages: always on night */
+.stage,.board,.cloth,.zoom{background:var(--ds-night)!important;border-radius:0!important;background-image:none!important;color:var(--ds-chalk)}
+.stage button:not([style*="background"]),.board button,.cloth button,.tools button,.stagebar button{border-color:var(--ds-chalk)!important;color:var(--ds-chalk)!important;background:transparent!important}
+.stage button:hover,.stage button.on,.tools button.on,.tools button:hover,.stagebar button.on,.stagebar button:hover{background:var(--ds-chalk)!important;color:var(--ds-night)!important}
+.readout,.status,.scrub{font-family:"Geist Mono",monospace;font-size:12px!important;text-transform:uppercase;letter-spacing:.05em;color:#55554F!important}
+.readout b,.status b{color:var(--ds-chalk)!important}
+.stage svg,.zoom svg,.board svg,.cloth svg{border-radius:0!important}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:2px}
+code{border-radius:0!important}
+.dot{border-radius:50%}
+
+
+table tr.cur td{background:var(--hl)}
+#cmp button{min-height:36px;padding:4px 10px;text-align:left;border-radius:0!important;font-size:13px}
+ol.work{padding-left:1.3em;margin:0}ol.work li{margin:0 0 10px;font-size:15px;max-width:75ch}
+.row2b{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media print{body{background:#fff}.stage{background:#fff!important;padding:0}#stage{width:var(--mm)!important;max-height:none!important}.zw{max-height:none;overflow:visible}}
+:root{--hl:light-dark(#C8C8C5,#D5D5D0)}
+
+:root{--hl:light-dark(#C8C8C5,#D5D5D0)}
+.tabs{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+.sw{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px;border:1px solid var(--line);vertical-align:0}
+.chk{flex-direction:row!important;align-items:center;gap:10px!important}
+#layers label span{display:flex;align-items:center}
+button:disabled{opacity:.45;cursor:not-allowed}
+.stage .tg button.on{background:#141414!important;color:#FFFFFF!important}
+.sd{font-family:"Geist Mono",monospace;font-size:11px;color:var(--soft);text-transform:uppercase}
+table{width:100%;border-collapse:collapse;margin:0 0 12px;font-size:14px}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:middle}th{font-family:"Geist Mono",monospace;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--soft);font-weight:500}
+tr.on td{background:var(--hl)}td.bad{color:var(--ds-signal);font-weight:600}
+.pm{display:inline-flex;gap:4px}.pm button{min-height:36px;min-width:40px;padding:2px 8px}
+button.lk{min-height:36px;padding:4px 10px;text-align:left}
+.tw{overflow-x:auto}
+ol.rnds{list-style:none;padding:0}ol.rnds li{font-size:15px;line-height:1.5}ol.rnds ul{margin:8px 0 8px 1.1em;padding:0}ol.rnds ul li{border:0;padding:3px 0;font-size:14px;list-style:disc}
+.ct{color:var(--soft);font-size:13px}
+ul.watch{padding-left:1.2em;margin:0}ul.watch li{margin:0 0 10px;font-size:15px;max-width:75ch}
+ul.src{padding-left:1.2em;font-size:14px}ul.src li{margin:0 0 6px}
+.two{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px}@media(max-width:900px){.two{grid-template-columns:1fr}}
+
+.tabs{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+:root{--wn:light-dark(#8a5a00,#A87900)}
+.rd{border-bottom:1px solid var(--line);padding:0 0 10px;margin:0 0 12px}.rd label{margin:0 0 8px}.rd label span{display:flex;align-items:center;flex-wrap:wrap;gap:0 4px}
+.vd{font-style:normal;font-family:"Geist Mono",monospace;font-size:11px;text-transform:uppercase;margin-left:auto;color:var(--soft)}.vd.bad,td.bad{color:var(--ds-signal);font-weight:600}.vd.warn,td.warn{color:var(--wn);font-weight:600}
+.pr{display:flex;align-items:center;gap:10px;margin:0 0 6px;flex-wrap:wrap}.pr .lbl{margin:0;min-width:9.5em}.pr b{min-width:2em;text-align:center;display:inline-block;font-family:"Geist Mono",monospace}
+.pm{align-items:center}button.au{min-height:36px;padding:2px 10px;font-size:12px}
+#rounds{max-height:54vh;overflow:auto;padding-right:6px}
+.pr select.psel{flex:1;min-width:9em;min-height:38px}.pr label.lbl{margin:0;min-width:9.5em}.pr.rb{gap:6px;margin-top:8px}.pr.rb button{min-height:34px;padding:2px 9px;font-size:12px}.rf{color:var(--wn)!important;margin:4px 0}
+@media print{#rounds{max-height:none}}
+
+/* ---- light theme and polish (v2) ---- */
+:root{color-scheme:only light;--rad:12px;--lift:0 1px 2px rgba(20,20,20,.05),0 8px 24px rgba(20,20,20,.07);--tint:#F5F5F2}
+html,body{background:#FFFFFF!important}
+.stage,.board,.cloth,.zoom{border:1px solid var(--line)!important;border-radius:var(--rad)!important;box-shadow:var(--lift);overflow:hidden}
+button{transition:background-color .15s,color .15s,box-shadow .15s,transform .08s;font-weight:500}
+button:not(.gt):active{transform:translateY(1px)}
+button:not([style*="background"]):not(.gt){border-radius:999px!important}
+button.go:not([style*="background"]),#genB:not([style*="background"]),#svBtn:not([style*="background"]),#buildB:not([style*="background"]){background:var(--ds-signal)!important;color:#FFFFFF!important;border-color:var(--ds-signal)!important;box-shadow:0 2px 10px rgba(255,79,31,.28)}
+button.go:not([style*="background"]):hover,#genB:not([style*="background"]):hover,#svBtn:not([style*="background"]):hover,#buildB:not([style*="background"]):hover{background:#C93A12!important;color:#FFFFFF!important;border-color:#C93A12!important}
+button:disabled{opacity:.45;box-shadow:none!important}
+select,input[type=number],input[type=text],textarea{border-radius:10px!important;background-color:#FFFFFF!important;border:1px solid rgba(20,20,20,.3)!important;color:var(--ds-ink)!important}
+select{appearance:none;-webkit-appearance:none;padding-right:38px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23141414' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 13px center!important}
+select:hover,input:hover{border-color:rgba(20,20,20,.55)!important}
+:focus-visible{outline:2px solid var(--ds-signal)!important;outline-offset:2px}
+.tabs,#tabs{background:var(--tint);border-radius:999px;padding:4px;gap:2px!important;border:0!important;display:flex;flex-wrap:wrap}
+.tabs button:not([style*="background"]),#tabs button:not([style*="background"]){border:0!important;flex:1 1 auto}
+.gt{border-radius:var(--rad)!important;overflow:hidden;transition:transform .12s,box-shadow .15s,border-color .15s!important;box-shadow:0 1px 2px rgba(20,20,20,.05)}
+.gt:hover{transform:translateY(-2px);box-shadow:var(--lift);border-color:#141414!important}
+.gt.on{border-color:var(--ds-signal)!important;box-shadow:0 0 0 2px var(--ds-signal)!important}
+.tw{border:1px solid var(--line);border-radius:var(--rad);overflow:auto;background:#FFFFFF}
+.tw table{margin:0}.tw tr:last-child td{border-bottom:0}.tw tbody tr:hover td,.tw tr:hover td{background:var(--tint)}
+details.about{border:1px solid var(--line);border-radius:var(--rad);padding:6px 14px;background:#FFFFFF}details.about[open]{padding-bottom:12px}
+details.about summary{font-weight:500;color:var(--ds-ink)!important}
+.band{background:#FFFFFF}
+h3.st{letter-spacing:.08em}
+.legend{color:#55554F!important}.legend .ki b{color:#141414!important}
+ol.rnds li{border-radius:8px}
+.note a,.sgh a,ul.src a{text-decoration-color:var(--ds-signal);text-underline-offset:3px}
+@media print{.stage,.board{box-shadow:none}}
+
+/* light v2b */
+.stage select,.stage .tools select,.tools select,.board select,.stagebar select{background-color:#FFFFFF!important;color:#141414!important;border:1px solid rgba(20,20,20,.3)!important}
+.stage input[type=number],.stage input[type=text]{background-color:#FFFFFF!important;color:#141414!important}
+
+/* dark view switch */
+html{background:#FFFFFF}
+html.dkv{filter:invert(1) hue-rotate(180deg)}
+html.dkv img,html.dkv canvas,html.dkv video,html.dkv input[type=color]{filter:invert(1) hue-rotate(180deg)}
+#dkT{position:fixed;right:14px;bottom:14px;z-index:90;min-height:40px;padding:8px 16px;border-radius:999px!important;border:1px solid #141414!important;font:500 12px "Geist Mono",ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;box-shadow:0 2px 10px rgba(20,20,20,.18)}
+@media print{#dkT{display:none!important}html.dkv{filter:none!important}}
+</style>
+</head>
+<body>
+<section class="band app"><div class="wrap">
+<div class="kicker"><span>Crochet · In the round</span><b>Doilies and mandalas</b><span>Pattern №_16</span></div>
+<div class="head"><h1>Doily and mandala builder</h1><div class="acts noprint"><button id="print">Print pattern</button></div></div>
+<details class="about noprint"><summary>What this tool does</summary><p class="lead">Build a doily or mandala one round at a time: solid rounds, mesh, arches, V-stitches, open shells, clusters, popcorns, shells, fans, granny groups, petals, picot loops and three finishes. Every round type works on any round below it: when a count does not divide evenly the tool spaces it as evenly as possible and writes out the exact skips, so changing an early round recalculates the later ones without removing them. On each round you choose what it is worked into, how it is spaced, its size and its chains. For every round the tool checks whether it will lie flat, by comparing what you put around the edge with the circle it has to cover, and sets the chains, increases or shell size to make it flat. You can override any number and watch the check change. You get a full symbol chart, the written pattern with counts, the size, and a thread estimate.</p></details>
+<div class="grid">
+<div class="stage">
+<div class="tools noprint"><span class="tg"><button id="zOut" aria-label="Zoom out">−</button><button id="zFit">Fit</button><button id="zIn" aria-label="Zoom in">+</button></span></div>
+<div class="zw"><svg id="stage" role="img" aria-label="Symbol chart of the doily"></svg></div>
+<p class="cap"><span id="cap"></span></p><p class="legend" id="legend"></p></div>
+<div class="side noprint">
+<div class="tabs" id="tabs" role="tablist"><button data-tab="rounds" class="on">Rounds</button><button data-tab="opts">Thread &amp; options</button><button data-tab="saved">Saved</button></div>
+<div class="tabBody">
+<div data-pane="rounds"><label for="preset">Start from<select id="preset"></select></label>
+<div class="chips"><button id="addB">Add a round</button><button id="remB">Remove last</button><button id="rndB">Surprise me</button><button id="autoB">Auto-fit all</button></div><p class="note" id="stackMsg">Change any round, even the first, and the rounds above it are recalculated, not removed. Numbers you set yourself stay pinned.</p>
+<div id="rounds"></div></div>
+<div data-pane="opts" hidden><label for="gauge" id="gaugeL">Your gauge: single crochet per 10 cm<input id="gauge" type="number" step="0.5"></label><p class="note">Sets the finished size and thread length. Fine cotton thread is often 30 to 40; double knitting yarn about 18 to 22.</p>
+<label for="flat" id="flatL">Your flat-circle number for double crochet<input id="flat" type="number" step="1"></label><p class="note">The textbook figure is 12 increases a round. If your own plain circles need 11 or 13 to lie flat, enter that: all stitch heights and every flatness check scale with it.</p>
+<label for="terms">Pattern written in<select id="terms"><option value="us">US terms</option><option value="uk">UK terms</option></select></label>
+<label for="ring">Start with<select id="ring"><option value="magic">A magic ring</option><option value="ch">A ring of 5 chains</option></select></label>
+<label for="pic">Picot size<select id="pic"><option value="3">Chain 3 (standard)</option><option value="4">Chain 4</option><option value="5">Chain 5 (bold)</option></select></label>
+<label for="pal">Round colours<select id="pal"></select></label></div>
+<div data-pane="saved" hidden><div class="saveRow"><input id="svName" type="text" placeholder="Name this doily" aria-label="Name this doily"><button id="svBtn">Save</button></div><p class="note" id="svMsg">Saves the rounds and every number you set, in this browser.</p><ul id="svList"></ul></div>
+</div></div>
+</div>
+</div></section>
+<section class="band"><div class="wrap two">
+<div><h2>Flatness, round by round</h2><div class="tw"><table id="flatT"></table></div><p class="note">100% is the amount that lies flat. Below about 93% a round cups; solid rounds above about 118% and lace above about 128% ruffle. Arches are judged by chain length against the gap they span.</p>
+<h2 style="margin-top:22px">Written pattern</h2><p class="note" style="margin-top:0" id="abbr"></p><ol class="rnds" id="pat"></ol></div>
+<div><h2>Numbers</h2><div class="figs" id="figs" style="grid-template-columns:repeat(2,1fr)"></div><h2 style="margin-top:20px">What to watch</h2><ul class="watch" id="watch"></ul></div>
+</div></section>
+<section class="band"><div class="wrap">
+<h2>Method and sources</h2>
+<p class="note" style="max-width:85ch">A piece worked from the centre lies flat only when each round's circumference matches its distance from the centre. The stitch heights here are taken from the standard flat-circle rule (6 increases a round for single crochet, 8 for half double, 12 for double; 16 is used for treble, where sources range from 12 to 18), which fixes each stitch's height relative to its width. Every round is then scored as what it puts around the edge divided by the circle at that radius. Too little cups and cannot be blocked out; too much ruffles and usually can, so the limits are tighter on the low side. The chain width, the limits and the thread estimate are this tool's working figures, not measured ones, and your own stitch height shifts the result, so work the first few rounds as a test.</p>
+<ul class="src"><li><a href="https://garturstitchfarm.squarespace.com/blog/crocheting-a-flat-circle" target="_blank" rel="noopener">Gartur Stitch Farm, “Crocheting a flat circle”</a>: multiples of 6, 8 and 12 for single, half double and double crochet, and that these shift with yarn and hook.</li><li><a href="https://justbcrafty.com/?p=83967" target="_blank" rel="noopener">Just Be Crafty, “How to crochet a flat circle”</a>: the increase formula round by round.</li><li><a href="https://www.creativecrochetcorner.com/video/crocheting-in-circles-020192" target="_blank" rel="noopener">Mary Beth Temple, “Crocheting in circles”</a>: 6, 9, 12 and 15 as a guideline, not a fixed rule.</li><li><a href="https://yourcrochet.com/?p=108523" target="_blank" rel="noopener">Your Crochet, flat circle guide</a>: 18 for treble crochet; sources differ between 12 and 18.</li><li><a href="https://forum.crochetville.com/topic/159989-help-with-curlingpuckering-doilies/" target="_blank" rel="noopener">Crochetville forum, “Help with curling/puckering doilies”</a>: cupping and ruffling as the ratio of circumference to diameter, and the cures for each.</li><li><a href="https://forum.crochetville.com/topic/157501-fractal-doily/" target="_blank" rel="noopener">Crochetville forum, “Fractal doily”</a>: cupping cannot be blocked out, ruffling often can; add a chain to cure cupping.</li><li><a href="https://www.ravelry.com/projects/PiggyWiggy96/doily-with-rose-motif" target="_blank" rel="noopener">Ravelry project notes, Rose Filet Doily</a>: a maker reducing chains between stitches to cure a doily that ran too full.</li></ul>
+</div></section>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const f1=n=>(Math.round(n*10)/10).toLocaleString(),F=v=>(+v).toFixed(1),PI=Math.PI,U=16;
+const rot=(v,deg)=>{const a=deg*PI/180,c=Math.cos(a),s=Math.sin(a);return[v[0]*c-v[1]*s,v[0]*s+v[1]*c]};
+const add=(a,b,k=1)=>[a[0]+b[0]*k,a[1]+b[1]*k],UP=[0,-1];
+class G{
+  constructor(turn,mir,col){this.turn=turn;this.cornered=turn>0;this.mir=mir;this.col=col;this.o=[];this.t={};this.mem={};this.bb=[1e9,1e9,-1e9,-1e9];
+    if(turn>0){this.n=rot(UP,(mir?-1:1)*turn/2);this.away=rot(this.n,mir?-90:90)}else{this.n=UP;this.away=[1,0]}}
+  see(p){const b=this.bb;if(p[0]<b[0])b[0]=p[0];if(p[1]<b[1])b[1]=p[1];if(p[0]>b[2])b[2]=p[0];if(p[1]>b[3])b[3]=p[1]}
+  tal(k,n=1){this.t[k]=(this.t[k]||0)+n}
+  pt(x,h){const d=this.cornered?x-.5:x;return{p:add(add([0,0],this.away,d*U),this.n,h*U),n:this.n}}
+  cpt(f,h){const d=rot(UP,(f-.5)*this.turn);return{p:[d[0]*h*U,d[1]*h*U],n:d}}
+  cnear(h,f=.8){return this.cpt(this.mir?1-f:f,h)}
+  D(d,h){if(!this.cornered)return this.pt(d,h);const ah=this.turn*PI/180*h/2;if(d<=ah){const f=.5+(this.mir?-1:1)*(d/ah)*.5;return this.cpt(f,h)}return this.pt(d-ah+.5,h)}
+  S(x,h){if(!this.cornered||x>=.5)return this.pt(x,h);const tr=this.turn*PI/180,a=Math.min(tr/2,(.5-x)/Math.max(h,.6));return this.cpt(this.mir?a/tr:1-a/tr,h)}
+  fanPts(A,n,L,spread,off=0){const t=[];for(let i=0;i<n;i++){const dir=rot(A.n,off+(n>1?(i/(n-1)-.5)*spread:0));t.push({p:add(A.p,dir,L*U),n:dir})}return t}
+  fanDraw(kind,A,tops){tops.forEach(t=>this.tall(kind,A,t.p))}
+  ln(a,b,w=1.3){this.see(a);this.see(b);this.o.push(`<path d="M${F(a[0])} ${F(a[1])}L${F(b[0])} ${F(b[1])}" stroke="${this.col}" stroke-width="${w}" fill="none" stroke-linecap="round"/>`)}
+  sc(P,k="sc"){const c=add(P.p,P.n,.5*U),a=rot(P.n,45),b=rot(P.n,-45),r=.27*U;this.ln(add(c,a,r),add(c,a,-r));this.ln(add(c,b,r),add(c,b,-r));this.tal(k);return{p:add(P.p,P.n,U),n:P.n}}
+  rsc(P){const T=this.sc(P,"rsc"),c=add(P.p,P.n,.5*U),s=rot(P.n,90);this.ln(add(add(c,P.n,.42*U),s,-.3*U),add(add(c,P.n,.42*U),s,.3*U),1);return T}
+  tall(kind,A,Bp){const d=[Bp[0]-A.p[0],Bp[1]-A.p[1]],L=Math.hypot(d[0],d[1])||1,u=[d[0]/L,d[1]/L],s=[-u[1],u[0]];this.ln(A.p,Bp);this.ln(add(Bp,s,.26*U),add(Bp,s,-.26*U));
+    const sl=kind==="dc"?[.55]:kind==="tr"?[.45,.62]:[];sl.forEach(t=>{const m=add(A.p,d,t);this.ln(add(add(m,s,.2*U),u,.1*U),add(add(m,s,-.2*U),u,-.1*U),1.1)});this.tal(kind);return{p:Bp,n:u}}
+  fan(kind,n,A,L,spread,off=0){const tops=[];for(let i=0;i<n;i++){const dir=rot(A.n,off+(n>1?(i/(n-1)-.5)*spread:0));tops.push(this.tall(kind,A,add(A.p,dir,L*U)))}return tops}
+  curve(P0,P1,b){const m=[(P0.p[0]+P1.p[0])/2,(P0.p[1]+P1.p[1])/2];let nn=[P0.n[0]+P1.n[0],P0.n[1]+P1.n[1]];const l=Math.hypot(nn[0],nn[1])||1;nn=[nn[0]/l,nn[1]/l];const c=add(m,nn,2*b*U);
+    return t=>{const a=(1-t)*(1-t),bb=2*t*(1-t),cc=t*t,p=[a*P0.p[0]+bb*c[0]+cc*P1.p[0],a*P0.p[1]+bb*c[1]+cc*P1.p[1]],tg=[2*(1-t)*(c[0]-P0.p[0])+2*t*(P1.p[0]-c[0]),2*(1-t)*(c[1]-P0.p[1])+2*t*(P1.p[1]-c[1])],tl=Math.hypot(tg[0],tg[1])||1;let n=[tg[1]/tl,-tg[0]/tl];if(n[0]*nn[0]+n[1]*nn[1]<0)n=[-n[0],-n[1]];return{p,n,tg:[tg[0]/tl,tg[1]/tl]}}}
+  oval(p,tg){this.see(p);const a=Math.atan2(tg[1],tg[0])*180/PI;this.o.push(`<ellipse cx="${F(p[0])}" cy="${F(p[1])}" rx="${F(.3*U)}" ry="${F(.15*U)}" transform="rotate(${F(a)} ${F(p[0])} ${F(p[1])})" stroke="${this.col}" stroke-width="1.1" fill="none"/>`)}
+  ch(n,P0,P1,b){const c=this.curve(P0,P1,b);for(let i=0;i<n;i++){const q=c((i+.5)/n);this.oval(q.p,q.tg)}this.tal("ch",n);return c}
+  chAt(P){this.oval(P.p,[-P.n[1],P.n[0]]);this.tal("ch")}
+  loop(P,t=true){const c=add(P.p,P.n,.34*U);this.see(add(c,[.3*U,.3*U]));this.see(add(c,[-.3*U,-.3*U]));this.o.push(`<circle cx="${F(c[0])}" cy="${F(c[1])}" r="${F(.27*U)}" stroke="${this.col}" stroke-width="1.1" fill="none"/>`);this.tal("ch",3);if(t)this.tal("sl")}
+  sl(P){this.see(P.p);this.o.push(`<circle cx="${F(P.p[0])}" cy="${F(P.p[1])}" r="${F(.13*U)}" fill="${this.col}"/>`);this.tal("sl")}
+  over(kinds,c){const LEN={sc:.9,hdc:1.4,dc:1.9},n=kinds.length;kinds.forEach((k,i)=>{const B=c(.07+.86*(i+.5)/n);if(k==="sc")this.sc({p:add(B.p,B.n,-.05*U),n:B.n});else this.tall(k,B,add(B.p,B.n,LEN[k]*U))})}
+  tick(P){this.ln(add(P.p,P.n,.1*U),add(P.p,P.n,2.2*U),1)}
+}
+/* ---------- geometry helpers (polar) ---------- */
+const TAU=2*PI,CW=1,GEO=new G(0,false,"#000"),QK={};
+const pp=(a,r)=>({p:[r*Math.cos(a)*U,r*Math.sin(a)*U],n:[Math.cos(a),Math.sin(a)]});
+const pol=(p,ref)=>{let a=Math.atan2(p[1],p[0]);while(a<ref-PI)a+=TAU;while(a>ref+PI)a-=TAU;return{a,r:Math.hypot(p[0],p[1])/U}};
+const HB={sc:6/TAU,hdc:8/TAU,dc:12/TAU,tr:16/TAU,rsc:3/TAU},h=K=>HB[K]*(S.flat/12);
+const chain=(g,c,n)=>{for(let i=0;i<n;i++){const q=c((i+.5)/n);g.oval(q.p,q.tg)}g.tal("ch",n)};
+const dst=(g,K,B,T)=>{if(K==="sc"||K==="rsc"){const d=[T.p[0]-B.p[0],T.p[1]-B.p[1]],l=Math.hypot(d[0],d[1])||1,P0={p:B.p,n:[d[0]/l,d[1]/l]};K==="sc"?g.sc(P0):g.rsc(P0)}else g.tall(K,B,T.p)};
+function arcOf(A,B,c){const p0=pp(A.a,A.r),p1=pp(B.a,B.r),ch=Math.hypot(p1.p[0]-p0.p[0],p1.p[1]-p0.p[1])/U,rm=(A.r+B.r)/2,d=Math.abs(B.a-A.a)/2,L=c*CW,b=Math.max(rm*(1-Math.cos(Math.min(d,1.5)))+.08,L>ch?.42*Math.sqrt(L*L-ch*ch):0),cv=GEO.curve(p0,p1,b),m=pol(cv(.5).p,(A.a+B.a)/2);return{cv,a:(A.a+B.a)/2,r:m.r}}
+const rng=(a,b,s=1)=>{const o=[];for(let x=a;x<=b;x+=s)o.push(x);return o},mean=a=>a.reduce((x,y)=>x+y,0)/(a.length||1);
+const picT=()=>`ch ${S.pic}, sl st in top of the sc just made`,ringT=()=>S.ring==="ch"?"Ch 5, join with sl st to form a ring.":"Make a magic ring.";
+const FLAT={lo:.93,hi:1.18,tg:1,w:"stitches against the circle they must cover"},LACE={lo:.93,hi:1.28,tg:1.04,w:"stitches and chains against the circle they must cover"},ARCH={lo:1.02,hi:1.9,tg:1.3,w:"chain length against the gap it spans"},FIN={lo:.85,hi:1.18,tg:.97,w:"stitches against the circle they must cover"};
+const ORD=n=>n===1?"one":n===2?"2nd":n===3?"3rd":n+"th";
+/* squeeze a list of instructions into "[...] N times" where it repeats */
+function period(tk){const L=tk.length;for(let k=1;k<=L/2;k++){if(L%k)continue;let ok=true;for(let i=k;i<L&&ok;i++)if(tk[i]!==tk[i%k])ok=false;if(ok)return k}return L}
+function squeeze(tk){const L=tk.length,d=period(tk);if(d<L)return`[${squeeze(tk.slice(0,d)).replace(/^\[(.*)\] 1 times$/,"$1")}] ${L/d} times`;if(L<=2)return tk.join(", ");const parts=[];let i=0;while(i<L){let j=i;while(j<L&&tk[j]===tk[i])j++;parts.push(j-i>1?`[${tk[i]}] ${j-i} times`:tk[i]);i=j}const d2=period(parts);return d2<parts.length?`[${parts.slice(0,d2).join(", ")}] ${parts.length/d2} times`:parts.join(", ")}
+function runs(items,word){const out=[];let i=0;while(i<items.length){let j=i;while(j<items.length&&items[j]===items[i])j++;out.push([items[i],j-i]);i=j}return out}
+/* ---------- engine 1: a solid round worked into every stitch and space ---------- */
+function solid(st,o,v,g){const K=o.K,S0=st.S,nSt=S0.filter(p=>p.k==="st").length,nSp=S0.filter(p=>p.k==="sp").length,x=nSp?v.x:0,I=Math.min(v.inc||0,nSt),P2=nSt+I+nSp*x,rb=st.rm,r2=rb+h(K),bands=o.fin?FIN:FLAT;
+  if(g===QK)return{ratio:P2/(TAU*r2)+(I&&nSt%I?.0001:0),...bands,pen:(I&&nSt%I?.02:0)+(P2<3?9:0)};
+  const inc=new Set();for(let j=0;j<I;j++)inc.add(Math.floor((j+.5)*nSt/I));const S2=[],tk=[];let si=0,cnt=0,pics=0;const n=S0.length;let fi=0,fk=1;{let s2=0;for(let i=0;i<n;i++){const p=S0[i],k=p.k==="st"?(inc.has(s2++)?2:1):p.k==="sp"?x:0;if(k){fi=i;fk=k;break}}}const aStart=S0[fi].a-(fk-1)/2*TAU/P2;
+  S0.forEach((p,i)=>{const k=p.k==="st"?(inc.has(si++)?2:1):p.k==="sp"?x:0;if(p.k==="gap")return;if(!k){tk.push(`sk ${p.nm}`);return}
+    const pa=S0[(i-1+n)%n].a-(i===0?TAU:0),na=S0[(i+1)%n].a+(i===n-1?TAU:0),wd=n>1?Math.min(p.a-pa,na-p.a)*.5*(k-1)/k:.5;
+    for(let j=0;j<k;j++){let B,T;const aa=aStart+TAU*cnt/P2;if(p.arc&&p.k==="sp"){const q=p.arc(.1+.8*(j+.5)/k);B={p:q.p,n:q.n};T=pp(aa,pol(q.p,p.a).r+h(K))}else{B=pp(p.a,p.r);T=pp(aa,p.r+h(K))}
+      if(g)dst(g,K,B,T);const pl2={a:aa,r:Math.hypot(T.p[0],T.p[1])/U};cnt++;const pic=o.pic==="p"?cnt%v.p===0:o.pic==="tip"?(p.tip&&j===Math.floor(k/2)):false;if(pic){pics++;if(g)g.loop({p:T.p,n:T.n})}S2.push({a:pl2.a,r:pl2.r,k:"st",nm:"next st",tip:p.tip&&j===Math.floor(k/2)})}
+    tk.push(p.k==="sp"?`${k===1?"":k+" "}${K} in ${p.nm}`:k===2?"@2":"@1")});
+  const mg=[];runs(tk).forEach(([t,c])=>{if(t==="@1")mg.push(c===1?`${K} in next st`:`${K} in each of next ${c} sts`);else if(t==="@2")mg.push(c===1?`2 ${K} in next st`:`2 ${K} in each of next ${c} sts`);else for(let q=0;q<c;q++)mg.push(t)});
+  // re-expand for period detection on the raw sequence, then describe one period
+  let L=tk.length,d=L;for(let k=1;k<=L/2;k++){if(L%k)continue;let ok=true;for(let i=k;i<L&&ok;i++)if(tk[i]!==tk[i%k])ok=false;if(ok){d=k;break}}
+  const per=[];runs(tk.slice(0,d)).forEach(([t,c])=>{if(t==="@1")per.push(c===1?`${K} in next st`:`${K} in each of next ${c} sts`);else if(t==="@2")per.push(c===1?`2 ${K} in next st`:`2 ${K} in each of next ${c} sts`);else for(let q=0;q<c;q++)per.push(t)});
+  const body=tk.every(t=>t==="@1")?`${K} in each st around`:tk.every(t=>t==="@2")?`2 ${K} in each st around`:d===L?per.join(", "):`[${per.join(", ")}] ${L/d} times`;
+  const lead={sc:"Ch 1.",rsc:"Ch 1, do not turn. Working left to right:",hdc:"Ch 2 (does not count as a st).",dc:"Ch 3 (counts as first dc).",tr:"Ch 4 (counts as first tr)."}[K],Kn=K==="rsc"?"reverse sc":K;
+  const picTx=o.pic==="p"?` After every ${ORD(v.p)} sc, work a picot: ${picT()}.`:o.pic==="tip"?(pics?` Work a picot (${picT()}) after the sc at the centre of each ${st.tipName||"point"}.`:""):"";
+  return{st:{S:S2,sets:[{id:"st",label:"every stitch",unit:"st",pts:S2,rm:mean(S2.map(p=>p.r))}],ro:Math.max(...S2.map(p=>p.r))+(pics?.6:0),rm:mean(S2.map(p=>p.r)),tipName:st.tipName},tx:`${lead} ${(body[0].toUpperCase()+body.slice(1)).replace(/\brsc\b/g,"reverse sc")}. Join with sl st.${picTx}`,ct:`${S2.length} ${Kn}${pics?`, ${pics} picots`:""}`,ratio:P2/(TAU*r2),...bands}}
+/* ---------- engine 2: a motif repeated around, with chains between ---------- */
+const MW={post:()=>1,clu:()=>1,pop:()=>1.3,V:()=>3.6,osh:()=>5.6,shell:n=>n*.95,ofan:n=>2*n-1,petal:n=>(n+2.6)*.9,loop:()=>2.2};
+const MT={post:(n,K)=>K,clu:()=>"3-dc cluster",pop:()=>"5-dc popcorn",V:()=>"(dc, ch 2, dc)",osh:()=>"(2 dc, ch 2, 2 dc)",shell:(n,K)=>`${n} ${K}`,ofan:n=>`(dc, [ch 1, dc] ${n-1} times)`,petal:n=>`(sc, hdc, ${n} dc, hdc, sc)`,loop:()=>"(sc, ch 3, sc)"};
+const MN={post:"post",clu:"cluster",pop:"popcorn",V:"V-stitch",osh:"shell",shell:"shell",ofan:"fan",petal:"petal",loop:"loop"};
+function motif(st,o,v,g){const m=o.m,K=o.K||"dc",cen=st.start,set=cen?null:(st.sets.find(s=>s.id===v.into)||st.sets[0]),Q=cen?null:set.pts,q=cen?0:Q.length,dbl=!cen&&v.d<1,N=cen?v.N:dbl?q*2:Math.max(Math.min(q,3),Math.min(q,Math.round(q/v.d))),n=v.n||1,c=v.c||0,btw=!cen&&v.b&&v.d>=2&&N*2<=q?1:0;
+  const hm=m==="petal"?1.9:m==="loop"?h("sc")+.3:h(m==="post"||m==="shell"?K:"dc"),rb=cen?0:set.rm,rt=rb+hm,arch=m==="post"&&K==="sc"&&c>0&&!btw;
+  const ratio=arch?c/(TAU*rt/N):N*(MW[m](n)+c*(btw?2:1)+btw)/(TAU*(m==="petal"?rt-.4:rt)),bands=arch?ARCH:m==="petal"?{lo:.9,hi:1.4,tg:1.08,w:LACE.w}:LACE;
+  if(g===QK)return{ratio,...bands,long:c>8||((m==="shell"||m==="petal")&&n>11),pen:(N<3?9:0)+(cen?0:Math.abs(v.d-1)*.012)+(m==="shell"&&n%2===0?.01:0)+Math.max(0,c-8)*.02};
+  const idx=[],An=[];for(let i=0;i<N;i++){if(cen)An.push({a:-PI/2+TAU*i/N,r:m==="petal"?.4:0,nm:"ring"});else if(dbl){const ix=Math.floor(i/2);idx.push(ix);An.push({...Q[ix],a:Q[ix].a+(i%2?1:-1)*TAU/q/4,arc:null,same:i%2})}else{const ix=Math.round(i*q/N)%q;idx.push(ix);An.push(Q[ix])}}
+  const reps=[],dcK=m==="shell"?K:"dc";
+  An.forEach((A,i)=>{const B=pp(A.a,A.r),pts=[],T=(a,r,ex)=>({a,r,k:"st",nm:"next st",...ex});let Lp,Rp,ctr,own=null;const span=TAU/N;
+    if(m==="post"){const t=pp(A.a,A.r+hm);if(g)dst(g,K,cen?pp(A.a,.22):B,t);ctr=T(A.a,A.r+hm,{tip:1});pts.push(ctr);Lp=Rp=ctr}
+    else if(m==="clu"||m==="pop"){const t=pp(A.a,A.r+hm),k=m==="clu"?3:5,d=Math.min(.3/Math.max(A.r,.3),span*.2);if(g)for(let j=0;j<k;j++)g.tall("dc",pp(A.a+(j/(k-1)-.5)*2*d,A.r),t.p);ctr=T(A.a,A.r+hm,{tip:1});pts.push(ctr);Lp=Rp=ctr}
+    else if(m==="V"||m==="osh"){const dl=Math.min(span*.2,(m==="V"?.9:1.5)/rt),k=m==="V"?1:2,as=[];for(let j=0;j<k;j++)as.push(A.a-dl-(k-1-j)*.9/rt);for(let j=0;j<k;j++)as.push(A.a+dl+j*.9/rt);as.forEach(a=>{if(g)g.tall("dc",B,pp(a,rt).p)});const l=as[k-1],r=as[k],ar=arcOf({a:l,r:rt},{a:r,r:rt},2);if(g)chain(g,ar.cv,2);
+      as.slice(0,k).forEach(a=>pts.push(T(a,rt)));own={a:A.a,r:rt+.1,k:"sp",nm:`ch-2 sp of next ${MN[m]}`,arc:ar.cv,tip:1};pts.push(own);as.slice(k).forEach(a=>pts.push(T(a,rt)));ctr=own;Lp={a:as[0],r:rt};Rp={a:as[as.length-1],r:rt}}
+    else if(m==="shell"||m==="ofan"){const w=m==="ofan"?2*n-1:n,sp=Math.min(span*(c||btw?.62:.86),(w-1)*.95/rt),tops=[];for(let j=0;j<n;j++){const t=n>1?j/(n-1)-.5:0,a=A.a+t*sp,r=rt-Math.abs(t)*.5;tops.push({a,r});if(g)g.tall(dcK,B,pp(a,r).p)}
+      tops.forEach((t,j)=>{pts.push(T(t.a,t.r,j===Math.floor((n-1)/2)?{tip:1}:{}));if(m==="ofan"&&j<n-1){const ar=arcOf(t,tops[j+1],1);if(g)chain(g,ar.cv,1);pts.push({a:ar.a,r:ar.r,k:"sp",nm:"next ch-1 sp",arc:ar.cv})}});ctr=pts.find(p=>p.tip);Lp=tops[0];Rp=tops[n-1]}
+    else if(m==="petal"){const cv=A.arc||arcOf({a:A.a-Math.min(span*.3,.5/Math.max(A.r,.4)),r:A.r},{a:A.a+Math.min(span*.3,.5/Math.max(A.r,.4)),r:A.r},1).cv,kinds=["sc","hdc",...Array(n).fill("dc"),"hdc","sc"],LEN={sc:.9,hdc:1.4,dc:1.9};kinds.forEach((k,j)=>{const q2=cv(.07+.86*(j+.5)/kinds.length),tp=add(q2.p,q2.n,LEN[k]*U);if(g){if(k==="sc")g.sc({p:add(q2.p,q2.n,-.05*U),n:q2.n});else g.tall(k,q2,tp)}const pl=pol(tp,A.a);pts.push(T(pl.a,pl.r,j===Math.floor(kinds.length/2)?{tip:1}:{}))});ctr=pts.find(p=>p.tip);Lp=pts[0];Rp=pts[pts.length-1]}
+    else{const d=Math.min(span*.2,.35/Math.max(A.r,.4)),r1=A.r+h("sc");if(g){g.sc(pp(A.a-d,A.r));g.sc(pp(A.a+d,A.r));g.loop(pp(A.a,r1))}pts.push(T(A.a-d,r1));own={a:A.a,r:r1+.5,k:"sp",nm:"next ch-3 loop",tip:1};pts.push(own);pts.push(T(A.a+d,r1));ctr=own;Lp={a:A.a-d,r:r1};Rp={a:A.a+d,r:r1}}
+    reps.push({A,pts,Lp,Rp,ctr,own})});
+  const S2=[],chs=[],gaps=[],tk=[],unit=cen?"":set.unit,mt=MT[m](n,K);
+  reps.forEach((R,i)=>{const nx=reps[(i+1)%N],wrap=i===N-1?TAU:0,nL={a:nx.Lp.a+wrap,r:nx.Lp.r};R.pts.forEach(p=>S2.push(p));let t=`${mt} in ${R.A.same?"same place":R.A.nm}`;if(R.A.same&&!c&&!btw)t=`${mt} in same place`;const gap=cen||dbl?0:((idx[(i+1)%N]-idx[i]+q)%q||q)-1;
+    if(btw){const ix=(idx[i]+Math.round((gap+1)/2))%q,Bp=Q[ix],ba=Bp.a<R.A.a-1e-9?Bp.a+TAU:Bp.a,sT={a:ba,r:Bp.r+h("sc"),k:"st",nm:"next st"};if(g)dst(g,"sc",pp(ba,Bp.r),pp(ba,sT.r));
+      if(c){const a1=arcOf(R.Rp,sT,c),a2=arcOf(sT,nL,c);if(g){chain(g,a1.cv,c);chain(g,a2.cv,c)}const s1={a:a1.a,r:a1.r,k:"sp",nm:`next ch-${c} sp`,arc:a1.cv},s2={a:a2.a,r:a2.r,k:"sp",nm:`next ch-${c} sp`,arc:a2.cv};S2.push(s1,sT,s2);chs.push(s1,s2)}else S2.push(sT);
+      t+=`${c?`, ch ${c}`:""}, sc in ${Bp.nm}${c?`, ch ${c}`:""}${gap-1>0?`, sk ${gap-1} ${unit}${gap-1>1?"s":""}`:""}`}
+    else{if(c){const a1=arcOf(R.Rp,nL,c);if(g)chain(g,a1.cv,c);const s1={a:a1.a,r:a1.r,k:"sp",nm:`next ch-${c} sp`,arc:a1.cv};S2.push(s1);chs.push(s1)}else if(N>1){const ga={a:(R.Rp.a+nL.a)/2,r:Math.max(.3,Math.min(R.Rp.r,nL.r)-(m==="petal"?.9:.5)),k:"gap",nm:`sp before next ${MN[m]}`};S2.push(ga);gaps.push(ga)}
+      t+=`${c?`, ch ${c}`:""}${gap>0?`, sk ${gap} ${unit}${gap>1?"s":""}`:""}`}
+    tk.push(t)});
+  const mk=(id,label,un,pts,nmf)=>({id,label,unit:un,pts:pts.map(p=>nmf?{...p,nm:nmf(p)}:p),rm:mean(pts.map(p=>p.r))}),sets=[],mn=MN[m],cK=m==="shell"?K:"dc";
+  if(chs.length)sets.push(mk("ch",`the ch-${c} spaces`,"ch-sp",chs));
+  if(reps[0].own)sets.push(mk("ms",m==="loop"?"the picot loops":`the ${mn} spaces`,m==="loop"?"loop":mn,reps.map(r=>r.own)));
+  else sets.push(mk("top",m==="post"?`the ${K} posts`:m==="clu"||m==="pop"?`the ${mn}s`:`the centre of each ${mn}`,mn==="post"?"st":mn,reps.map(r=>r.ctr),()=>m==="post"?`next ${K}`:m==="clu"||m==="pop"?`next ${mn}`:`the centre ${m==="petal"?"dc":cK} of next ${mn}`));
+  if(gaps.length)sets.push(mk("gap",`between the ${mn}s`,"gap",gaps,()=>`the sp before next ${mn}`));
+  const sts=S2.filter(p=>p.k==="st");sets.push(mk("st","every stitch","st",sts));
+  const body=cen&&m==="post"&&!c?`${K==="sc"?N:N-1} ${K} in ring`:squeeze(tk),lead=cen?ringT()+" ":"",fs=m==="post"?K:m==="loop"||m==="petal"?"sc":"dc",beg=fs==="sc"?"Ch 1.":fs==="tr"?"Ch 4 (counts as first tr).":fs==="hdc"?"Ch 2.":"Ch 3 (counts as first dc).";
+  const note=m==="clu"?"3-dc cluster: (yarn over, insert hook, pull up a loop, yarn over, pull through 2 loops) 3 times in the same place, yarn over, pull through all 4 loops.":m==="pop"?"5-dc popcorn: 5 dc in the same place, drop the loop, insert the hook in the first of the 5 dc, pick up the dropped loop and pull it through.":"";
+  const ctN=`${N} ${m==="post"?K:mn+(N>1?"s":"")}${m==="shell"||m==="petal"||m==="ofan"?` of ${n} ${m==="shell"?K:"dc"}`:""}${chs.length?`, ${chs.length} ch-${c} sps`:""}`;
+  return{st:{S:S2,sets,ro:Math.max(...S2.map(p=>p.r)),rm:mean(sts.map(p=>p.r)),tipName:mn},tx:`${lead}${beg} ${body[0].toUpperCase()+body.slice(1)}. Join with sl st.`,ct:ctN,ratio,...bands,note}}
+/* ---------- round types: named starting points for the two engines ---------- */
+const TY={},def=(id,n,grp,eng,o,P)=>{TY[id]={id,n,grp,eng,o,P}};
+const SPV=[.5,1,2,3,4,6];
+[["sc","single"],["hdc","half double"],["dc","double"],["tr","treble"]].forEach(([K,nm])=>{def("c_"+K,`Ring of ${nm} crochet`,"Centre","motif",{m:"post",K},{c:[0]});def("s_"+K,`Solid round of ${nm} crochet`,"Solid rounds","solid",{K})});
+def("c_spoke","Ring of spokes (dc and chains)","Centre","motif",{m:"post",K:"dc"},{c:rng(1,6)});def("c_spoket","Ring of tall spokes (tr and chains)","Centre","motif",{m:"post",K:"tr"},{c:rng(1,7)});
+def("c_clu","Ring of clusters and chains","Centre","motif",{m:"clu"},{c:rng(1,6)});def("c_v","Ring of V-stitches","Centre","motif",{m:"V"},{c:rng(0,3),N:rng(3,10)});def("c_pet","Ring of petals (flower centre)","Centre","motif",{m:"petal"},{c:[0],n:rng(1,5),N:rng(4,10)});def("c_gran","Ring of 3-dc groups (granny centre)","Centre","motif",{m:"shell",K:"dc"},{c:rng(1,4),n:[3],N:rng(3,10)});
+def("arch","Arches: sc and chains","Lace","motif",{m:"post",K:"sc"},{c:rng(2,30)});def("mesh","Mesh: dc and chains","Lace","motif",{m:"post",K:"dc"},{c:rng(1,20)});def("mesht","Tall mesh: tr and chains","Lace","motif",{m:"post",K:"tr"},{c:rng(1,20)});
+def("vst","V-stitches","Lace","motif",{m:"V"},{c:rng(0,12)});def("osh","Open shells (2 dc, ch 2, 2 dc)","Lace","motif",{m:"osh"},{c:rng(0,12)});def("clu","Clusters and chains","Lace","motif",{m:"clu"},{c:rng(1,14)});def("pop","Popcorns and chains","Lace","motif",{m:"pop"},{c:rng(1,14)});
+def("loop","Picot loops and chains","Lace","motif",{m:"loop"},{c:rng(0,14)});
+def("shell","Shells","Shells and petals","motif",{m:"shell",K:"dc"},{c:rng(0,10),n:rng(2,16)});def("shellsc","Shells with sc between","Shells and petals","motif",{m:"shell",K:"dc",b:1,d:2},{c:rng(0,6),n:rng(3,15)});def("shellt","Tall shells (treble)","Shells and petals","motif",{m:"shell",K:"tr"},{c:rng(0,10),n:rng(2,16)});
+def("gran","Granny groups (3 dc, chain)","Shells and petals","motif",{m:"shell",K:"dc"},{c:rng(0,6),n:[3]});def("ofan","Open fans (dc, ch 1)","Shells and petals","motif",{m:"ofan"},{c:rng(0,10),n:rng(3,9)});def("petal","Petals","Shells and petals","motif",{m:"petal"},{c:rng(0,8),n:rng(1,24)});
+def("f_pic","Picot edge (sc with regular picots)","Finishes","solid",{K:"sc",pic:"p",fin:1});def("f_tip","Picot on every point","Finishes","solid",{K:"sc",pic:"tip",fin:1});def("f_crab","Crab stitch edge (reverse sc)","Finishes","solid",{K:"rsc",fin:1});
+const ORDER=Object.keys(TY),CEN=id=>TY[id].grp==="Centre";
+function params(T,st){if(T.eng==="solid"){const nSt=st.S.filter(p=>p.k==="st").length,ps=[];if(st.S.some(p=>p.k==="sp"))ps.push({k:"x",l:"Stitches in each space",vals:rng(0,24)});ps.push({k:"inc",l:"Increases",vals:rng(0,nSt),auto:st.S.some(p=>p.k==="sp")?[0]:null});if(T.o.pic==="p")ps.push({k:"p",l:"Picot after every",vals:rng(2,10),dflt:3,fmt:x=>ORD(x)+" stitch"});return ps}
+  const ps=[];if(st.start)ps.push({k:"N",l:"How many",vals:T.P.N||rng(4,24)});else{if(st.sets.length>1)ps.push({k:"into",l:"Worked into",vals:st.sets.map(s=>s.id),dflt:st.sets[0].id,fmt:x=>(st.sets.find(s=>s.id===x)||{}).label,sel:1});ps.push({k:"d",l:"Placed on",vals:SPV,seq:T.o.d?[2,4,1,.5,6]:[1,.5,2,3,4,6],fmt:x=>x<1?"two in each one":x===1?"every one":"every "+ORD(x),sel:1})}
+  if(T.P.n&&T.P.n.length>1)ps.push({k:"n",l:T.o.m==="petal"?"dc in each petal":"Stitches in each",vals:T.P.n});else if(T.P.n)ps.push({k:"n",l:"",vals:T.P.n,hide:1});if(T.P.c.length>1)ps.push({k:"c",l:"Chains between",vals:T.P.c});else ps.push({k:"c",l:"",vals:T.P.c,hide:1});
+  if(!st.start)ps.push({k:"b",l:"Sc in the skipped place",vals:[0,1],dflt:T.o.b||0,fmt:x=>x?"yes":"no",sel:1,when:v=>v.d>=2});return ps}
+const runT=(T,st,v,g)=>T.eng==="solid"?solid(st,T.o,v,g):motif(st,T.o,v,g);
+const score=r=>Math.abs(r.ratio-r.tg)+(r.ratio<r.lo?(r.lo-r.ratio)*4:0)+(r.ratio>r.hi?(r.ratio-r.hi)*2:0)+(r.pen||0);
+function resolve(T,st,man){const ps=params(T,st),fit0=fixed=>{let best=null;const rec=(i,cur)=>{if(i===ps.length){const s=score(runT(T,st,cur,QK));if(!best||s<best.s-1e-9)best={s,cur:{...cur}};return}const p=ps[i];if(fixed[p.k]!==undefined)return rec(i+1,{...cur,[p.k]:fixed[p.k]});(p.dflt!==undefined?[p.dflt]:p.auto||p.vals).forEach(x=>rec(i+1,{...cur,[p.k]:x}))};rec(0,{});return best};
+  const fit=fixed=>{const dp=ps.find(p=>p.k==="d");if(!dp||fixed.d!==undefined||dp.dflt!==undefined)return fit0(fixed).cur;let bestAll=null;for(const d of dp.seq){const b=fit0({...fixed,d}),r=runT(T,st,b.cur,QK);if(r.ratio>=r.lo&&r.ratio<=r.hi&&!(r.pen>=9)&&!r.long)return b.cur;if(!bestAll||b.s<bestAll.s)bestAll=b}return bestAll.cur};
+  const keep={},lost=[];ps.forEach(p=>{if(man[p.k]!==undefined){if(p.vals.includes(man[p.k]))keep[p.k]=man[p.k];else if(typeof man[p.k]==="number"&&p.k!=="d"){keep[p.k]=p.vals.reduce((a,b)=>Math.abs(b-man[p.k])<Math.abs(a-man[p.k])?b:a);lost.push(p.k)}else lost.push(p.k)}});return{ps,val:fit(keep),auto:fit({}),keep,lost}}
+const PRESETS=[
+["Classic lace doily",[["c_dc"],["mesh",{d:1}],["s_dc"],["arch",{d:2}],["arch"],["shellsc"],["f_tip"]]],
+["Petal mandala",[["c_sc"],["s_sc"],["arch",{d:2}],["petal"],["arch",{into:"gap"}],["petal"],["arch",{into:"gap"}],["shell"],["f_tip"]]],
+["Spoke wheel",[["c_spoke"],["s_dc"],["mesh",{d:2}],["arch"],["vst"],["shell",{into:"ms"}],["arch",{into:"top"}],["f_pic"]]],
+["Cluster flower",[["c_clu"],["clu"],["arch"],["clu"],["arch"],["petal"]]],
+["Shell rings",[["c_dc"],["s_dc"],["shellsc"],["shell",{into:"top"}],["shell",{into:"top"}],["arch",{into:"top"}],["s_sc"],["f_pic"]]],
+["Open-shell doily",[["c_dc"],["mesh",{d:1}],["osh",{d:2}],["osh",{into:"ms"}],["osh",{into:"ms"}],["ofan",{into:"ms"}],["f_tip"]]],
+["Popcorn wheel",[["c_spoke"],["pop"],["arch"],["s_dc"],["pop",{d:3}],["arch"],["shellsc"],["f_tip"]]],
+["Granny circle",[["c_gran"],["gran",{d:.5}],["gran"],["gran"],["gran"],["s_sc"],["f_crab"]]],
+["Sunburst",[["c_sc"],["s_sc"],["s_sc"],["vst",{d:3}],["shell",{into:"ms"}],["arch",{into:"top"}],["arch"],["petal"]]],
+["Flower centre mandala",[["c_pet"],["arch",{into:"gap"}],["petal"],["arch",{into:"gap"}],["s_dc"],["vst",{d:2}],["shellt",{into:"ms"}],["f_tip"]]],
+["Tall lace star",[["c_spoket"],["s_dc"],["mesht",{d:2}],["osh",{into:"ch"}],["arch",{into:"ms"}],["petal"],["loop",{into:"top"}]]],
+["Net doily",[["c_dc"],["arch",{d:2}],["arch"],["arch"],["arch"],["loop"],["arch",{into:"ms"}],["shellsc"],["f_tip"]]],
+["Solid mat with picots",[["c_dc"],["s_dc"],["s_dc"],["s_dc"],["s_sc"],["f_pic"]]],
+["Coaster",[["c_sc"],["s_sc"],["s_sc"],["s_sc"],["s_sc"],["f_crab"]]]];
+const fromP=p=>p.map(([t,v])=>({t,v:{...(v||{})}}));
+let S={rounds:fromP(PRESETS[0][1]),gauge:22,flat:12,terms:"us",pal:"classic",pic:3,ring:"magic",pname:0},Z=1,P=null;
+const PAL={classic:["#141414","#FF4F1F","#A87900","#2F7F6B"],garden:["#C2476B","#3F8F3A","#9A7B00","#7B4FB8"],sea:["#1F7FA0","#141414","#2B5F9E","#B8741A"],mono:["#141414","#6B6B66","#141414","#6B6B66"],rain:["#D93636","#B8860B","#2E9E4F","#2B5F9E","#7A4FE0","#C2476B"]},PALN={classic:"Classic",garden:"Garden",sea:"Sea",rain:"Rainbow",mono:"One colour"};
+function build(g){let st={start:true};const out=[];if(!S.rounds.length||!TY[S.rounds[0].t]||!CEN(S.rounds[0].t))S.rounds.unshift({t:"c_dc",v:{}});S.rounds=S.rounds.filter((r,i)=>TY[r.t]&&(i===0||!CEN(r.t)));
+  S.rounds.forEach((R,i)=>{const T=TY[R.t],rs=resolve(T,st,R.v||{});if(g){g.col=PAL[S.pal][i%PAL[S.pal].length];g.t={}}const r=runT(T,st,rs.val,g);out.push({i,T,before:st,...rs,...r,tal:g?{...g.t}:null});st=r.st});return{rows:out,st}}
+const verdict=r=>r.ratio<r.lo?{c:"bad",t:r.w.startsWith("chain")?"too short: will pull in and cup":"too few: will cup"}:r.ratio>r.hi?{c:"warn",t:r.w.startsWith("chain")?"long: the arches will sag":"too many: will ruffle"}:r.ratio<r.tg*.97?{c:"ok",t:"snug, lies flat"}:r.ratio>r.tg*1.1?{c:"ok",t:"slightly full, blocks flat"}:{c:"ok",t:"flat"};
+const YL={sc:6,rsc:6.5,hdc:8,dc:11,tr:15,ch:2,sl:2.5};
+function solve(){const g=new G(0,false,"#fff"),B=build(g),u=10/S.gauge;let yarn=0;B.rows.forEach(r=>{for(const k in r.tal)yarn+=r.tal[k]*(YL[k]||6)*u/100});P={...B,g,u,yarn,dia:2*B.st.ro*u}}
+function draw(){const svg=$("stage"),g=P.g,R=(P.st.ro+1.4)*U;svg.setAttribute("viewBox",`${F(-R)} ${F(-R)} ${F(2*R)} ${F(2*R)}`);let rings="";P.rows.forEach(r=>{rings+=`<circle cx="0" cy="0" r="${F(r.st.ro*U)}" fill="none" stroke="#141414" stroke-opacity=".07" stroke-width="1"/>`});
+  svg.innerHTML=`<circle cx="0" cy="0" r="${F(R)}" fill="#FAFAF8"/>${rings}${g.o.join("")}`;svg.style.width=Z*100+"%";svg.style.maxHeight=Z===1?(innerWidth>1050?"calc(100vh - 230px)":"70vh"):"none";
+  $("cap").textContent=`${P.rows.length} rounds · about ${f1(P.dia)} cm across · zoom ${Z}×. Each round has its own colour, matching the list and the pattern.`}
+const UKM={sc:"dc",hdc:"htr",dc:"tr",tr:"dtr",sk:"miss"},uk=s=>S.terms==="uk"?s.replace(/\b(hdc|sc|dc|tr|sk)\b/g,m=>UKM[m]):s,UKN={"single crochet":"double crochet","half double crochet":"half treble crochet","double crochet":"treble crochet","treble crochet":"double treble crochet"},ukn=s=>S.terms==="uk"?uk(s.replace(/half double crochet|single crochet|double crochet|treble crochet/gi,m=>UKN[m.toLowerCase()]).replace(/\(treble\)/,"(double treble)")):s;
+function roundsUI(){let hh="";P.rows.forEach((r,i)=>{const opts=ORDER.filter(o=>i===0?CEN(o):!CEN(o)),grp={};opts.forEach(o=>(grp[TY[o].grp]=grp[TY[o].grp]||[]).push(o));const vd=verdict(r),col=PAL[S.pal][i%PAL[S.pal].length],man=S.rounds[i].v||{};
+    hh+=`<div class="rd"><label for="rt${i}"><span><i class="sw" style="background:${col}"></i>Round ${i+1} <em class="vd ${vd.c}">${vd.t}</em></span><select id="rt${i}" data-ri="${i}">${Object.entries(grp).map(([gn,os])=>`<optgroup label="${gn}">${os.map(o=>`<option value="${o}"${o===r.T.id?" selected":""}>${ukn(TY[o].n)}</option>`).join("")}</optgroup>`).join("")}</select></label>`+
+      r.ps.filter(p=>!p.hide&&(!p.when||p.when(r.val))).map(p=>{const isM=r.keep[p.k]!==undefined,ix=p.vals.indexOf(r.val[p.k]),f=p.fmt||(x=>x),au=isM&&r.auto[p.k]!==r.val[p.k]?`<button class="au" data-ri="${i}" data-k="${p.k}" data-d="0">Auto (${f(r.auto[p.k])})</button>`:isM?`<button class="au" data-ri="${i}" data-k="${p.k}" data-d="0">Unpin</button>`:`<span class="sd">auto</span>`;
+        return p.sel?`<div class="pr"><label class="lbl" for="pv${i}${p.k}">${ukn(p.l)}</label><select id="pv${i}${p.k}" class="psel" data-ri="${i}" data-k="${p.k}">${p.vals.map(x=>`<option value="${x}"${x===r.val[p.k]?" selected":""}>${ukn(String(f(x)))}</option>`).join("")}</select></div>`:`<div class="pr"><span class="lbl">${ukn(p.l)}</span><span class="pm"><button data-ri="${i}" data-k="${p.k}" data-d="-1" aria-label="Less: ${p.l}, round ${i+1}"${ix<=0?" disabled":""}>−</button><b>${f(r.val[p.k])}</b><button data-ri="${i}" data-k="${p.k}" data-d="1" aria-label="More: ${p.l}, round ${i+1}"${ix>=p.vals.length-1?" disabled":""}>+</button></span>${au}</div>`}).join("")+
+      (r.lost.length?`<p class="note rf">Re-fitted: the round below changed, so ${r.lost.length>1?"some settings were":"one setting was"} recalculated.</p>`:"")+
+      `<div class="pr rb"><button data-ri="${i}" data-act="up" aria-label="Move round ${i+1} earlier"${i<2?" disabled":""}>↑</button><button data-ri="${i}" data-act="dn" aria-label="Move round ${i+1} later"${i===0||i===P.rows.length-1?" disabled":""}>↓</button><button data-ri="${i}" data-act="dup" aria-label="Repeat round ${i+1}"${i===0||S.rounds.length>=16?" disabled":""}>Repeat</button><button data-ri="${i}" data-act="ins" aria-label="Insert a round after round ${i+1}"${S.rounds.length>=16?" disabled":""}>Insert after</button><button data-ri="${i}" data-act="del" aria-label="Delete round ${i+1}"${i===0||S.rounds.length<2?" disabled":""}>Delete</button></div></div>`});
+  $("rounds").innerHTML=hh;$("addB").disabled=S.rounds.length>=16;$("remB").disabled=S.rounds.length<2}
+function report(){const u=P.u;
+  $("flatT").innerHTML=`<tr><th>Rnd</th><th>Round</th><th>You make</th><th>Flatness</th><th>Across</th></tr>`+P.rows.map((r,i)=>{const vd=verdict(r),pct=Math.round(r.ratio/r.tg*100)+"%",dif=r.ps.filter(p=>!p.hide&&r.val[p.k]!==r.auto[p.k]);return`<tr><td>${i+1}</td><td>${ukn(r.T.n)}</td><td>${uk(r.ct)}</td><td class="${vd.c}"><b>${pct}</b> ${vd.t}${vd.c!=="ok"?`<br><span class="sd">${dif.length?"auto would use: "+dif.map(p=>ukn(p.l).toLowerCase()+" "+(p.fmt||(x=>x))(r.auto[p.k])).join(", "):"no setting lands in range here: change the round before this one"}</span>`:""}</td><td>${f1(2*r.st.ro*u)} cm</td></tr>`}).join("");
+  const notes=[...new Set(P.rows.map(r=>r.note).filter(Boolean))];
+  $("pat").innerHTML=P.rows.map((r,i)=>`<li><i class="sw" style="background:${PAL[S.pal][i%PAL[S.pal].length]}"></i><b>Rnd ${i+1}</b> <span class="sd">${ukn(r.T.n)}</span><br>${uk(r.tx)} <span class="ct">(${uk(r.ct)})</span></li>`).join("")+notes.map(n=>`<li><b>Special stitch</b> ${uk(n)}</li>`).join("")+`<li><b>Finish</b> Fasten off and weave in the ends. Wet the piece, pin it out to ${f1(P.dia)} cm on a board with the points evenly spaced, and leave it to dry.</li>`;
+  $("abbr").textContent=(S.terms==="uk"?"UK terms. dc double crochet, htr half treble, tr treble, dtr double treble, ch chain, sl st slip stitch, miss = skip, sp space, st stitch.":"US terms. sc single crochet, hdc half double, dc double, tr treble, ch chain, sl st slip stitch, sk skip, sp space, st stitch.")+" Each round starts where its first instruction is worked: slip stitch along to that place if you are not already there, and count the starting chain as the first stitch.";
+  $("legend").textContent=ukn("× single crochet · ⊤ half double crochet · ⊤ with a bar: double crochet · ⊤ with two bars: treble crochet · oval: chain · ring: picot · dot: slip stitch");
+  const bad=P.rows.filter(r=>verdict(r).c==="bad"),warn=P.rows.filter(r=>verdict(r).c==="warn"),pinned=P.rows.filter(r=>Object.keys(r.keep).some(k=>!["into","d","b","p"].includes(k)));
+  $("figs").innerHTML=`<div><b>${f1(P.dia)} cm</b><span>across, before blocking</span></div><div><b>${P.rows.length}</b><span>rounds</span></div><div><b>${f1(P.yarn*1.1)} m</b><span>thread or yarn, rough, with 10% spare</span></div><div><b>${bad.length+warn.length}</b><span>${bad.length+warn.length===1?"round":"rounds"} flagged</span></div>`;
+  const w=[];if(bad.length)w.push(`<b>Round ${bad.map(r=>r.i+1).join(", ")} will cup.</b> There is too little around the edge for the distance from the centre. Cupping does not block out, so fix it here: unpin the number you set on that round, or add chains or stitches.`);
+  if(warn.length)w.push(`<b>Round ${warn.map(r=>r.i+1).join(", ")} runs full.</b> Mild ruffling usually blocks out; if you want it flat off the hook, unpin the number you set or take out a chain or a stitch.`);
+  if(!bad.length&&!warn.length)w.push("<b>Every round checks out as flat.</b> The check assumes average stitch height; see the next note.");
+  if(pinned.length)w.push(`<b>You have pinned numbers on round ${pinned.map(r=>r.i+1).join(", ")}.</b> Pinned numbers stay as you set them when the rounds below change; everything left on auto is recalculated around them.`);
+  if(P.rows.some(r=>/\bsk \d/.test(r.tx)&&!/^\[/.test(r.tx.replace(/^[^.]*\. /,""))))w.push("<b>Uneven spacing is written out in full.</b> Where a round does not divide evenly into the one below, the pattern lists the exact skips instead of dropping the round. Follow it as written, or change the number of stitches below for a regular repeat.");
+  w.push(`<b>Your hands decide the last few percent.</b> People who make tall stitches cup and people who make short ones ruffle on the same pattern. If your plain double crochet circles lie flat with ${S.flat===12?"something other than 12":S.flat} increases a round, set that under Thread and options and every check moves with it.`);
+  $("watch").innerHTML=uk(w.map(t=>`<li>${t}</li>`).join(""))}
+function controls(){const sig=r=>JSON.stringify(r.map(x=>x.t)),cur=sig(S.rounds),pi=PRESETS.findIndex(p=>sig(fromP(p[1]))===cur);$("preset").innerHTML=`<option value="own"${pi<0?" selected":""}>Your own rounds</option>`+PRESETS.map((p,i)=>`<option value="${i}"${i===pi?" selected":""}>${p[0]}</option>`).join("");
+  $("gauge").value=S.gauge;$("flat").value=S.flat;$("terms").value=S.terms;$("pic").value=S.pic;$("ring").value=S.ring;$("pal").innerHTML=Object.entries(PALN).map(([k,v])=>`<option value="${k}"${k===S.pal?" selected":""}>${v}</option>`).join("");roundsUI();saves()}
+function render(){solve();draw();report();controls()}
+function surprise(){const pick=a=>a[Math.floor(Math.random()*a.length)],len=6+Math.floor(Math.random()*6),mid=ORDER.filter(o=>!CEN(o)&&TY[o].grp!=="Finishes"),fin=ORDER.filter(o=>TY[o].grp==="Finishes");S.rounds=[{t:pick(ORDER.filter(CEN)),v:{}}];let prev="";for(let i=1;i<len-1;i++){let t=pick(mid);if(t===prev)t=pick(mid);prev=t;S.rounds.push({t,v:{}})}S.rounds.push({t:pick(fin),v:{}})}
+/* ---------- saved + events ---------- */
+const SK="doily.saves2",getS=()=>{try{return JSON.parse(localStorage.getItem(SK)||"{}")}catch(e){return{}}},putS=o=>{try{localStorage.setItem(SK,JSON.stringify(o));return true}catch(e){return false}};
+function saves(){const o=getS(),ks=Object.keys(o);$("svList").innerHTML=ks.length?ks.map(k=>`<li><span>${esc(k)}</span><button data-l="${esc(k)}">Load</button><button data-d="${esc(k)}">Delete</button></li>`).join(""):`<li class="note">Nothing saved yet.</li>`}
+const on=(id,ev,f)=>$(id).addEventListener(ev,f);
+on("tabs","click",ev=>{const b=ev.target.closest("[data-tab]");if(!b)return;document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x===b));document.querySelectorAll("[data-pane]").forEach(p=>p.hidden=p.dataset.pane!==b.dataset.tab)});
+on("preset","change",ev=>{if(ev.target.value!=="own"){S.rounds=fromP(PRESETS[+ev.target.value][1]);render()}});
+on("rounds","change",ev=>{const el=ev.target,i=+el.dataset.ri;if(isNaN(i))return;if(el.classList.contains("psel")){const k=el.dataset.k,raw=el.value;S.rounds[i].v=S.rounds[i].v||{};S.rounds[i].v[k]=isNaN(+raw)?raw:+raw}else{const keep={};["into","d","c","n","b"].forEach(k=>{if(S.rounds[i].v&&S.rounds[i].v[k]!==undefined&&(k==="into"||k==="d"))keep[k]=S.rounds[i].v[k]});S.rounds[i]={t:el.value,v:TY[el.value].eng==="motif"?keep:{}}}render()});
+on("rounds","click",ev=>{const b=ev.target.closest("button");if(!b||b.disabled)return;const i=+b.dataset.ri;if(b.dataset.act){const a=b.dataset.act,R=S.rounds;if(a==="up"&&i>1)[R[i-1],R[i]]=[R[i],R[i-1]];if(a==="dn"&&i>0&&i<R.length-1)[R[i+1],R[i]]=[R[i],R[i+1]];if(a==="dup")R.splice(i+1,0,{t:R[i].t,v:{...(R[i].v||{})}});if(a==="ins")R.splice(i+1,0,{t:"arch",v:{}});if(a==="del"&&i>0)R.splice(i,1);render();return}
+  if(!b.dataset.k)return;const k=b.dataset.k,d=+b.dataset.d,r=P.rows[i],p=r.ps.find(x=>x.k===k);S.rounds[i].v=S.rounds[i].v||{};if(d===0)delete S.rounds[i].v[k];else{const ix=p.vals.indexOf(r.val[k])+d;if(ix>=0&&ix<p.vals.length)S.rounds[i].v[k]=p.vals[ix]}render()});
+on("addB","click",()=>{if(S.rounds.length<16){const last=P.rows[P.rows.length-1].T;S.rounds.push({t:last.eng==="solid"?"arch":last.o.m==="post"&&last.o.K==="sc"?"shellsc":"arch",v:{}});render();const el=$("rounds").lastElementChild;if(el&&el.scrollIntoView)el.scrollIntoView({block:"nearest"})}});
+on("remB","click",()=>{if(S.rounds.length>1){S.rounds.pop();render()}});on("rndB","click",()=>{surprise();render()});on("autoB","click",()=>{S.rounds.forEach(r=>{const v=r.v||{};r.v={};["into","d","b"].forEach(k=>{if(v[k]!==undefined)r.v[k]=v[k]})});render()});
+[["gauge",6,80],["flat",9,16]].forEach(([k,a,b])=>on(k,"change",ev=>{const v=+ev.target.value;if(v>=a&&v<=b)S[k]=v;render()}));
+on("terms","change",ev=>{S.terms=ev.target.value;render()});on("pic","change",ev=>{S.pic=+ev.target.value;render()});on("ring","change",ev=>{S.ring=ev.target.value;render()});on("pal","change",ev=>{S.pal=ev.target.value;render()});
+on("zIn","click",()=>{Z=Math.min(5,Z+1);draw()});on("zOut","click",()=>{Z=Math.max(1,Z-1);draw()});on("zFit","click",()=>{Z=1;draw()});on("print","click",()=>window.print());
+on("svBtn","click",()=>{const n=$("svName").value.trim()||`Doily, ${P.rows.length} rounds, ${f1(P.dia)} cm`,o=getS();o[n]=JSON.stringify(S);$("svMsg").textContent=putS(o)?`Saved as “${n}”.`:"This browser won't store it.";$("svName").value="";saves()});
+on("svList","click",ev=>{const o=getS(),l=ev.target.dataset.l,d=ev.target.dataset.d;if(l&&o[l]){S=Object.assign(S,JSON.parse(o[l]));render();$("svMsg").textContent=`Loaded “${l}”.`}if(d){delete o[d];putS(o);saves()}});
+render();
+}
+
+</script>
+<button id="dkT" type="button" style="background:#FFFFFF;color:#141414" aria-pressed="false">Dark view</button>
+<script>(function(){var b=document.getElementById("dkT"),K="dsgn.darkview",on=false;try{on=localStorage.getItem(K)==="1"}catch(e){}function set(v){on=v;document.documentElement.classList.toggle("dkv",v);b.textContent=v?"Light view":"Dark view";b.setAttribute("aria-pressed",v?"true":"false");try{localStorage.setItem(K,v?"1":"0")}catch(e){}}set(on);b.addEventListener("click",function(){set(!on)})})();</script>
+</body>
+</html>

@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Edging Corner and Fit Solver</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jura:wght@300;400;700&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{font:16px/1.55 Geist,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.05}
+h2{margin-bottom:12px}h3{margin:0 0 10px}
+.band{padding:clamp(20px,3vw,44px) max(5vw,16px)}
+.wrap{max-width:1360px;margin:0 auto}
+.lead{margin:10px 0 18px;color:var(--soft);max-width:76ch}
+.kicker{font-family:"Geist Mono",monospace;font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--soft);display:flex;justify-content:space-between;border-bottom:1px solid var(--ink);padding-bottom:6px;margin-bottom:18px}
+.kicker b{color:var(--accent);font-weight:500}
+.grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:start}
+.stage{padding:12px;position:sticky;top:12px}
+.stage svg#stage{display:block;width:100%;height:auto;max-height:80vh;touch-action:none;user-select:none}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 16px}
+.stage .bar{gap:4px 14px;margin:10px 0 0}
+.stage label.inl{color:#c9c9c4;font-family:"Geist Mono",monospace;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:8px 0 0;font-family:"Geist Mono",monospace;font-size:11px;text-transform:uppercase;color:#55554F}
+.legend i{display:inline-block;width:12px;height:12px;vertical-align:-1px;margin-right:6px}
+#spin{font-family:Jura,sans-serif!important;font-weight:700;font-size:18px!important;padding:12px 24px;border-radius:999px!important;background:var(--ds-signal)!important;color:#fff!important;border-color:var(--ds-signal)!important}
+#spin:hover{background:var(--ink)!important;border-color:var(--ink)!important;color:var(--bg)!important}
+.seedT{font-family:"Geist Mono",monospace;font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+.sec{padding:0 0 16px;margin:0 0 16px;border-bottom:1px solid var(--line)}
+.sec>h3{display:flex;justify-content:space-between;align-items:baseline}
+label{display:flex;flex-direction:column;gap:4px;margin:0 0 14px}
+label.inl{flex-direction:row;align-items:center;gap:8px;margin:0;min-height:40px}
+.row2{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+select,input,button{font-size:15px}
+select,input[type=number]{padding:8px 10px;min-height:44px;width:100%}
+input[type=range]{accent-color:var(--ds-signal);min-height:36px;width:100%}
+button{min-height:44px;padding:8px 14px;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px;align-items:center}
+.kv{font-family:"Geist Mono",monospace;font-size:13px;text-transform:uppercase;padding:0 8px}
+.lbl{font-family:"Geist Mono",monospace;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--soft);margin:0 0 6px}
+.types{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tcol{display:flex;flex-direction:column;gap:6px}
+.tcol .lbl{margin:0 0 2px;color:var(--ink)}
+label.tk{flex-direction:row;align-items:center;gap:6px;margin:0;padding:5px 6px;border:1px solid var(--line);font-size:12px;line-height:1.2;cursor:pointer}
+label.tk svg{width:30px;height:30px;background:#FFFFFF;flex:none;padding:2px}
+#pals{display:flex;flex-direction:column;gap:6px}
+#pals .pb{display:flex;gap:10px;align-items:center;justify-content:flex-start;text-align:left;border-radius:0!important}
+#pals .pb span{display:flex}#pals .pb i{width:18px;height:18px;display:block}
+.pal{display:flex;gap:6px;margin:0 0 14px;flex-wrap:wrap}
+.pal button{width:34px;height:34px;min-height:0;padding:0}
+.pal input[type=color]{width:44px;height:40px;padding:2px;border:1px solid var(--line);background:none;cursor:pointer}
+.pal button.on{outline:2px solid var(--ds-signal);outline-offset:2px}
+.selT{font-family:"Geist Mono",monospace;font-size:13px;text-transform:uppercase;letter-spacing:.05em;margin:0 0 12px}
+.selGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin:0 0 10px}
+.chartWrap{background:#FFFFFF;padding:8px;aspect-ratio:1;display:flex;align-items:center;justify-content:center}
+.chartWrap svg{width:100%;height:100%}
+ol.rnds{padding:0;margin:0 0 10px;list-style:none;border-top:1px solid var(--ink)}
+ol.rnds li{padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+ol.rnds li b{font-family:"Geist Mono",monospace;font-size:12px;text-transform:uppercase;font-weight:500;margin-right:6px}
+ol.rnds li.last>b{color:var(--ds-signal-ink)}
+.ct{font-family:"Geist Mono",monospace;font-size:12px;color:var(--soft)}
+.jn{margin:8px 0 0 12px;padding:8px 12px;border-left:3px solid var(--ds-signal)}
+.jn p{margin:0 0 6px}.jn ul{margin:0;padding-left:1.1em}.jn li{margin:0 0 6px;border:0!important;padding:0!important}
+.jn li b{font-family:Geist,sans-serif!important;text-transform:none!important;font-size:14px!important;font-weight:600!important}
+.tip,.note{font-size:14px;color:var(--soft);margin:6px 0}
+.warn{font-size:14px;color:light-dark(#b3261e,#ff8a7a);font-weight:500;margin:6px 0}
+.out{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:32px;align-items:start}
+ol.steps{list-style:none;padding:0;margin:0;border-top:1px solid var(--ink)}
+ol.steps>li{border-bottom:1px solid var(--line)}
+ol.steps>li.on{background:var(--hl)}
+ol.steps>li.bad summary{color:light-dark(#b3261e,#ff8a7a)}
+ol.steps summary{display:flex;gap:10px;align-items:center;padding:9px 4px;cursor:pointer;font-size:14px;list-style:none}
+ol.steps summary::-webkit-details-marker{display:none}
+ol.steps summary::after{content:"+";margin-left:auto;font-family:"Geist Mono",monospace;color:var(--soft)}
+ol.steps details[open] summary::after{content:"−"}
+ol.steps details>*:not(summary){margin-left:44px;margin-right:8px}
+ol.steps details>p{font-size:14px}
+ol.steps .n{font-family:"Geist Mono",monospace;width:2.6em;text-align:right;color:var(--soft);flex:none}
+.dot{display:inline-block;width:13px;height:13px;border-radius:50%;border:1px solid rgba(0,0,0,.25);flex:none;margin-right:6px;vertical-align:-2px}
+.sq{display:inline-block;width:13px;height:13px;border:1px solid rgba(0,0,0,.35);flex:none;margin-right:6px}
+.sum{font-size:14px;margin:4px 0 10px}
+.dot.hatch{background:repeating-linear-gradient(45deg,#141414 0 2px,#141414 2px 4px)}
+.figs{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:0 0 16px}
+.figs div{padding-top:6px}.figs b{display:block;font-size:28px}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:7px 10px;border-bottom:1px solid;text-align:left}td.n,th.n{font-family:"Geist Mono",monospace;text-align:right}
+.keyBox{background:#FFFFFF;color:#141414;padding:14px;margin-top:18px}
+.ky{display:flex;gap:10px;align-items:center;font-size:13px;margin:0 0 8px}
+.ky svg{width:30px;height:36px;flex:none}
+.ky b{font-family:"Geist Mono",monospace;font-weight:500;margin-right:4px;color:#FF4F1F}
+
+.zw{overflow:auto;max-height:80vh}
+.stage svg#stage{max-height:none}
+#stage.nosy .sy{display:none}
+.cap{font-family:"Geist Mono",monospace;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:#55554F;margin:8px 0 0}
+.selHead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 10px}.selHead .selT{margin:0}
+#selSec.has{border:1px solid var(--ink);padding:14px}
+.chartWrap{aspect-ratio:auto;max-height:420px;margin:0 0 6px}.chartWrap svg{max-height:400px}
+.selGrid{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:end;margin-top:10px}
+.fh{margin:14px 0 6px!important;font-size:14px!important}
+.saveRow{display:flex;gap:8px;margin:0 0 8px}.saveRow input{flex:1;min-height:44px;padding:8px 10px;font-size:15px}
+#svList{list-style:none;padding:0;margin:0 0 10px}#svList li{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}#svList li span{flex:1}
+.mv summary{cursor:pointer;font-size:14px;padding:8px 0}.mv textarea{width:100%;font:12px "Geist Mono",monospace;margin:0 0 8px}
+label.tk svg{width:34px;height:34px}
+
+.app{padding-top:14px!important;padding-bottom:20px!important}
+.head{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin:0 0 8px}
+.head h1{font-size:clamp(24px,3vw,38px)!important}
+.acts{display:flex;gap:8px}
+#spin{font-size:15px!important;padding:8px 18px!important}
+.about{margin:0 0 12px}.about summary{cursor:pointer;font-size:14px;color:var(--soft);padding:4px 0}.about .lead{margin:6px 0 0}
+.grid{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:22px}
+.stage{top:8px}
+.zw{max-height:calc(100vh - 250px);min-height:300px}
+.tools{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 0 8px}
+.tg{display:flex;gap:6px;align-items:center}
+.stage .tools select{background:#141414!important;color:#141414!important;border:1px solid #141414!important}
+.tools select{width:11em;min-height:40px;padding:6px 8px}
+.tools button{min-height:40px;min-width:44px}#addP{min-width:5.5em}
+.cap{min-height:1.5em;margin:6px 0 0}
+.stage .bar{margin:4px 0 0}
+.side{position:sticky;top:8px}
+.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;border-bottom:1px solid var(--ink)}
+.tabs button{border-radius:0!important;border-bottom:0!important;padding:8px 4px;font-size:13px;min-height:44px}
+.side .tabs button.on,.side .tabs button:hover{background:var(--ink)!important;color:var(--bg)!important}
+.tabBody{max-height:calc(100vh - 150px);overflow:auto;padding:16px 4px 16px 0}
+#selSec.has{border:0;padding:0}
+@media(max-width:1050px){.side,.stage{position:static}.tabBody{max-height:none}.zw{max-height:70vh}}
+@media(max-width:560px){.tabs button{font-size:11px;padding:6px 2px}}
+[hidden]{display:none!important}
+@media(max-width:1050px){.grid,.out{grid-template-columns:minmax(0,1fr)}.stage{position:static}}
+@media(max-width:700px){.types{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.selGrid,.row2{grid-template-columns:minmax(0,1fr)}.figs{grid-template-columns:repeat(2,1fr)}}
+@media print{.noprint{display:none!important}.stage{position:static}.grid,.out{grid-template-columns:minmax(0,1fr)}}
+/* DSGN design system: paper/ink and night/chalk grounds, one Signal-orange accent,
+   Jura display, Geist Mono labels, Geist body; 0 corners, hairlines, no cards or shadows */
+:root{--ds-paper:#FFFFFF;--ds-ink:#141414;--ds-night:#FFFFFF;--ds-chalk:#141414;--ds-signal:#FF4F1F;--ds-signal-ink:#E0461A;--ds-marker:#C8C8C5;
+  --bg:light-dark(var(--ds-paper),var(--ds-night));--ink:light-dark(var(--ds-ink),var(--ds-chalk));--soft:light-dark(#55554f,#55554F);
+  --line:light-dark(rgba(20,20,20,.28),rgba(237,237,234,.24));--panel:transparent;--accent:var(--ds-signal);--warn:var(--ds-signal-ink)}
+body{background:var(--bg);color:var(--ink);font-family:Geist,system-ui,sans-serif}
+h1,h2,h3{font-family:Jura,"Geist Mono",sans-serif!important;font-weight:700!important;text-transform:uppercase;letter-spacing:.02em}
+h1{font-size:clamp(34px,4.6vw,52px)!important;line-height:1}
+h2{font-size:22px!important}
+h3{font-size:16px!important;letter-spacing:.06em}
+.lead,.note,.sub{font-family:Geist,system-ui,sans-serif}
+label{font-family:"Geist Mono",monospace;font-size:12px!important;text-transform:uppercase;letter-spacing:.06em;color:var(--soft)}
+button{font-family:"Geist Mono",monospace!important;font-size:13px!important;text-transform:uppercase;letter-spacing:.04em;border-radius:0!important;border:1px solid var(--ink)!important;transition:none}
+button:not([style*="background"]){background:transparent!important;color:var(--ink)!important}
+button:not([style*="background"]):hover,button.on:not([style*="background"]){background:var(--ink)!important;color:var(--bg)!important}
+.rep button.up{background:var(--ink)!important}
+button[style*="background"]{border-color:var(--line)!important}
+button[style*="background"].sel,button[style*="background"].on{outline:2px solid var(--ds-signal)!important;outline-offset:1px}
+.rr,.r,.ed{border-radius:0!important}
+.rr.sel,.r.sel{border-color:var(--ds-signal)!important;box-shadow:none!important}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:1px solid var(--ink)!important;outline-offset:2px!important}
+.chips button,.presets button,.tabs button{border-radius:999px!important}
+select,input[type=number],input[type=text],textarea{border-radius:0!important;border:1px solid var(--ink)!important;background:transparent!important;color:var(--ink)!important;font-family:"Geist Mono",monospace!important}
+select option{background:var(--bg);color:var(--ink)}
+.panel,.ed,.card,.gauge,.tplbox{border-radius:0!important;box-shadow:none!important}
+.panel{background:transparent!important;border:0!important;border-top:1px solid var(--ink)!important;padding:16px 0 0!important}
+.ed{background:transparent!important;border:1px solid var(--line)!important}
+.step{border-color:var(--line)!important}
+.card{background:transparent!important;border:1px solid var(--line)!important}
+th{font-family:"Geist Mono",monospace;font-size:11px;text-transform:uppercase;letter-spacing:.08em;background:var(--bg)!important;color:var(--soft)}
+th,td{border-color:var(--line)!important}
+tr.hi td{background:var(--hl)!important;color:var(--ds-ink)}
+.figs div{border-top:1px solid var(--ink)!important}
+.figs b{font-family:Jura,sans-serif!important;font-weight:700!important}
+.figs span{font-family:"Geist Mono",monospace;font-size:11px!important;text-transform:uppercase;letter-spacing:.06em}
+.warn{font-family:"Geist Mono",monospace;font-size:12px!important;text-transform:uppercase;letter-spacing:.03em;color:var(--warn)!important}
+.band+.band{border-top:1px solid var(--line)!important}
+/* stages: always on night */
+.stage,.board,.cloth,.zoom{background:var(--ds-night)!important;border-radius:0!important;background-image:none!important;color:var(--ds-chalk)}
+.stage button:not([style*="background"]),.board button,.cloth button,.tools button,.stagebar button{border-color:var(--ds-chalk)!important;color:var(--ds-chalk)!important;background:transparent!important}
+.stage button:hover,.stage button.on,.tools button.on,.tools button:hover,.stagebar button.on,.stagebar button:hover{background:var(--ds-chalk)!important;color:var(--ds-night)!important}
+.readout,.status,.scrub{font-family:"Geist Mono",monospace;font-size:12px!important;text-transform:uppercase;letter-spacing:.05em;color:#55554F!important}
+.readout b,.status b{color:var(--ds-chalk)!important}
+.stage svg,.zoom svg,.board svg,.cloth svg{border-radius:0!important}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:2px}
+code{border-radius:0!important}
+.dot{border-radius:50%}
+
+
+table tr.cur td{background:var(--hl)}
+#cmp button{min-height:36px;padding:4px 10px;text-align:left;border-radius:0!important;font-size:13px}
+ol.work{padding-left:1.3em;margin:0}ol.work li{margin:0 0 10px;font-size:15px;max-width:75ch}
+.row2b{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media print{body{background:#fff}.stage{background:#fff!important;padding:0}#stage{width:var(--mm)!important;max-height:none!important}.zw{max-height:none;overflow:visible}}
+:root{--hl:light-dark(#C8C8C5,#D5D5D0)}
+
+:root{--hl:light-dark(#C8C8C5,#D5D5D0)}
+.tabs{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+.sw{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px;border:1px solid var(--line);vertical-align:0}
+.chk{flex-direction:row!important;align-items:center;gap:10px!important}
+#layers label span{display:flex;align-items:center}
+button:disabled{opacity:.45;cursor:not-allowed}
+.stage .tg button.on{background:#141414!important;color:#FFFFFF!important}
+.sd{font-family:"Geist Mono",monospace;font-size:11px;color:var(--soft);text-transform:uppercase}
+table{width:100%;border-collapse:collapse;margin:0 0 12px;font-size:14px}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:middle}th{font-family:"Geist Mono",monospace;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--soft);font-weight:500}
+tr.on td{background:var(--hl)}td.bad{color:var(--ds-signal);font-weight:600}
+.pm{display:inline-flex;gap:4px}.pm button{min-height:36px;min-width:40px;padding:2px 8px}
+button.lk{min-height:36px;padding:4px 10px;text-align:left}
+.tw{overflow-x:auto}
+ol.rnds{list-style:none;padding:0}ol.rnds li{font-size:15px;line-height:1.5}ol.rnds ul{margin:8px 0 8px 1.1em;padding:0}ol.rnds ul li{border:0;padding:3px 0;font-size:14px;list-style:disc}
+.ct{color:var(--soft);font-size:13px}
+ul.watch{padding-left:1.2em;margin:0}ul.watch li{margin:0 0 10px;font-size:15px;max-width:75ch}
+ul.src{padding-left:1.2em;font-size:14px}ul.src li{margin:0 0 6px}
+.two{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px}@media(max-width:900px){.two{grid-template-columns:1fr}}
+
+/* ---- light theme and polish (v2) ---- */
+:root{color-scheme:only light;--rad:12px;--lift:0 1px 2px rgba(20,20,20,.05),0 8px 24px rgba(20,20,20,.07);--tint:#F5F5F2}
+html,body{background:#FFFFFF!important}
+.stage,.board,.cloth,.zoom{border:1px solid var(--line)!important;border-radius:var(--rad)!important;box-shadow:var(--lift);overflow:hidden}
+button{transition:background-color .15s,color .15s,box-shadow .15s,transform .08s;font-weight:500}
+button:not(.gt):active{transform:translateY(1px)}
+button:not([style*="background"]):not(.gt){border-radius:999px!important}
+button.go:not([style*="background"]),#genB:not([style*="background"]),#svBtn:not([style*="background"]),#buildB:not([style*="background"]){background:var(--ds-signal)!important;color:#FFFFFF!important;border-color:var(--ds-signal)!important;box-shadow:0 2px 10px rgba(255,79,31,.28)}
+button.go:not([style*="background"]):hover,#genB:not([style*="background"]):hover,#svBtn:not([style*="background"]):hover,#buildB:not([style*="background"]):hover{background:#C93A12!important;color:#FFFFFF!important;border-color:#C93A12!important}
+button:disabled{opacity:.45;box-shadow:none!important}
+select,input[type=number],input[type=text],textarea{border-radius:10px!important;background-color:#FFFFFF!important;border:1px solid rgba(20,20,20,.3)!important;color:var(--ds-ink)!important}
+select{appearance:none;-webkit-appearance:none;padding-right:38px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23141414' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 13px center!important}
+select:hover,input:hover{border-color:rgba(20,20,20,.55)!important}
+:focus-visible{outline:2px solid var(--ds-signal)!important;outline-offset:2px}
+.tabs,#tabs{background:var(--tint);border-radius:999px;padding:4px;gap:2px!important;border:0!important;display:flex;flex-wrap:wrap}
+.tabs button:not([style*="background"]),#tabs button:not([style*="background"]){border:0!important;flex:1 1 auto}
+.gt{border-radius:var(--rad)!important;overflow:hidden;transition:transform .12s,box-shadow .15s,border-color .15s!important;box-shadow:0 1px 2px rgba(20,20,20,.05)}
+.gt:hover{transform:translateY(-2px);box-shadow:var(--lift);border-color:#141414!important}
+.gt.on{border-color:var(--ds-signal)!important;box-shadow:0 0 0 2px var(--ds-signal)!important}
+.tw{border:1px solid var(--line);border-radius:var(--rad);overflow:auto;background:#FFFFFF}
+.tw table{margin:0}.tw tr:last-child td{border-bottom:0}.tw tbody tr:hover td,.tw tr:hover td{background:var(--tint)}
+details.about{border:1px solid var(--line);border-radius:var(--rad);padding:6px 14px;background:#FFFFFF}details.about[open]{padding-bottom:12px}
+details.about summary{font-weight:500;color:var(--ds-ink)!important}
+.band{background:#FFFFFF}
+h3.st{letter-spacing:.08em}
+.legend{color:#55554F!important}.legend .ki b{color:#141414!important}
+ol.rnds li{border-radius:8px}
+.note a,.sgh a,ul.src a{text-decoration-color:var(--ds-signal);text-underline-offset:3px}
+@media print{.stage,.board{box-shadow:none}}
+
+/* light v2b */
+.stage select,.stage .tools select,.tools select,.board select,.stagebar select{background-color:#FFFFFF!important;color:#141414!important;border:1px solid rgba(20,20,20,.3)!important}
+.stage input[type=number],.stage input[type=text]{background-color:#FFFFFF!important;color:#141414!important}
+
+/* dark view switch */
+html{background:#FFFFFF}
+html.dkv{filter:invert(1) hue-rotate(180deg)}
+html.dkv img,html.dkv canvas,html.dkv video,html.dkv input[type=color]{filter:invert(1) hue-rotate(180deg)}
+#dkT{position:fixed;right:14px;bottom:14px;z-index:90;min-height:40px;padding:8px 16px;border-radius:999px!important;border:1px solid #141414!important;font:500 12px "Geist Mono",ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;box-shadow:0 2px 10px rgba(20,20,20,.18)}
+@media print{#dkT{display:none!important}html.dkv{filter:none!important}}
+</style>
+</head>
+<body>
+<section class="band app"><div class="wrap">
+<div class="kicker"><span>Crochet · Borders</span><b>Fit and corners</b><span>Pattern №_15</span></div>
+<div class="head"><h1>Edging corner and fit solver</h1><div class="acts noprint"><button id="print">Print pattern</button></div></div>
+<details class="about noprint"><summary>What this tool does</summary><p class="lead">A lace edging only works if each side of your piece has the right number of stitches for its repeat, and the corners are planned. Describe your piece (by measurement, or by its stitches and rows), then build an edging round by round: plain bands, shells, arches, net tiers, fans, scallops and trims, in any order that can be crocheted. Or start from a ready-made one, or press Surprise me. The tool works out the stitch count for every side, where to add or skip stitches in the base round, how many repeats fit, and the written rounds with the corners spelled out, in US or UK terms. It also shows how each ready-made edging would fit the same piece.</p></details>
+<div class="grid">
+<div class="stage">
+<div class="tools noprint"><span class="tg"><button id="zOut" aria-label="Zoom out">−</button><button id="zFit">Fit</button><button id="zIn" aria-label="Zoom in">+</button></span><span class="tg" id="views"><button data-v="corner">Stitch chart</button><button data-v="piece">Whole piece</button></span><span class="tg"><button id="corB" hidden>Next corner</button></span></div>
+<div class="zw"><svg id="stage" role="img" aria-label="Chart of the edging"></svg></div>
+<p class="cap"><span id="cap"></span></p>
+<p class="legend" id="legend"></p></div>
+<div class="side noprint">
+<div class="tabs" id="tabs" role="tablist"><button data-tab="piece" class="on">Piece</button><button data-tab="edge">Rounds</button><button data-tab="opts">Options</button><button data-tab="saved">Saved</button></div>
+<div class="tabBody">
+<div data-pane="piece"><label for="shape">What are you edging?<select id="shape"></select></label>
+<label for="mode" id="modeL">Describe it by<select id="mode"><option value="cm">Measurements</option><option value="count">Its stitches and rows</option></select></label>
+<div id="cmBox"><div class="row2b"><label for="W" id="WL">Width, cm<input id="W" type="number" step="0.5"></label><label for="H" id="HL">Length, cm<input id="H" type="number" step="0.5"></label></div></div>
+<div id="cntBox"><div class="row2b"><label for="sts" id="stsL">Stitches across<input id="sts" type="number" step="1"></label><label for="rows" id="rowsL">Rows worked<input id="rows" type="number" step="1"></label></div><label for="fab" id="fabL">The fabric is<select id="fab"></select></label></div>
+<label for="gauge" id="gaugeL">Your edging gauge: sc per 10 cm<input id="gauge" type="number" step="0.5"></label><p class="note">Work 20 sc along the edge with the hook you'll use, measure them, and scale to 10 cm. This sets how many stitches each side should have.</p></div>
+<div data-pane="edge" hidden><label for="preset">Start from<select id="preset"></select></label>
+<div id="stackBox"><div id="layers"></div><p class="note" id="stackMsg"></p><div class="chips"><button id="addB">Add a round</button><button id="remB">Remove last</button><button id="rndB">Surprise me</button></div></div>
+<div id="cusBox"><div class="row2"><label for="cm" id="cmL">Multiple<input id="cm" type="number" step="1"></label><label for="cc" id="ccL">Corner extra<input id="cc" type="number" step="1"></label><label for="co" id="coL">Row extra<input id="co" type="number" step="1"></label></div><p class="note">From your pattern: “multiple of 8 + 3, plus corners” is multiple 8, corner extra 3. “Row extra” is the plus number when it is worked along one straight edge.</p></div>
+<label for="fit">When the count falls between two repeats<select id="fit"><option value="near">Take the nearest</option><option value="down">Always fewer repeats (firmer edge)</option><option value="up">Always more repeats (fuller edge)</option></select></label></div>
+<div data-pane="opts" hidden><label for="terms">Pattern written in<select id="terms"><option value="us">US terms</option><option value="uk">UK terms</option></select></label>
+<label for="pic">Picot size<select id="pic"><option value="3">Chain 3 (standard)</option><option value="4">Chain 4</option><option value="5">Chain 5 (bold)</option></select></label>
+<label for="pal">Round colours<select id="pal"></select></label><p class="note">Each round has its own colour on the chart and beside the pattern, as a guide for striped edgings.</p>
+<label class="chk" for="wide"><input id="wide" type="checkbox"> Show more repeats on the chart</label></div>
+<div data-pane="saved" hidden><div class="saveRow"><input id="svName" type="text" placeholder="Name this edging plan" aria-label="Name this edging plan"><button id="svBtn">Save</button></div><p class="note" id="svMsg">Saves the piece, the edging and your repeat choices in this browser.</p><ul id="svList"></ul></div>
+</div></div>
+</div>
+</div></section>
+<section class="band"><div class="wrap two">
+<div><h2>How it fits, side by side</h2><div class="tw"><table id="fitT"></table></div><p class="note" id="rule"></p>
+<h2 style="margin-top:22px">Written pattern</h2><p class="note" style="margin-top:0" id="abbr"></p><ol class="rnds" id="pat"></ol></div>
+<div><h2>Numbers</h2><div class="figs" id="figs" style="grid-template-columns:repeat(2,1fr)"></div><h2 style="margin-top:20px">What to watch</h2><ul class="watch" id="watch"></ul>
+<h2 style="margin-top:22px">Ready-made edgings on this piece</h2><p class="note" style="margin-top:0">Change is the stitches to add or lose on each side. Tap one to load its rounds, then alter them in the Rounds tab.</p><div class="tw"><table id="allT"></table></div></div>
+</div></section>
+<section class="band"><div class="wrap">
+<h2>Method and sources</h2>
+<p class="note" style="max-width:85ch">The tool follows standard border practice. A base round of single crochet evens the edge and carries every adjustment. Each side is counted separately between marked corner stitches, and must hold whole repeats plus a fixed remainder so the pattern meets each corner the same way. Along row ends the number of places comes from the fabric: 1 per single crochet row, 3 per 2 half double rows, 2 per double crochet row, 3 per 4 knitted rows, 1 per garter ridge. Corners get extra stitches so they lie flat, scaled here to the corner's angle. The rounds are common stitch patterns written out by this tool to those rules, and every stack is checked so that each round has something to be worked into; the ease bands (3% and 8%) and the yarn figure are this tool's rules of thumb, so swatch a corner before committing.</p>
+<ul class="src"><li><a href="https://www.pressreader.com/australia/simply-crochet/20170622/283012579888609" target="_blank" rel="noopener">Simply Crochet, “Pattern repeats and corners”</a>: count each side separately, start the repeat a set distance from the marked corner stitch.</li><li><a href="https://mybluprint.com/video/adapting-an-edge-to-work-around-a-corner" target="_blank" rel="noopener">Mary Beth Temple, “Adapting an edge to work around a corner”</a>: plan a shell on the corner; fix the count on a sc round first; crab stitch needs no corner extras.</li><li><a href="https://marlybird.com/crochet-edgings-for-beginners/" target="_blank" rel="noopener">Marly Bird, “Crochet edgings for beginners”</a>: start with a round of sc; keep the multiple when adjusting.</li><li><a href="https://www.crochetspot.com/?p=16263" target="_blank" rel="noopener">Crochet Spot, “Crochet evenly around”</a>: 3 sc in each corner.</li><li><a href="https://tlycblog.com/?p=9277" target="_blank" rel="noopener">TLYC Blog, working along the sides of rows</a>: 3 stitches per 2 hdc rows, 2 per dc row.</li><li><a href="https://eyeloveknots.com/2023/06/how-to-crochet-evenly-around.html" target="_blank" rel="noopener">EyeLoveKnots, “How to crochet evenly around”</a>: 1 stitch per sc row; go down a hook size if the edge ruffles.</li><li><a href="https://daisyfarmcrafts.com/?p=5860" target="_blank" rel="noopener">Daisy Farm Crafts, calculating an even border</a>: work out stitches per row from your own gauge.</li><li><a href="https://en.wikipedia.org/wiki/Pick_up_stitches_(knitting)" target="_blank" rel="noopener">Wikipedia, “Pick up stitches (knitting)”</a>: 3 stitches for every 4 rows; 1 per garter ridge.</li><li><a href="https://www.purlsoho.com/create/picking-up-stitches/" target="_blank" rel="noopener">Purl Soho, “Picking up stitches”</a>: the same ratios on knitted edges.</li><li><a href="https://www.creativecrochetcorner.com/video/working-evenly-into-row-ends-031886" target="_blank" rel="noopener">Creative Crochet Corner, “Working evenly into row ends”</a>: a rippling edge means too many stitches; markers to space them.</li><li><a href="https://api.ravelry.com/patterns/library/border-106" target="_blank" rel="noopener">Edie Eckman, Border #106</a>: an example of a published “multiple of 4 + 3, plus corners” border.</li></ul>
+</div></section>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const f1=n=>(Math.round(n*10)/10).toLocaleString(),F=v=>(+v).toFixed(1),PI=Math.PI,U=16;
+const rot=(v,deg)=>{const a=deg*PI/180,c=Math.cos(a),s=Math.sin(a);return[v[0]*c-v[1]*s,v[0]*s+v[1]*c]};
+const add=(a,b,k=1)=>[a[0]+b[0]*k,a[1]+b[1]*k],UP=[0,-1];
+const qOf=t=>Math.max(1,Math.round(t/45));
+const PIC="(sc, ch 3, sl st in top of sc just made)";
+/* ---------- drawing context: one half-side, the corner, or a straight edge ---------- */
+class G{
+  constructor(turn,mir,col){this.turn=turn;this.cornered=turn>0;this.mir=mir;this.col=col;this.o=[];this.t={};this.mem={};this.bb=[1e9,1e9,-1e9,-1e9];
+    if(turn>0){this.n=rot(UP,(mir?-1:1)*turn/2);this.away=rot(this.n,mir?-90:90)}else{this.n=UP;this.away=[1,0]}}
+  see(p){const b=this.bb;if(p[0]<b[0])b[0]=p[0];if(p[1]<b[1])b[1]=p[1];if(p[0]>b[2])b[2]=p[0];if(p[1]>b[3])b[3]=p[1]}
+  tal(k,n=1){this.t[k]=(this.t[k]||0)+n}
+  pt(x,h){const d=this.cornered?x-.5:x;return{p:add(add([0,0],this.away,d*U),this.n,h*U),n:this.n}}
+  cpt(f,h){const d=rot(UP,(f-.5)*this.turn);return{p:[d[0]*h*U,d[1]*h*U],n:d}}
+  cnear(h,f=.8){return this.cpt(this.mir?1-f:f,h)}
+  D(d,h){if(!this.cornered)return this.pt(d,h);const ah=this.turn*PI/180*h/2;if(d<=ah){const f=.5+(this.mir?-1:1)*(d/ah)*.5;return this.cpt(f,h)}return this.pt(d-ah+.5,h)}
+  S(x,h){if(!this.cornered||x>=.5)return this.pt(x,h);const tr=this.turn*PI/180,a=Math.min(tr/2,(.5-x)/Math.max(h,.6));return this.cpt(this.mir?a/tr:1-a/tr,h)}
+  fanPts(A,n,L,spread,off=0){const t=[];for(let i=0;i<n;i++){const dir=rot(A.n,off+(n>1?(i/(n-1)-.5)*spread:0));t.push({p:add(A.p,dir,L*U),n:dir})}return t}
+  fanDraw(kind,A,tops){tops.forEach(t=>this.tall(kind,A,t.p))}
+  ln(a,b,w=1.3){this.see(a);this.see(b);this.o.push(`<path d="M${F(a[0])} ${F(a[1])}L${F(b[0])} ${F(b[1])}" stroke="${this.col}" stroke-width="${w}" fill="none" stroke-linecap="round"/>`)}
+  sc(P,k="sc"){const c=add(P.p,P.n,.5*U),a=rot(P.n,45),b=rot(P.n,-45),r=.27*U;this.ln(add(c,a,r),add(c,a,-r));this.ln(add(c,b,r),add(c,b,-r));this.tal(k);return{p:add(P.p,P.n,U),n:P.n}}
+  rsc(P){const T=this.sc(P,"rsc"),c=add(P.p,P.n,.5*U),s=rot(P.n,90);this.ln(add(add(c,P.n,.42*U),s,-.3*U),add(add(c,P.n,.42*U),s,.3*U),1);return T}
+  tall(kind,A,Bp){const d=[Bp[0]-A.p[0],Bp[1]-A.p[1]],L=Math.hypot(d[0],d[1])||1,u=[d[0]/L,d[1]/L],s=[-u[1],u[0]];this.ln(A.p,Bp);this.ln(add(Bp,s,.26*U),add(Bp,s,-.26*U));
+    const sl=kind==="dc"?[.55]:kind==="tr"?[.45,.62]:[];sl.forEach(t=>{const m=add(A.p,d,t);this.ln(add(add(m,s,.2*U),u,.1*U),add(add(m,s,-.2*U),u,-.1*U),1.1)});this.tal(kind);return{p:Bp,n:u}}
+  fan(kind,n,A,L,spread,off=0){const tops=[];for(let i=0;i<n;i++){const dir=rot(A.n,off+(n>1?(i/(n-1)-.5)*spread:0));tops.push(this.tall(kind,A,add(A.p,dir,L*U)))}return tops}
+  curve(P0,P1,b){const m=[(P0.p[0]+P1.p[0])/2,(P0.p[1]+P1.p[1])/2];let nn=[P0.n[0]+P1.n[0],P0.n[1]+P1.n[1]];const l=Math.hypot(nn[0],nn[1])||1;nn=[nn[0]/l,nn[1]/l];const c=add(m,nn,2*b*U);
+    return t=>{const a=(1-t)*(1-t),bb=2*t*(1-t),cc=t*t,p=[a*P0.p[0]+bb*c[0]+cc*P1.p[0],a*P0.p[1]+bb*c[1]+cc*P1.p[1]],tg=[2*(1-t)*(c[0]-P0.p[0])+2*t*(P1.p[0]-c[0]),2*(1-t)*(c[1]-P0.p[1])+2*t*(P1.p[1]-c[1])],tl=Math.hypot(tg[0],tg[1])||1;let n=[tg[1]/tl,-tg[0]/tl];if(n[0]*nn[0]+n[1]*nn[1]<0)n=[-n[0],-n[1]];return{p,n,tg:[tg[0]/tl,tg[1]/tl]}}}
+  oval(p,tg){this.see(p);const a=Math.atan2(tg[1],tg[0])*180/PI;this.o.push(`<ellipse cx="${F(p[0])}" cy="${F(p[1])}" rx="${F(.3*U)}" ry="${F(.15*U)}" transform="rotate(${F(a)} ${F(p[0])} ${F(p[1])})" stroke="${this.col}" stroke-width="1.1" fill="none"/>`)}
+  ch(n,P0,P1,b){const c=this.curve(P0,P1,b);for(let i=0;i<n;i++){const q=c((i+.5)/n);this.oval(q.p,q.tg)}this.tal("ch",n);return c}
+  chAt(P){this.oval(P.p,[-P.n[1],P.n[0]]);this.tal("ch")}
+  loop(P,t=true){const c=add(P.p,P.n,.34*U);this.see(add(c,[.3*U,.3*U]));this.see(add(c,[-.3*U,-.3*U]));this.o.push(`<circle cx="${F(c[0])}" cy="${F(c[1])}" r="${F(.27*U)}" stroke="${this.col}" stroke-width="1.1" fill="none"/>`);this.tal("ch",3);if(t)this.tal("sl")}
+  sl(P){this.see(P.p);this.o.push(`<circle cx="${F(P.p[0])}" cy="${F(P.p[1])}" r="${F(.13*U)}" fill="${this.col}"/>`);this.tal("sl")}
+  over(kinds,c){const LEN={sc:.9,hdc:1.4,dc:1.9},n=kinds.length;kinds.forEach((k,i)=>{const B=c(.07+.86*(i+.5)/n);if(k==="sc")this.sc({p:add(B.p,B.n,-.05*U),n:B.n});else this.tall(k,B,add(B.p,B.n,LEN[k]*U))})}
+  tick(P){this.ln(add(P.p,P.n,.1*U),add(P.p,P.n,2.2*U),1)}
+}
+const FAB={csc:{n:"Crochet: single crochet rows",r:1,t:"1 sc in the end of each row"},chdc:{n:"Crochet: half double crochet rows",r:1.5,t:"3 sc over every 2 row ends"},cdc:{n:"Crochet: double crochet rows",r:2,t:"2 sc in the end of each row"},kst:{n:"Knitting: stocking stitch",r:.75,t:"3 sc for every 4 rows"},kg:{n:"Knitting: garter stitch",r:.5,t:"1 sc in each ridge (2 rows)"}};
+const SHAPES={rect:{n:"Rectangle or square",a:"Width, cm",b:"Length, cm"},tri:{n:"Triangle shawl",a:"Top edge, cm",b:"Depth at the centre, cm"},hex:{n:"Hexagon",a:"One side, cm"},strip:{n:"One straight edge (worked in rows)",a:"Edge length, cm"},tube:{n:"Joined round: hem, cuff, hat brim",a:"Distance around, cm"},circle:{n:"Circle",a:"Diameter, cm"}};
+let S={shape:"rect",W:90,H:120,mode:"cm",sts:150,rows:180,fab:"cdc",gauge:18,stack:["ar5","fanalt","ptrim"],custom:false,fit:"near",adj:{},cm:6,cc:1,co:1,view:"corner",pic:3,terms:"us",pal:"classic",wide:false,cornerI:0},Z=1,P=null;
+const qOf2=0;
+/* ---------- geometry of the piece ---------- */
+function geom(){const g=S.gauge/10,L=n=>String.fromCharCode(65+n);let sides=[],turns=null,closed=true,open=false;const mk=(len,how,raw)=>({len,how:how||"",raw:raw===undefined?len*g:raw,cnt:raw!==undefined});
+  if(S.shape==="rect"){if(S.mode==="count"){const f=FAB[S.fab],kn=S.fab[0]==="k",re=S.rows*f.r,a=mk(S.sts/g,`${S.sts} sts, 1 sc in each`,S.sts),b=mk(re/g,`${S.rows} row ends, ${f.t}`,re);sides=[{...a,nm:"top"},{...b,nm:"right, row ends"},{...a,nm:kn?"cast-on edge":"foundation edge"},{...b,nm:"left, row ends"}]}else sides=[mk(S.W),mk(S.H),mk(S.W),mk(S.H)].map((s,i)=>({...s,nm:["top","right","bottom","left"][i]}));turns=[90,90,90,90]}
+  else if(S.shape==="tri"){const s=Math.hypot(S.W/2,S.H),a=Math.atan2(S.H,S.W/2)*180/PI;sides=[{...mk(S.W),nm:"top edge"},{...mk(s),nm:"right slope"},{...mk(s),nm:"left slope"}];turns=[180-a,2*a,180-a]}
+  else if(S.shape==="hex"){sides=Array.from({length:6},()=>({...mk(S.W),nm:"side"}));turns=Array(6).fill(60)}
+  else if(S.shape==="strip"){if(S.mode==="count")sides=[{...mk(S.sts/g,`${S.sts} sts, 1 sc in each`,S.sts),nm:"edge"}];else sides=[{...mk(S.W),nm:"edge"}];closed=false;open=true}
+  else if(S.shape==="tube")sides=[{...mk(S.W),nm:"all round"}];
+  else sides=[{...mk(PI*S.W),nm:"circumference"}];
+  sides.forEach((s,i)=>s.L=L(i));return{sides,turns,closed,open,kind:turns?"corner":open?"open":"closed"}}
+/* ---------- rounds you can stack ---------- */
+const skT=a=>`sk ${a} ${a===1?"st":"sts"}`,picT=()=>`(sc, ch ${S.pic}, sl st in top of sc just made)`;
+const raise=B=>({p:add(B.p,B.n,U),n:B.n}),X=(g,st,i,h)=>g.S(i-st.sh,st.hb+h),C=(g,st,f,h)=>g.cpt(f,st.hb+h);
+const chain=(g,c,n)=>{for(let i=0;i<n;i++){const q=c((i+.5)/n);g.oval(q.p,q.tg)}g.tal("ch",n)};
+const HT={sc:1,hdc:1.5,dc:2,tr:3};
+function plain(K){const cn=K==="dc"?5:3,H=HT[K];return{n:{sc:"Band of single crochet",hdc:"Band of half double crochet",dc:"Band of double crochet"}[K],grp:"Plain bands",on:"st",gives:"st",shift:(cn-1)/2,m:1,pw:0,qw:0,ow:0,oq:0,
+  tx:()=>({lead:{sc:"Ch 1.",hdc:"Ch 2 (does not count as a st).",dc:"Ch 3 (counts as the first dc)."}[K],side:`${K} in each st along the side`,cor:()=>`${cn} ${K} in corner st`,oside:`${K} in each st across`,crep:`${K} in next st`,each:1}),
+  side:(g,st)=>{for(let i=1;i<=st.V;i++){const A=X(g,st,i,0);K==="sc"?g.sc(A):g.tall(K,A,X(g,st,i,H).p)}},
+  cor:(g,st)=>{if(K==="sc")[.15,.5,.85].forEach(f=>g.sc(C(g,st,f,0)));else g.fanDraw(K,C(g,st,.5,0),g.fanPts(C(g,st,.5,0),cn,H,g.turn*.8))},
+  adv:st=>{if(st.cornered)st.sh+=(cn-1)/2;st.hb+=H}}}
+function shell(s,K){const a=(s-1)/2,m=s+1,L=HT[K];return{n:`Shells of ${s} ${K==="tr"?"treble":"double"} crochet`,grp:"Shells and clusters",on:"st",gives:"fan",m,pw:a+1,qw:a,ow:1,oq:0,unit:"shells",cnt:k=>k,
+  info:{nd:s,K,u:"shell",cnd:q=>s+2*q},
+  tx:()=>({lead:"Ch 1.",side:`${skT(a)}, sc in next st, [${skT(a)}, ${s} ${K} in next st, ${skT(a)}, sc in next st] along the side, ${skT(a)}`,cor:q=>`${s+2*q} ${K} in corner st`,oside:`sc in first st, [${skT(a)}, ${s} ${K} in next st, ${skT(a)}, sc in next st] across`,crep:`${skT(a)}, ${s} ${K} in next st, ${skT(a)}, sc in next st`}),
+  geo:(g,st)=>{const b=st.cornered?a+1:1;st.fans=[];st.sls=[];st.fb=[];for(let r=0;r<=st.R;r++){st.sls.push(X(g,st,b+m*r,1));if(r<st.R){const A=X(g,st,b+a+1+m*r,0);st.fb.push(A);st.fans.push(g.fanPts(A,s,L,40+s*14))}}if(st.cornered){st.cb=C(g,st,.5,0);st.cfan=g.fanPts(st.cb,s+2*st.q,L,g.turn+75)}st.sb=b},
+  side:(g,st)=>{for(let r=0;r<=st.R;r++)g.sc(X(g,st,st.sb+m*r,0));st.fans.forEach((t,i)=>g.fanDraw(K,st.fb[i],t))},cor:(g,st)=>g.fanDraw(K,st.cb,st.cfan),adv:st=>{st.hb+=L}}}
+function mesh(c,s,Pk,nm){const m=s+1,Hp=HT[Pk],b=c<=2?.08:.35+.18*c,fA=Pk==="sc"?.25:.2;return{n:nm,grp:"Arches and mesh",on:"st",gives:Pk==="sc"&&c>=3?"arch":"sp",m,pw:0,qw:s,ow:1,oq:0,unit:"ch-sps",cnt:(k,t,kind)=>kind==="corner"?k+1:k,info:{c,b},
+  tx:()=>({lead:Pk==="sc"?"Ch 1.":"",side:`[ch ${c}, ${skT(s)}, ${Pk} in next st] along the side, ch ${c}, ${skT(s)}`,cor:q=>Pk==="sc"?`(sc, ch ${Math.max(2,c+q-2)}, sc) in corner st`:`(dc, ch ${c+q}, dc) in corner st`,oside:`${Pk==="sc"?"sc in first st":"ch 3 (counts as the dc in the first st)"}, [ch ${c}, ${skT(s)}, ${Pk} in next st] across`,crep:`ch ${c}, ${skT(s)}, ${Pk} in next st`}),
+  geo:(g,st)=>{const an=[];if(st.cornered){an.push(C(g,st,g.mir?fA:1-fA,Hp));for(let j=1;j<=st.R+1;j++)an.push(X(g,st,m*j,Hp));st.pp=Array.from({length:st.R+1},(_,j)=>m*(j+1))}else{for(let j=0;j<=st.R+1;j++)an.push(X(g,st,1+m*j,Hp));st.pp=Array.from({length:st.R+2},(_,j)=>1+m*j)}
+    st.arcs=an.slice(1).map((A,j)=>g.curve(an[j],A,b));if(st.cornered)st.carc=g.curve(C(g,st,fA,Hp),C(g,st,1-fA,Hp),b+.25);st.c=c;st.b=b},
+  side:(g,st)=>{st.pp.forEach(x=>{const A=X(g,st,x,0);Pk==="sc"?g.sc(A):g.tall(Pk,A,X(g,st,x,Hp).p)});st.arcs.forEach(a=>chain(g,a,c))},
+  cor:(g,st)=>{if(Pk==="sc"){g.sc(C(g,st,.25,0));g.sc(C(g,st,.75,0))}else{g.tall(Pk,C(g,st,.5,0),C(g,st,fA,Hp).p);g.tall(Pk,C(g,st,.5,0),C(g,st,1-fA,Hp).p)}chain(g,st.carc,Pk==="sc"?Math.max(2,c+st.q-2):c+st.q)},adv:st=>{st.hb+=Hp+b}}}
+const LAY={
+sc:plain("sc"),hdc:plain("hdc"),dc:plain("dc"),
+sh3:shell(3,"dc"),sh5:shell(5,"dc"),sh7:shell(7,"dc"),sh5t:shell(5,"tr"),
+cl:{n:"Clusters of 3 dc (granny style)",grp:"Shells and clusters",on:"st",gives:"end",m:3,pw:0,qw:2,ow:1,oq:0,unit:"clusters",cnt:k=>k,
+  tx:()=>({lead:"(Start the first cluster with ch 3 in place of its first dc.)",side:"[sk 2 sts, 3 dc in next st] along the side, sk 2 sts",cor:q=>`(3 dc, ch ${Math.min(3,q)}, 3 dc) in corner st`,oside:"ch 3 (counts as dc), 2 dc in first st, [sk 2 sts, 3 dc in next st] across",crep:"sk 2 sts, 3 dc in next st"}),
+  side:(g,st)=>{for(let r=0;r<st.R;r++){const A=X(g,st,(st.cornered?3:1)+3*r,0);g.fanDraw("dc",A,g.fanPts(A,3,2,36))}},
+  cor:(g,st)=>{const A=C(g,st,.5,0),o=g.turn/4+16,a=g.fanPts(A,3,2,30,-o),b=g.fanPts(A,3,2,30,o);g.fanDraw("dc",A,a);g.fanDraw("dc",A,b);g.ch(Math.min(3,st.q),a[2],b[0],.25)},adv:st=>{st.hb+=2}},
+v:{n:"V-stitches",grp:"Shells and clusters",on:"st",gives:"end",m:3,pw:0,qw:2,ow:1,oq:0,unit:"V-stitches",cnt:k=>k,
+  tx:()=>({lead:"(Start with ch 4, counting as dc and ch 1.)",side:"[sk 2 sts, (dc, ch 1, dc) in next st] along the side, sk 2 sts",cor:q=>`(dc, ch 1, dc, ch ${q}, dc, ch 1, dc) in corner st`,oside:"ch 4 (counts as dc, ch 1), dc in first st, [sk 2 sts, (dc, ch 1, dc) in next st] across",crep:"sk 2 sts, (dc, ch 1, dc) in next st"}),
+  side:(g,st)=>{for(let r=0;r<st.R;r++){const A=X(g,st,(st.cornered?3:1)+3*r,0),t=g.fanPts(A,2,2,46);g.fanDraw("dc",A,t);g.ch(1,t[0],t[1],.03)}},
+  cor:(g,st)=>{const A=C(g,st,.5,0),t=g.fanPts(A,4,2,g.turn+50);g.fanDraw("dc",A,t);g.ch(1,t[0],t[1],.03);g.ch(st.q,t[1],t[2],.1);g.ch(1,t[2],t[3],.03)},adv:st=>{st.hb+=2}},
+ar3:mesh(3,2,"sc","Small arches (ch 3)"),ar5:mesh(5,3,"sc","Arches (ch 5)"),ar7:mesh(7,5,"sc","Wide arches (ch 7)"),eye:mesh(1,1,"dc","Eyelets (dc, ch 1)"),fil:mesh(2,2,"dc","Filet mesh (dc, ch 2)"),
+tier:{n:"Another tier of arches (net)",grp:"On arches",on:"arch",gives:"arch",noOpen:true,tier:1,unit:"ch-sps",cnt:(k,t,kind)=>kind==="corner"?k+t:k,
+  tx:(i)=>({lead:"Sl st into the first ch-sp, ch 1.",side:`[sc in next ch-sp, ch ${i.c}] along the side`,cor:()=>`(sc, ch ${i.c}, sc) in corner ch-sp, ch ${i.c}`,crep:`sc in next ch-sp, ch ${i.c}`}),
+  geo:(g,st)=>{const o=st.arcs,oc=st.carc,ap=c=>raise(c(.5));st.old=o;st.oldc=oc;if(st.cornered){st.arcs=[g.curve(raise(oc(g.mir?.35:.65)),ap(o[0]),st.b)];for(let j=1;j<o.length;j++)st.arcs.push(g.curve(ap(o[j-1]),ap(o[j]),st.b));st.carc=g.curve(raise(oc(.35)),raise(oc(.65)),st.b+.2)}else st.arcs=o.slice(1).map((c,j)=>g.curve(ap(o[j]),ap(c),st.b))},
+  side:(g,st)=>{st.old.forEach(c=>g.sc(c(.5)));st.arcs.forEach(a=>chain(g,a,st.c))},cor:(g,st)=>{g.sc(st.oldc(.35));g.sc(st.oldc(.65));chain(g,st.carc,st.c)},adv:st=>{st.hb+=1+st.b}},
+scal:{n:"Scallop over every arch",grp:"On arches",on:"arch",gives:"end",unit:"scallops",cnt:(k,t,kind)=>kind==="corner"?k+t:k,
+  tx:i=>{const d=i.c-2,s=`(sc, hdc, ${d} dc, hdc, sc)`;return{lead:"Sl st into the first ch-sp.",olead:"Ch 1, turn.",side:`${s} in each ch-sp along the side`,cor:q=>`(sc, hdc, ${d+q} dc, hdc, sc) in corner ch-sp`,oside:`${s} in each ch-sp across`,crep:`${s} in next ch-sp`}},
+  side:(g,st)=>st.arcs.forEach(a=>g.over(["sc","hdc",...Array(st.c-2).fill("dc"),"hdc","sc"],a)),cor:(g,st)=>g.over(["sc","hdc",...Array(st.c-2+st.q).fill("dc"),"hdc","sc"],st.carc),adv:st=>{st.hb+=2}},
+fanalt:{n:"Fan in every other arch",grp:"On arches",on:"arch",gives:"fan",alt:true,unit:"fans",cnt:(k,t,kind)=>kind==="corner"?(k+t-1)/2:kind==="open"?(k-1)/2:k/2,
+  mk:i=>({nd:i.c+2,K:"dc",u:"fan",cnd:q=>i.c+2+2*(q-1)}),
+  tx:i=>{const n=i.c+2;return{lead:"Sl st into the first ch-sp, ch 1.",olead:"Turn, sl st into the first ch-sp, ch 1.",side:`sc in next ch-sp, [${n} dc in next ch-sp, sc in next ch-sp] along the side`,cor:q=>`${n+2*(q-1)} dc in corner ch-sp`,oside:`sc in same ch-sp, [${n} dc in next ch-sp, sc in next ch-sp] across`,crep:`${n} dc in next ch-sp, sc in next ch-sp`}},
+  geo:(g,st)=>{st.fans=[];st.fb=[];st.sls=[];st.scb=[];st.arcs.forEach((a,j)=>{const B=a(.5);if(j%2){st.fb.push(B);st.fans.push(g.fanPts(B,st.c+2,2,150))}else{st.scb.push(B);st.sls.push(raise(B))}});if(st.cornered){st.cb=st.carc(.5);st.cfan=g.fanPts(st.cb,st.c+2+2*(st.q-1),2,g.turn+95)}},
+  side:(g,st)=>{st.scb.forEach(B=>g.sc(B));st.fans.forEach((t,i)=>g.fanDraw("dc",st.fb[i],t))},cor:(g,st)=>g.fanDraw("dc",st.cb,st.cfan),adv:st=>{st.hb+=2}},
+loops:{n:"Chain loop in every space",grp:"On arches",on:"arch,sp",gives:"end",unit:"loops",cnt:(k,t,kind)=>kind==="corner"?k+t:k,
+  tx:()=>({lead:"Sl st into the first ch-sp, ch 1.",olead:"Ch 1, turn.",side:"(sc, ch 3, sc) in each ch-sp along the side",cor:()=>"(sc, ch 3, sc, ch 5, sc, ch 3, sc) in corner ch-sp",oside:"(sc, ch 3, sc) in each ch-sp across",crep:"(sc, ch 3, sc) in next ch-sp"}),
+  side:(g,st)=>st.arcs.forEach(a=>{const w=st.c<3?.3:.12;g.sc(a(.5-w));g.sc(a(.5+w));g.loop(raise(a(.5)),false)}),
+  cor:(g,st)=>{[.2,.4,.6,.8].forEach(f=>g.sc(st.carc(f)));g.loop(raise(st.carc(.3)),false);g.loop(raise(st.carc(.7)),false);g.ch(5,raise(st.carc(.42)),raise(st.carc(.58)),.7)},adv:st=>{st.hb+=1.5}},
+scfill:{n:"Cord: single crochet filling every arch",grp:"On arches",on:"arch",gives:"end",
+  tx:i=>({lead:"Sl st into the first ch-sp, ch 1.",olead:"Ch 1, turn.",side:`${i.c} sc in each ch-sp along the side`,cor:q=>`${i.c+q} sc in corner ch-sp`,oside:`${i.c} sc in each ch-sp across`,crep:`${i.c} sc in next ch-sp`}),
+  side:(g,st)=>st.arcs.forEach(a=>g.over(Array(st.c).fill("sc"),a)),cor:(g,st)=>g.over(Array(st.c+st.q).fill("sc"),st.carc),adv:st=>{st.hb+=1}},
+ptrim:{n:"Picot trim along the shells or fans",grp:"Trims",on:"fan",gives:"end",
+  tx:i=>{const hn=(i.nd-1)/2,h=hn===1?"":hn+" ";return{lead:"Ch 1.",olead:"Ch 1, turn.",side:`sl st in each sc and, over each ${i.u}, [sc in next ${h}${i.K}, ${picT()} in next ${i.K}, sc in next ${h}${i.K}] along the side`,cor:q=>`over the corner ${i.u}: [sc in next ${i.K}, ${picT()} in next ${i.K}] ${(i.cnd(q)-1)/2} times, sc in last ${i.K}`,oside:`sl st in each sc and, over each ${i.u}, [sc in next ${h}${i.K}, ${picT()} in next ${i.K}, sc in next ${h}${i.K}] across`,crep:`sl st in next sc, sc in next ${h}${i.K}, ${picT()} in next ${i.K}, sc in next ${h}${i.K}`}},
+  side:(g,st)=>{st.fans.forEach(t=>t.forEach((p,i)=>{g.sc({p:add(p.p,p.n,.1*U),n:p.n});if(i===(t.length-1)/2)g.loop({p:add(p.p,p.n,1.1*U),n:p.n})}));st.sls.forEach(p=>g.sl({p:add(p.p,p.n,.1*U),n:p.n}))},
+  cor:(g,st)=>st.cfan.forEach((p,i)=>{g.sc({p:add(p.p,p.n,.1*U),n:p.n});if(i%2)g.loop({p:add(p.p,p.n,1.1*U),n:p.n})}),adv:st=>{st.hb+=1.3}},
+sctrim:{n:"Single crochet trim (good in a second colour)",grp:"Trims",on:"fan",gives:"end",
+  tx:i=>({lead:"Ch 1.",olead:"Ch 1, turn.",side:`sc in each ${i.K} and sl st in each sc along the side`,cor:()=>`sc in each ${i.K} of the corner ${i.u}, with 2 sc in the centre one`,oside:`sc in each ${i.K} and sl st in each sc across`,crep:`sl st in next sc, sc in each ${i.K} of the next ${i.u}`}),
+  side:(g,st)=>{st.fans.forEach(t=>t.forEach(p=>g.sc({p:add(p.p,p.n,.1*U),n:p.n})));st.sls.forEach(p=>g.sl({p:add(p.p,p.n,.1*U),n:p.n}))},cor:(g,st)=>st.cfan.forEach(p=>g.sc({p:add(p.p,p.n,.1*U),n:p.n})),adv:st=>{st.hb+=1}},
+crab:{n:"Crab stitch (reverse single crochet)",grp:"Simple finishes",on:"st",gives:"end",m:1,pw:0,qw:0,ow:0,oq:0,
+  tx:()=>({lead:"Ch 1, do not turn. Working left to right:",olead:"Ch 1, do not turn. Working left to right:",side:"reverse sc in each st along the side",cor:()=>"1 reverse sc in corner st, with no extras",oside:"reverse sc in each st across",crep:"reverse sc in next st",each:1}),
+  side:(g,st)=>{for(let i=1;i<=st.V;i++)g.rsc(X(g,st,i,0))},cor:(g,st)=>g.rsc(C(g,st,.5,0)),adv:st=>{st.hb+=.6}},
+moss:{n:"Moss (linen) stitch",grp:"Simple finishes",on:"st",gives:"moss",m:2,pw:0,qw:1,ow:1,oq:0,unit:"side sc",cnt:k=>k,
+  tx:()=>({lead:"Ch 1.",side:"[ch 1, sk 1 st, sc in next st] along the side, ch 1, sk 1 st",cor:q=>`(sc, ch ${q<2?1:2}, sc) in corner st`,oside:"sc in first st, [ch 1, sk 1 st, sc in next st] across",crep:"ch 1, sk 1 st, sc in next st"}),
+  side:(g,st)=>{for(let r=0;r<st.R;r++){const x=(st.cornered?2:1)+2*r;g.sc(X(g,st,x,0));g.chAt(X(g,st,x+(st.cornered?-1:1),.5))}},
+  cor:(g,st)=>{g.sc(C(g,st,.15,0));g.sc(C(g,st,.85,0));g.ch(st.q<2?1:2,C(g,st,.32,.55),C(g,st,.68,.55),.12)},adv:st=>{st.hb+=1;st.mr=1}},
+mossp:{n:"Another round of moss stitch",grp:"Simple finishes",on:"moss",gives:"moss",
+  tx:(i,kind,r)=>({full:kind==="corner"?q=>`Sl st into the corner ch-sp, ch 1. *(Sc, ch ${q<2?1:2}, sc) in corner ch-sp, [ch 1, sc in next ch-1 sp] along the side, ch 1*; work * to * for each side. Join with sl st in first sc. Each side gains 1 sc.`:kind==="closed"?()=>"Sl st into the first ch-1 sp, ch 1. *Sc in next ch-1 sp, ch 1*; repeat around. Join with sl st in first sc.":r%2===0?()=>"Ch 1, turn. Sc in first sc, sc in first ch-1 sp, *ch 1, sc in next ch-1 sp*; repeat across, sc in last sc.":()=>"Ch 1, turn. Sc in first sc, *ch 1, sk next sc, sc in next ch-1 sp*; repeat across to the last 2 sc, ch 1, sk next sc, sc in last sc."}),
+  side:(g,st)=>{const h=st.hb;if(st.cornered){for(let d=2;d<2*st.R+g.turn*PI/180*h/2;d+=2){g.sc(g.D(d,h));g.chAt(g.D(d-1,h+.5))}}else for(let x=(st.mr%2?2:1);x<=2*st.R+1;x+=2){g.sc(g.pt(x,h));g.chAt(g.pt(x+1,h+.5))}},
+  cor:(g,st)=>{const h=st.hb;[false,true].forEach(m=>{const f=.5+(m?-1:1)*(.55/(g.turn*PI/180*h/2))*.5;g.sc(g.cpt(f,h))});g.ch(st.q<2?1:2,g.cpt(.4,h+.55),g.cpt(.6,h+.55),.1)},adv:st=>{st.hb+=1;st.mr++}}
+};
+[2,3,4].forEach(p=>{const sn=p>2?`sc in next ${p-1} sts`:"sc in next st";LAY["pc"+p]={n:`Picot on every ${p===2?"2nd":p===3?"3rd":"4th"} stitch`,grp:"Simple finishes",on:"st",gives:"end",m:p,pw:0,qw:p-1,ow:0,oq:p-1,unit:"picots",cnt:k=>k,
+  tx:()=>({lead:"Ch 1.",side:`[${sn}, ${picT()} in next st] along the side, ${sn}`,cor:()=>`(sc, ch ${S.pic}, sl st in top of sc just made, sc) in corner st`,oside:`[${sn}, ${picT()} in next st] across, ${sn.replace("next","last")}`,crep:`${sn}, ${picT()} in next st`}),
+  side:(g,st)=>{for(let i=1;i<=p*st.R;i++){g.sc(X(g,st,i,0));if(i%p===0)g.loop(X(g,st,i,1))}},cor:(g,st)=>{g.sc(C(g,st,.2,0));g.sc(C(g,st,.8,0));g.loop(C(g,st,.5,.9))},adv:st=>{st.hb+=1.6}}});
+const ORDER=["sc","hdc","dc","sh3","sh5","sh7","sh5t","cl","v","ar3","ar5","ar7","eye","fil","tier","scal","fanalt","loops","scfill","ptrim","sctrim","pc2","pc3","pc4","crab","moss","mossp"];
+const PRESETS=[["Shell edge",["sh5"]],["Little shells with picots",["sh3","ptrim"]],["Grand shells, trimmed",["sh7","sctrim"]],["Tall shells on a band",["dc","sh5t"]],["Picot edge",["pc3"]],["Band and picots",["sc","dc","sc","pc3"]],["Cluster edge",["cl"]],["V-stitch edge",["v"]],["Eyelets and loops",["eye","loops"]],["Filet mesh with loops",["fil","loops"]],["Arches and scallops",["ar5","scal"]],["Corded arches",["ar3","scfill"]],["Fans on arches with picots",["ar5","fanalt","ptrim"]],["Grand fans",["ar7","fanalt","sctrim"]],["Lace net with scallops",["ar5","tier","tier","scal"]],["Net, fans and picots",["ar5","tier","fanalt","ptrim"]],["Moss stitch border",["moss","mossp","mossp"]],["Crab stitch",["crab"]]];
+/* walk a stack: is it valid, and what stitch count does it need? */
+function walk(stack,kind){let top="st",D=0,m=1,c=0,co=0,t=0,alt=false,info={},f=null;const rows=[];
+  for(let i=0;i<stack.length;i++){const L=LAY[stack[i]];if(!L||!L.on.split(",").includes(top)||(L.noOpen&&kind==="open"))return{ok:false,at:i,top,rows,D,m,c,co,t,alt};
+    if(L.shift&&!f){if(kind==="corner")D+=2*L.shift}else if(L.m&&!f){f=L;m=L.m;c=L.pw+L.qw;co=L.ow+L.oq}
+    if(L.info)info={...info,...L.info};if(L.mk)info={...info,...L.mk(info)};if(L.tier)t++;if(L.alt)alt=true;if(f&&f===L&&L.gives==="arch")t=1;if(f&&f===L&&L.gives==="sp")t=1;
+    rows.push({id:stack[i],L,info:{...info},t});top=L.gives}
+  let M=m,Cc=kind==="corner"?c-D:kind==="open"?co:0;if(alt){M=2*m;Cc=kind==="corner"?c+m*((t+1)%2)-D:kind==="open"?co+m:0}
+  return{ok:true,top,rows,D,m,c,co,t,alt,M,C:((Cc%M)+M)%M}}
+const nextOpts=(top,kind)=>ORDER.filter(id=>LAY[id].on.split(",").includes(top)&&!(LAY[id].noOpen&&kind==="open"));
+function fitSide(W,raw,adj,mode){const v=(raw-W.C)/W.M;let k=mode==="down"?Math.floor(v+1e-9):mode==="up"?Math.ceil(v-1e-9):Math.round(v);k=Math.max(W.C>=W.m+1?0:1,k+(adj||0));return{kk:k,n:W.M*k+W.C}}
+const cornerSc=t=>t<=70?{t:"(sc, ch 1, sc)",n:3,c:"the ch-1"}:t<=112?{t:"3 sc",n:3,c:"the middle sc"}:{t:"(2 sc, ch 1, 2 sc)",n:5,c:"the ch-1"};
+const YL={sc:6,rsc:6.5,hdc:8,dc:11,tr:15,ch:2,sl:2.5};
+function runStack(g,mode,R,q,stack,W,tally){const st={sh:0,hb:1,R,q,cornered:g.cornered,V:Math.max(4,W.m*(R+1)+1)},cols=PAL[S.pal];
+  W.rows.forEach((r,ri)=>{const L=r.L;g.col=cols[ri%cols.length];if(tally)g.t={};if(L.geo)L.geo(g,st);if(mode==="cor")L.cor(g,st);else L.side(g,st);if(tally)tally.push(g.t);L.adv(st)});return st}
+function solve(){const G=geom(),kind=G.kind,u=10/S.gauge;if(S.custom){const m=Math.max(1,S.cm);P0={ok:true,rows:[],D:0,m,c:S.cc,co:S.co,t:0,alt:false,M:m,C:(kind==="corner"?S.cc:kind==="open"?S.co:0)%m,top:"end"}}
+  else{let W=walk(S.stack,kind);while(!W.ok&&S.stack.length>1){S.stack=S.stack.slice(0,W.at);W=walk(S.stack,kind)}if(!W.ok||!S.stack.length){S.stack=["sh5"];W=walk(S.stack,kind)}P0=W}
+  const W=P0,res=G.sides.map((s,i)=>{const f=fitSide(W,s.raw,S.adj[i],S.fit),r0=Math.round(s.raw),k=kind==="corner"?(f.n+W.D-W.c)/W.m:kind==="open"?(f.n-W.co)/W.m:f.n/W.m;return{...s,...f,k,d:f.n-r0,r0,ease:(f.n-s.raw)/s.raw}});
+  const nc=G.turns?G.turns.length:0,qs=G.turns?G.turns.map(qOf):[];
+  const tl={sc:res.reduce((a,s)=>a+s.n,0)+(G.turns?G.turns.reduce((a,t)=>a+cornerSc(t).n,0):0)},baseSts=tl.sc,addT=(t,k=1)=>{for(const key in t)tl[key]=(tl[key]||0)+t[key]*k};
+  if(W.rows.length){const T=R=>{const a=[];runStack(new G_(G.turns?90:0,false,"#000"),"side",R,2,S.stack,W,a);return a},t3=T(3),t5=T(5);
+    W.rows.forEach((r,ri)=>{for(const key of new Set([...Object.keys(t3[ri]),...Object.keys(t5[ri])])){const a=t3[ri][key]||0,b=t5[ri][key]||0,per=(b-a)/2,t0=Math.max(0,a-3*per);res.forEach(s=>{tl[key]=(tl[key]||0)+t0*(kind==="closed"?0:1)+per*s.k})}});
+    if(G.turns)G.turns.forEach((t,i)=>{const a=[];runStack(new G_(t,false,"#000"),"cor",3,qs[i],S.stack,W,a);a.forEach(x=>addT(x))})}
+  let yarn=0;for(const k in tl)yarn+=tl[k]*(YL[k]||6)*u/100;
+  const stD=runStack(new G_(0,false,"#000"),"side",2,2,S.stack,W),depth=(S.custom?1:stD.hb+(W.top==="arch"||W.top==="sp"?0:0))*u;
+  P={G,W,rows:W.rows,res,u,nc,qs,baseSts,K:res.reduce((a,s)=>a+s.kk,0),yarn,depth,e:{m:W.m,pw:0,ow:0},kind}}
+let P0=null;const G_=G;
+const PAL={classic:["#141414","#FF4F1F","#A87900","#2F7F6B"],garden:["#C2476B","#3F8F3A","#9A7B00","#7B4FB8"],sea:["#1F7FA0","#141414","#2B5F9E","#B8741A"],mono:["#141414","#6B6B66","#141414","#6B6B66"]},PALN={classic:"Classic",garden:"Garden",sea:"Sea",mono:"One colour"},BASE="#8f8f89";
+/* ---------- charts ---------- */
+function chartCorner(){const {G,W}=P,svg=$("stage");let h="",bb=[1e9,1e9,-1e9,-1e9];const mrg=g=>{h+=g.o.join("");for(let i=0;i<2;i++){bb[i]=Math.min(bb[i],g.bb[i]);bb[i+2]=Math.max(bb[i+2],g.bb[i+2])}};
+  const R=Math.max(2,Math.min(7,Math.round((S.wide?22:13)/W.m)))+(W.alt?1:0),V=Math.max(4,W.m*(R+1)+1);
+  if(G.kind==="corner"){const ti=(S.cornerI||0)%G.turns.length,turn=G.turns[ti],q=qOf(turn);
+    const gA=new G_(turn,true,BASE),gB=new G_(turn,false,BASE),far=(V+1.2)*U,pa=add([0,0],gA.away,far),pb=add([0,0],gB.away,far),yb=Math.max(pa[1],pb[1])+2.5*U;
+    h+=`<path d="M${F(pa[0])} ${F(pa[1])}L0 0L${F(pb[0])} ${F(pb[1])}L${F(pb[0])} ${F(yb)}L${F(pa[0])} ${F(yb)}Z" fill="#F3F3F1"/><path d="M${F(pa[0])} ${F(pa[1])}L0 0L${F(pb[0])} ${F(pb[1])}" stroke="#55554f" stroke-width="1.5" fill="none"/>`;bb=[pa[0],-10,pb[0],yb];
+    [gA,gB].forEach(g=>{for(let x=1;x<=V;x++)g.sc(g.pt(x,0));mrg(g)});const gc=new G_(turn,false,BASE),cs=cornerSc(turn);(cs.n===5?[.05,.3,.7,.95]:[.12,.88]).forEach(f=>gc.sc(gc.cpt(f,0)));if(cs.t==="3 sc")gc.sc(gc.cpt(.5,0));else gc.chAt(gc.cpt(.5,.55));mrg(gc);
+    if(S.custom)[true,false].forEach(m=>{const g=new G_(turn,m,"#FF4F1F");for(let i=0;i<=R;i++)g.tick(g.pt(i*W.m+.5+S.cc/2,1));mrg(g)});
+    else{[true,false].forEach(m=>{const g=new G_(turn,m,BASE);runStack(g,"side",R,q,S.stack,W);mrg(g)});const g=new G_(turn,false,BASE);runStack(g,"cor",R,q,S.stack,W);mrg(g)}
+    h+=`<text x="0" y="${F(yb-U)}" text-anchor="middle" font-size="11" fill="#55554F" font-family="Geist Mono,monospace">YOUR PIECE · CORNER ${ti+1} · TURN ${Math.round(turn)}°</text>`;bb[3]=yb}
+  else{const g0=new G_(0,false,BASE);h+=`<rect x="${F(.2*U)}" y="0" width="${F((V+.6)*U)}" height="${F(2.5*U)}" fill="#F3F3F1"/><path d="M${F(.2*U)} 0H${F((V+.8)*U)}" stroke="#55554f" stroke-width="1.5"/>`;bb=[0,-10,(V+1)*U,2.5*U];for(let x=1;x<=V;x++)g0.sc(g0.pt(x,0));mrg(g0);
+    if(S.custom){const g=new G_(0,false,"#FF4F1F");for(let i=0;i<=R;i++)g.tick(g.pt(i*W.m+.5,1));mrg(g)}else{const g=new G_(0,false,BASE);runStack(g,"side",R,2,S.stack,W);mrg(g)}
+    h+=`<text x="${F(V*U/2)}" y="${F(2.5*U-5)}" text-anchor="middle" font-size="11" fill="#55554F" font-family="Geist Mono,monospace">YOUR PIECE · ${G.kind==="open"?"ONE END OF THE EDGE":"ANY STRETCH OF THE ROUND"}</text>`}
+  const pad=14;if(bb[2]-bb[0]<330){const c=(bb[0]+bb[2])/2;bb[0]=c-165;bb[2]=c+165}svg.setAttribute("viewBox",`${F(bb[0]-pad)} ${F(bb[1]-pad)} ${F(bb[2]-bb[0]+2*pad)} ${F(bb[3]-bb[1]+2*pad)}`);svg.innerHTML=h;
+  $("cap").textContent=(G.kind==="corner"?"A corner with a few repeats on each side":"A few repeats")+". Grey is the base round; each round after it has its own colour, listed beside the pattern."}
+function chartPiece(){const {G,res,e}=P,svg=$("stage");let pts=[[0,0]],dir=[1,0],h="";
+  if(S.shape==="circle"||S.shape==="tube"){const r=120;h+=`<circle cx="0" cy="0" r="${r}" fill="#F3F3F1" stroke="#141414" stroke-width="2"/>`;const k=res[0].k;if(k<=120)for(let i=0;i<k;i++){const a=2*PI*i/k;h+=`<path d="M${F(r*Math.cos(a))} ${F(r*Math.sin(a))}L${F((r+8)*Math.cos(a))} ${F((r+8)*Math.sin(a))}" stroke="#FF4F1F" stroke-width="1.2"/>`}
+    h+=`<text x="0" y="-6" text-anchor="middle" font-size="12" fill="#141414" font-family="Geist Mono,monospace">${res[0].n} STS</text><text x="0" y="12" text-anchor="middle" font-size="12" fill="#FF4F1F" font-family="Geist Mono,monospace">${k} REPEATS</text>`;svg.setAttribute("viewBox","-170 -150 340 300")}
+  else{res.forEach((s,i)=>{pts.push(add(pts[pts.length-1],dir,s.len));if(G.turns)dir=rot(dir,G.turns[i])});const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),w=Math.max(...xs)-Math.min(...xs)||1,hh=Math.max(...ys)-Math.min(...ys)||1,sc=Math.min(300/w,240/hh),cx=(Math.max(...xs)+Math.min(...xs))/2,cy=(Math.max(...ys)+Math.min(...ys))/2,M=p=>[(p[0]-cx)*sc,(p[1]-cy)*sc],Q=pts.map(M);
+    h+=`<path d="M${Q.map(p=>F(p[0])+" "+F(p[1])).join("L")}${G.closed?"Z":""}" fill="${G.closed?"#F3F3F1":"none"}" stroke="#141414" stroke-width="2"/>`;
+    res.forEach((s,i)=>{const a=Q[i],b=Q[i+1],d=[b[0]-a[0],b[1]-a[1]],L=Math.hypot(d[0],d[1]),t=[d[0]/L,d[1]/L],n=[t[1],-t[0]],c0=G.kind==="corner"?e.pw:e.ow;if(L/s.k>=4)for(let j=0;j<=s.k;j++){const p=add(a,t,L*(c0+e.m*j+.5)/(s.n+1));h+=`<path d="M${F(p[0])} ${F(p[1])}L${F(p[0]+n[0]*7)} ${F(p[1]+n[1]*7)}" stroke="#FF4F1F" stroke-width="1.2"/>`}
+      const m=add(add(a,t,L/2),n,Math.abs(n[0])>.3?16:24);h+=`<text x="${F(m[0])}" y="${F(m[1]+4)}" text-anchor="${n[0]>.3?"start":n[0]<-.3?"end":"middle"}" font-size="11" fill="#141414" font-family="Geist Mono,monospace">${s.L} · ${s.n} STS · ${s.k}×</text>`;
+      if(G.turns){h+=`<circle cx="${F(b[0])}" cy="${F(b[1])}" r="5" fill="#FFFFFF" stroke="#FF4F1F" stroke-width="1.5"/>`}});
+    svg.setAttribute("viewBox","-290 -175 580 350")}
+  svg.innerHTML=h;$("cap").textContent="The whole piece. Orange ticks mark where each repeat starts; circles are corners. Side letters match the tables below."}
+function draw(){if(S.view==="piece")chartPiece();else chartCorner();const svg=$("stage");svg.style.width=Z*100+"%";svg.style.maxHeight=Z===1?(innerWidth>1050?"calc(100vh - 250px)":"66vh"):"none";
+  document.querySelectorAll("#views button").forEach(b=>b.classList.toggle("on",b.dataset.v===S.view));$("corB").hidden=!(P.G.kind==="corner"&&S.view==="corner"&&new Set(P.G.turns.map(Math.round)).size>1)}
+/* ---------- words ---------- */
+const pl=(n,w)=>n+" "+w+(n===1?"":w==="stitch"?"es":"s"),sg=d=>d>0?"+"+d:d<0?"−"+(-d):"0",cap=s=>s[0].toUpperCase()+s.slice(1);
+const UKM={sc:"dc",hdc:"htr",dc:"tr",tr:"dtr",sk:"miss"},uk=s=>S.terms==="uk"?s.replace(/\b(hdc|sc|dc|tr|sk)\b/g,m=>UKM[m]):s,UKN={"single crochet":"double crochet","half double crochet":"half treble crochet","double crochet":"treble crochet","treble crochet":"double treble crochet"},ukn=s=>S.terms==="uk"?uk(s.replace(/half double crochet|single crochet|double crochet|treble crochet/gi,m=>{const r=UKN[m.toLowerCase()];return m[0]===m[0].toUpperCase()?r[0].toUpperCase()+r.slice(1):r})):s;
+function evenly(r0,d){const n=Math.abs(d),ps=[];for(let i=0;i<n;i++)ps.push(Math.max(1,Math.round((i+.5)*r0/n)));return ps}
+function baseText(){const {G,res}=P,out=[];
+  res.forEach((s,i)=>{let t=`<b>Side ${s.L}</b> (${s.nm}, ${f1(s.len)} cm): <b>${s.n} sc</b>. `;
+    if(s.cnt){t+=`You have ${s.r0} places (${s.how}). `;if(s.d===0)t+="Work one sc in each: no adjusting needed.";else{const ps=evenly(s.r0,s.d),show=ps.slice(0,10).join(", ")+(ps.length>10?" …":"");t+=s.d>0?`Add ${pl(s.d,"stitch")}: work 2 sc in the same place ${s.d===1?"once":s.d+" times, spread evenly"}, at about place ${show}.`:`Lose ${pl(-s.d,"stitch")}: skip a place ${s.d===-1?"once":-s.d+" times, spread evenly"}, at about place ${show}.`}}
+    else{const q=[0,1,2,3].map(j=>Math.round(s.n*(j+1)/4)-Math.round(s.n*j/4));t+=`That is one sc about every ${f1(s.len*10/s.n)} mm. Fold the side in four and mark the folds: ${q.join(", ")} sc between markers.`}
+    if(G.turns){const c=cornerSc(G.turns[i]);t+=` Then ${c.t} in the corner; mark ${c.c} as the corner stitch.`}out.push(t)});return out}
+function roundText(r,ri){const {G,res,qs,kind}=P,L=r.L,tx=L.tx(r.info,kind,ri+1),word=kind==="open"?"Row":"Rnd",col=PAL[S.pal][ri%4];let t;
+  if(tx.full)t=tx.full(qs[0]||2);
+  else if(kind==="corner"){const sameQ=qs.every(q=>q===qs[0]);t=`${ri===0?"Join yarn with a sl st in any corner stitch; that corner is worked last. ":""}${tx.lead||""} *${cap(tx.side)}, ${sameQ?tx.cor(qs[0]):"work the corner"}*; work * to * for each side. Join with sl st in first st.`;
+    if(!sameQ)t+=` Corners: ${G.turns.map((tt,i)=>`after side ${res[i].L}, ${tx.cor(qs[i])}`).join("; ")}.`}
+  else if(kind==="closed")t=`${ri===0?"Join yarn in any stitch. ":""}${tx.lead||""} *${cap(tx.crep)}*; repeat around. Join with sl st in first st.`;
+  else t=`${tx.olead||(tx.lead&&tx.lead[0]!=="("?tx.lead.replace(/\.$/,", turn."):"Turn.")} ${cap(tx.oside)}.`;
+  if(L.cnt&&!tx.full){const ns=res.map(s=>L.cnt(s.k,r.t,kind));t+=` <span class="ct">(Check, ${L.unit}: ${res.length>1?res.map((s,i)=>`${s.L} ${ns[i]}`).join(", "):ns[0]}${kind==="corner"?"; the corners are extra":""}.)</span>`}
+  return `<li><i class="sw" style="background:${col}"></i><b>${word} ${ri+1}</b> <span class="sd">${ukn(L.n)}</span><br>${uk(t)}</li>`}
+function report(){const {G,res,W,rows,kind}=P;
+  $("fitT").innerHTML=`<tr><th>Side</th><th>Length</th><th>Fits best</th><th>Repeats</th><th>Change</th><th>Ease</th><th class="noprint">Try</th></tr>`+res.map((s,i)=>`<tr><td>${s.L} <span class="sd">${s.nm}</span></td><td>${f1(s.len)} cm</td><td><b>${s.n}</b> ${uk("sc")}</td><td>${W.M===1?"any":s.k}</td><td>${s.cnt?sg(s.d)+" on "+s.r0:"–"}</td><td class="${Math.abs(s.ease)>.08?"bad":""}">${(s.ease>=0?"+":"−")+f1(Math.abs(s.ease)*100)}%</td><td class="noprint">${W.M===1?"":`<span class="pm"><button data-adj="${i}" data-v="-1" aria-label="Fewer repeats on side ${s.L}">−</button><button data-adj="${i}" data-v="1" aria-label="More repeats on side ${s.L}">+</button></span>`}</td></tr>`).join("");
+  $("rule").innerHTML=W.M===1?"These rounds work on any stitch count, so nothing needs adjusting.":`For this stack of rounds, ${kind==="corner"?"each side, between corner stitches,":kind==="open"?"the edge":"the round"} needs a multiple of ${W.M}${W.C?" plus "+W.C:""} stitches in the base ${kind==="open"?"row":"round"}. “Ease” is how far that is from the count your gauge gives: plus is slightly full, minus slightly tight.`;
+  const cur=JSON.stringify(S.stack);
+  $("allT").innerHTML=`<tr><th>Ready-made edging</th><th>Needs</th><th>Change, by side</th><th>Largest ease</th></tr>`+PRESETS.map(([nm,st],pi)=>{const w=walk(st,kind);if(!w.ok)return`<tr><td><button class="lk" data-pre="${pi}" disabled>${nm}</button></td><td colspan="3">not for a single straight edge</td></tr>`;const fs=G.sides.map(s=>{const f=fitSide(w,s.raw,0,"near");return{d:f.n-Math.round(s.raw),e:(f.n-s.raw)/s.raw}}),mx=Math.max(...fs.map(f=>Math.abs(f.e)));
+    return`<tr class="${!S.custom&&JSON.stringify(st)===cur?"on":""}"><td><button class="lk" data-pre="${pi}">${nm}</button></td><td>${w.M===1?"any":w.M+(w.C?" + "+w.C:"")}</td><td>${fs.every(f=>!f.d)?"none":fs.map(f=>sg(f.d)).join(" / ")}</td><td>${f1(mx*100)}%</td></tr>`}).join("");
+  const bt=baseText(),bn=P.baseSts,lastK=rows.length?rows[rows.length-1].id:"";
+  $("pat").innerHTML=uk(`<li><i class="sw" style="background:${BASE}"></i><b>Base ${kind==="open"?"row":"round"}</b> With the ${kind==="open"&&rows.length%2===1&&lastK!=="crab"?"wrong side facing (so that the last row is worked on the right side)":"right side facing"}, work sc evenly ${kind==="open"?"along the edge":"round the piece"}. This evens the edge and sets the count. <span class="ct">(${bn} sts in all${kind==="corner"?", corners included":""}.)</span><ul>${bt.map(t=>`<li>${t}</li>`).join("")}</ul>${kind==="open"?"":"Join with sl st in the first sc."}</li>`)+rows.map(roundText).join("")+(S.custom?`<li><b>Your pattern</b> Now work your edging: ${res.map(s=>`side ${s.L} ${pl(s.k,"repeat")}`).join(", ")}.</li>`:"")+`<li><b>Finish</b> Fasten off, weave in the ends and block the edging flat, pinning out any shells, fans or picots.</li>`;
+  $("legend").textContent=ukn("× or + single crochet · ⊤ half double crochet · ⊤ with a bar: double crochet · ⊤ with two bars: treble crochet · oval: chain · ring: chain loop or picot · dot: slip stitch");$("abbr").textContent=S.terms==="uk"?"UK terms. dc double crochet, htr half treble, tr treble, dtr double treble, ch chain, sl st slip stitch, miss = skip, sp space, st stitch. Work everything between * and * once for each side.":"US terms. sc single crochet, hdc half double, dc double, tr treble, ch chain, sl st slip stitch, sk skip, sp space, st stitch. Work everything between * and * once for each side.";
+  const fin=S.shape==="rect"?`${f1(res[0].len+2*P.depth)} × ${f1(res[1].len+2*P.depth)} cm`:S.shape==="circle"?`${f1(S.W+2*P.depth)} cm across`:"";
+  $("figs").innerHTML=`<div><b>${bn}</b><span>${uk("sc")} in the base ${kind==="open"?"row":"round"}</span></div><div><b>${S.custom?"–":rows.length}</b><span>${rows.length===1?"round":"rounds"} on top of it</span></div><div><b>${f1(P.depth)} cm</b><span>edging depth, about${fin?" · finished "+fin:""}</span></div><div><b>${S.custom?"–":f1(P.yarn*1.1)+" m"}</b><span>yarn, rough, with 10% spare</span></div>`;
+  const w=[],mx=Math.max(...res.map(s=>Math.abs(s.ease))),worst=res.reduce((a,s)=>Math.abs(s.ease)>Math.abs(a.ease)?s:a);
+  if(mx>.08)w.push(`<b>Side ${worst.L} is ${f1(mx*100)}% ${worst.ease>0?"over":"under"}.</b> That much will ${worst.ease>0?"ruffle":"pull in"}. Try the − and + buttons, choose smaller shells or arches, or work the base round at ${f1(worst.n/worst.len*10)} sc per 10 cm on that side by changing hook size.`);
+  else if(mx>.03)w.push(`<b>Side ${worst.L} is ${f1(mx*100)}% ${worst.ease>0?"full":"tight"}.</b> Small enough to block out, but ${worst.ease>0?"a hook one size smaller":"a hook one size larger"} on the base round will hide it.`);
+  else w.push("<b>Good fit.</b> Every side is within 3% of your gauge, which blocking takes up.");
+  if(res.some(s=>s.cnt&&s.d))w.push("<b>Adjust only in the base round.</b> Put every added or skipped stitch there, spread out, so the rounds above are worked exactly as written.");
+  if(W.D>0)w.push(`<b>Bands change the count.</b> Each plain band adds stitches at the corners, so the base count already allows for the ${pl(W.D,"stitch")} the bands add to every side before the lace starts.`);
+  if(W.alt)w.push("<b>Fans need an odd number of arches on every side.</b> The count is set so a fan never lands beside a corner fan. If you change repeats by hand, change them two arches at a time; the − and + buttons do that.");
+  if(S.shape==="circle"&&P.depth*2/S.W>.08)w.push(`<b>A circle keeps growing.</b> The outer edge of this edging is ${f1(P.depth*2/S.W*100)}% longer than its base. Shells, fans and arches spread to cover that. Plain bands and moss stitch do not: add about 6 increases, evenly spaced, in each of those rounds.`);
+  if(G.turns&&G.turns.some(t=>t>112||t<70))w.push("<b>Corners that are not square.</b> A sharper point needs more stitches to turn and a blunter one fewer. Shells, fans and chain loops at the corners are scaled to each angle; plain bands use the same corner everywhere, so add or drop a stitch there if a point cups or ruffles.");
+  if(rows.length>=4&&kind==="corner")w.push("<b>Deep edgings.</b> Work one corner and a few repeats as a swatch first: four or more rounds magnify any error in the base count.");
+  if(S.custom)w.push(`<b>Check your pattern's corner.</b> “Corner extra” is the number of side stitches your pattern needs beyond whole repeats, as in “multiple of ${S.cm} + ${S.cc}, plus corners”.`);
+  $("watch").innerHTML=uk(w.map(t=>`<li>${t}</li>`).join(""))}
+function layersUI(){const kind=P.kind,box=$("layers");if(S.custom){box.innerHTML="";return}let top="st",h="";
+  S.stack.forEach((id,i)=>{const opts=nextOpts(top,kind),grp={};opts.forEach(o=>(grp[LAY[o].grp]=grp[LAY[o].grp]||[]).push(o));
+    h+=`<label for="ly${i}"><span><i class="sw" style="background:${PAL[S.pal][i%4]}"></i>${kind==="open"?"Row":"Round"} ${i+1}</span><select id="ly${i}" data-li="${i}">${Object.entries(grp).map(([g,os])=>`<optgroup label="${g}">${os.map(o=>`<option value="${o}"${o===id?" selected":""}>${ukn(LAY[o].n)}</option>`).join("")}</optgroup>`).join("")}</select></label>`;top=LAY[id].gives});
+  box.innerHTML=h;$("addB").disabled=!nextOpts(top,kind).length||S.stack.length>=7;$("remB").disabled=S.stack.length<2;
+  $("stackMsg").textContent=!nextOpts(top,kind).length?"This last round finishes the edging. Change it to something else to keep building.":top==="arch"?"Arches can take another tier, scallops, fans, loops or a cord.":top==="fan"?"Shells and fans can take a picot or single crochet trim.":top==="st"?"A plain band can take any round.":""}
+function controls(){const sh=SHAPES[S.shape],cnt=S.mode==="count"&&(S.shape==="rect"||S.shape==="strip"),canCnt=S.shape==="rect"||S.shape==="strip";
+  $("shape").innerHTML=Object.entries(SHAPES).map(([k,v])=>`<option value="${k}"${k===S.shape?" selected":""}>${v.n}</option>`).join("");
+  $("modeL").hidden=!canCnt;$("mode").value=cnt?"count":"cm";$("cmBox").hidden=cnt;$("cntBox").hidden=!cnt;$("WL").firstChild.textContent=sh.a;$("HL").hidden=!sh.b;if(sh.b)$("HL").firstChild.textContent=sh.b;$("W").value=S.W;$("H").value=S.H;
+  $("sts").value=S.sts;$("rows").value=S.rows;$("rowsL").hidden=S.shape==="strip";$("fabL").hidden=S.shape==="strip";$("fab").innerHTML=Object.entries(FAB).map(([k,v])=>`<option value="${k}"${k===S.fab?" selected":""}>${v.n}</option>`).join("");$("gauge").value=S.gauge;
+  const cur=JSON.stringify(S.stack),pi=PRESETS.findIndex(p=>JSON.stringify(p[1])===cur);
+  $("preset").innerHTML=`<option value="own"${!S.custom&&pi<0?" selected":""}>Your own stack of rounds</option>`+PRESETS.map((p,i)=>`<option value="${i}"${!S.custom&&i===pi?" selected":""}>${p[0]}</option>`).join("")+`<option value="custom"${S.custom?" selected":""}>An edging from a book (fit only)</option>`;
+  $("cusBox").hidden=!S.custom;$("stackBox").hidden=!!S.custom;$("cm").value=S.cm;$("cc").value=S.cc;$("co").value=S.co;$("fit").value=S.fit;$("pic").value=S.pic;$("terms").value=S.terms;$("pal").innerHTML=Object.entries(PALN).map(([k,v])=>`<option value="${k}"${k===S.pal?" selected":""}>${v}</option>`).join("");$("wide").checked=!!S.wide;layersUI();saves()}
+function render(){solve();draw();report();controls()}
+function surprise(){const kind=P.kind,pick=a=>a[Math.floor(Math.random()*a.length)],st=[];let top="st",tiers=0;if(Math.random()<.3)st.push(pick(["sc","dc","hdc"]));
+  st.push(pick(nextOpts("st",kind).filter(o=>!LAY[o].shift)));top=LAY[st[st.length-1]].gives;
+  while(top!=="end"&&st.length<6){let o=nextOpts(top,kind);if(!o.length)break;if(top==="arch"){if(tiers>=2)o=o.filter(x=>x!=="tier");if(Math.random()<.55)o=o.filter(x=>x!=="tier")}if(top==="fan"&&Math.random()<.25)break;if(top==="moss"&&(st.length>=4||Math.random()<.3))break;const c=pick(o);if(c==="tier")tiers++;st.push(c);top=LAY[c].gives}
+  S.stack=st;S.custom=false;S.adj={}}
+/* ---------- saved + events ---------- */
+const SK="edgingfit.saves2",getS=()=>{try{return JSON.parse(localStorage.getItem(SK)||"{}")}catch(e){return{}}},putS=o=>{try{localStorage.setItem(SK,JSON.stringify(o));return true}catch(e){return false}};
+function saves(){const o=getS(),ks=Object.keys(o);$("svList").innerHTML=ks.length?ks.map(k=>`<li><span>${esc(k)}</span><button data-l="${esc(k)}">Load</button><button data-d="${esc(k)}">Delete</button></li>`).join(""):`<li class="note">Nothing saved yet.</li>`}
+const on=(id,ev,f)=>$(id).addEventListener(ev,f);
+on("tabs","click",ev=>{const b=ev.target.closest("[data-tab]");if(!b)return;document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x===b));document.querySelectorAll("[data-pane]").forEach(p=>p.hidden=p.dataset.pane!==b.dataset.tab)});
+on("shape","change",ev=>{S.shape=ev.target.value;S.adj={};S.cornerI=0;render()});on("mode","change",ev=>{S.mode=ev.target.value;S.adj={};render()});
+[["W",2,2000],["H",2,2000],["sts",4,5000],["rows",2,5000],["gauge",4,80],["cm",1,60],["cc",0,60],["co",0,60]].forEach(([k,a,b])=>on(k,"change",ev=>{const v=+ev.target.value;if(v>=a&&v<=b)S[k]=(k==="W"||k==="H"||k==="gauge")?v:Math.round(v);S.adj={};render()}));
+on("fab","change",ev=>{S.fab=ev.target.value;S.adj={};render()});on("fit","change",ev=>{S.fit=ev.target.value;S.adj={};render()});
+on("preset","change",ev=>{const v=ev.target.value;if(v==="custom")S.custom=true;else{S.custom=false;if(v!=="own")S.stack=PRESETS[+v][1].slice()}S.adj={};render()});
+on("layers","change",ev=>{const i=+ev.target.dataset.li;S.stack[i]=ev.target.value;S.adj={};render()});
+on("addB","click",()=>{let top="st";S.stack.forEach(id=>top=LAY[id].gives);const o=nextOpts(top,P.kind);if(o.length){S.stack.push(top==="st"?"sh5":o[0]);S.adj={};render()}});
+on("remB","click",()=>{if(S.stack.length>1){S.stack.pop();S.adj={};render()}});on("rndB","click",()=>{surprise();render()});
+on("pic","change",ev=>{S.pic=+ev.target.value;render()});on("terms","change",ev=>{S.terms=ev.target.value;render()});on("pal","change",ev=>{S.pal=ev.target.value;render()});on("wide","change",ev=>{S.wide=ev.target.checked;render()});
+on("fitT","click",ev=>{const b=ev.target.closest("[data-adj]");if(!b)return;const i=+b.dataset.adj;S.adj[i]=(S.adj[i]||0)+(+b.dataset.v);render()});
+on("allT","click",ev=>{const b=ev.target.closest("[data-pre]");if(!b||b.disabled)return;S.stack=PRESETS[+b.dataset.pre][1].slice();S.custom=false;S.adj={};render();window.scrollTo({top:0,behavior:"smooth"})});
+on("views","click",ev=>{const b=ev.target.closest("[data-v]");if(!b)return;S.view=b.dataset.v;draw()});on("corB","click",()=>{S.cornerI=((S.cornerI||0)+1)%P.G.turns.length;draw()});
+on("zIn","click",()=>{Z=Math.min(5,Z+1);draw()});on("zOut","click",()=>{Z=Math.max(1,Z-1);draw()});on("zFit","click",()=>{Z=1;draw()});on("print","click",()=>window.print());
+on("svBtn","click",()=>{const n=$("svName").value.trim()||`${S.custom?"Book edging":S.stack.map(i=>LAY[i].n.split(" (")[0]).join(" + ")}`.slice(0,70),o=getS();o[n]=JSON.stringify(S);$("svMsg").textContent=putS(o)?`Saved as “${n}”.`:"This browser won't store it.";$("svName").value="";saves()});
+on("svList","click",ev=>{const o=getS(),l=ev.target.dataset.l,d=ev.target.dataset.d;if(l&&o[l]){S=Object.assign(S,JSON.parse(o[l]));render();$("svMsg").textContent=`Loaded “${l}”.`}if(d){delete o[d];putS(o);saves()}});
+render();
+}
+
+</script>
+<button id="dkT" type="button" style="background:#FFFFFF;color:#141414" aria-pressed="false">Dark view</button>
+<script>(function(){var b=document.getElementById("dkT"),K="dsgn.darkview",on=false;try{on=localStorage.getItem(K)==="1"}catch(e){}function set(v){on=v;document.documentElement.classList.toggle("dkv",v);b.textContent=v?"Light view":"Dark view";b.setAttribute("aria-pressed",v?"true":"false");try{localStorage.setItem(K,v?"1":"0")}catch(e){}}set(on);b.addEventListener("click",function(){set(!on)})})();</script>
+</body>
+</html>

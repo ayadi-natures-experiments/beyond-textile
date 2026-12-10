@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shifu Paper Thread Planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jura:wght@300;400;700&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{font:16px/1.55 Geist,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.05}
+h2{margin-bottom:12px}h3{margin:0 0 10px}
+.band{padding:clamp(20px,3vw,44px) max(5vw,16px)}
+.wrap{max-width:1360px;margin:0 auto}
+.lead{margin:10px 0 18px;color:var(--soft);max-width:76ch}
+.kicker{font-family:"Geist Mono",monospace;font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--soft);display:flex;justify-content:space-between;border-bottom:1px solid var(--ink);padding-bottom:6px;margin-bottom:18px}
+.kicker b{color:var(--accent);font-weight:500}
+.grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:start}
+.stage{padding:12px;position:sticky;top:12px}
+.stage svg#stage{display:block;width:100%;height:auto;max-height:80vh;touch-action:none;user-select:none}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 16px}
+.stage .bar{gap:4px 14px;margin:10px 0 0}
+.stage label.inl{color:#c9c9c4;font-family:"Geist Mono",monospace;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:8px 0 0;font-family:"Geist Mono",monospace;font-size:11px;text-transform:uppercase;color:#55554F}
+.legend i{display:inline-block;width:12px;height:12px;vertical-align:-1px;margin-right:6px}
+#spin{font-family:Jura,sans-serif!important;font-weight:700;font-size:18px!important;padding:12px 24px;border-radius:999px!important;background:var(--ds-signal)!important;color:#fff!important;border-color:var(--ds-signal)!important}
+#spin:hover{background:var(--ink)!important;border-color:var(--ink)!important;color:var(--bg)!important}
+.seedT{font-family:"Geist Mono",monospace;font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+.sec{padding:0 0 16px;margin:0 0 16px;border-bottom:1px solid var(--line)}
+.sec>h3{display:flex;justify-content:space-between;align-items:baseline}
+label{display:flex;flex-direction:column;gap:4px;margin:0 0 14px}
+label.inl{flex-direction:row;align-items:center;gap:8px;margin:0;min-height:40px}
+.row2{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+select,input,button{font-size:15px}
+select,input[type=number]{padding:8px 10px;min-height:44px;width:100%}
+input[type=range]{accent-color:var(--ds-signal);min-height:36px;width:100%}
+button{min-height:44px;padding:8px 14px;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px;align-items:center}
+.kv{font-family:"Geist Mono",monospace;font-size:13px;text-transform:uppercase;padding:0 8px}
+.lbl{font-family:"Geist Mono",monospace;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--soft);margin:0 0 6px}
+.types{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tcol{display:flex;flex-direction:column;gap:6px}
+.tcol .lbl{margin:0 0 2px;color:var(--ink)}
+label.tk{flex-direction:row;align-items:center;gap:6px;margin:0;padding:5px 6px;border:1px solid var(--line);font-size:12px;line-height:1.2;cursor:pointer}
+label.tk svg{width:30px;height:30px;background:#FFFFFF;flex:none;padding:2px}
+#pals{display:flex;flex-direction:column;gap:6px}
+#pals .pb{display:flex;gap:10px;align-items:center;justify-content:flex-start;text-align:left;border-radius:0!important}
+#pals .pb span{display:flex}#pals .pb i{width:18px;height:18px;display:block}
+.pal{display:flex;gap:6px;margin:0 0 14px;flex-wrap:wrap}
+.pal button{width:34px;height:34px;min-height:0;padding:0}
+.pal input[type=color]{width:44px;height:40px;padding:2px;border:1px solid var(--line);background:none;cursor:pointer}
+.pal button.on{outline:2px solid var(--ds-signal);outline-offset:2px}
+.selT{font-family:"Geist Mono",monospace;font-size:13px;text-transform:uppercase;letter-spacing:.05em;margin:0 0 12px}
+.selGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin:0 0 10px}
+.chartWrap{background:#FFFFFF;padding:8px;aspect-ratio:1;display:flex;align-items:center;justify-content:center}
+.chartWrap svg{width:100%;height:100%}
+ol.rnds{padding:0;margin:0 0 10px;list-style:none;border-top:1px solid var(--ink)}
+ol.rnds li{padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+ol.rnds li b{font-family:"Geist Mono",monospace;font-size:12px;text-transform:uppercase;font-weight:500;margin-right:6px}
+ol.rnds li.last>b{color:var(--ds-signal-ink)}
+.ct{font-family:"Geist Mono",monospace;font-size:12px;color:var(--soft)}
+.jn{margin:8px 0 0 12px;padding:8px 12px;border-left:3px solid var(--ds-signal)}
+.jn p{margin:0 0 6px}.jn ul{margin:0;padding-left:1.1em}.jn li{margin:0 0 6px;border:0!important;padding:0!important}
+.jn li b{font-family:Geist,sans-serif!important;text-transform:none!important;font-size:14px!important;font-weight:600!important}
+.tip,.note{font-size:14px;color:var(--soft);margin:6px 0}
+.warn{font-size:14px;color:light-dark(#b3261e,#ff8a7a);font-weight:500;margin:6px 0}
+.out{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:32px;align-items:start}
+ol.steps{list-style:none;padding:0;margin:0;border-top:1px solid var(--ink)}
+ol.steps>li{border-bottom:1px solid var(--line)}
+ol.steps>li.on{background:var(--hl)}
+ol.steps>li.bad summary{color:light-dark(#b3261e,#ff8a7a)}
+ol.steps summary{display:flex;gap:10px;align-items:center;padding:9px 4px;cursor:pointer;font-size:14px;list-style:none}
+ol.steps summary::-webkit-details-marker{display:none}
+ol.steps summary::after{content:"+";margin-left:auto;font-family:"Geist Mono",monospace;color:var(--soft)}
+ol.steps details[open] summary::after{content:"−"}
+ol.steps details>*:not(summary){margin-left:44px;margin-right:8px}
+ol.steps details>p{font-size:14px}
+ol.steps .n{font-family:"Geist Mono",monospace;width:2.6em;text-align:right;color:var(--soft);flex:none}
+.dot{display:inline-block;width:13px;height:13px;border-radius:50%;border:1px solid rgba(0,0,0,.25);flex:none;margin-right:6px;vertical-align:-2px}
+.sq{display:inline-block;width:13px;height:13px;border:1px solid rgba(0,0,0,.35);flex:none;margin-right:6px}
+.sum{font-size:14px;margin:4px 0 10px}
+.dot.hatch{background:repeating-linear-gradient(45deg,#141414 0 2px,#141414 2px 4px)}
+.figs{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:0 0 16px}
+.figs div{padding-top:6px}.figs b{display:block;font-size:28px}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:7px 10px;border-bottom:1px solid;text-align:left}td.n,th.n{font-family:"Geist Mono",monospace;text-align:right}
+.keyBox{background:#FFFFFF;color:#141414;padding:14px;margin-top:18px}
+.ky{display:flex;gap:10px;align-items:center;font-size:13px;margin:0 0 8px}
+.ky svg{width:30px;height:36px;flex:none}
+.ky b{font-family:"Geist Mono",monospace;font-weight:500;margin-right:4px;color:#FF4F1F}
+
+.zw{overflow:auto;max-height:80vh}
+.stage svg#stage{max-height:none}
+#stage.nosy .sy{display:none}
+.cap{font-family:"Geist Mono",monospace;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:#55554F;margin:8px 0 0}
+.selHead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 10px}.selHead .selT{margin:0}
+#selSec.has{border:1px solid var(--ink);padding:14px}
+.chartWrap{aspect-ratio:auto;max-height:420px;margin:0 0 6px}.chartWrap svg{max-height:400px}
+.selGrid{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:end;margin-top:10px}
+.fh{margin:14px 0 6px!important;font-size:14px!important}
+.saveRow{display:flex;gap:8px;margin:0 0 8px}.saveRow input{flex:1;min-height:44px;padding:8px 10px;font-size:15px}
+#svList{list-style:none;padding:0;margin:0 0 10px}#svList li{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}#svList li span{flex:1}
+.mv summary{cursor:pointer;font-size:14px;padding:8px 0}.mv textarea{width:100%;font:12px "Geist Mono",monospace;margin:0 0 8px}
+label.tk svg{width:34px;height:34px}
+
+.app{padding-top:14px!important;padding-bottom:20px!important}
+.head{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin:0 0 8px}
+.head h1{font-size:clamp(24px,3vw,38px)!important}
+.acts{display:flex;gap:8px}
+#spin{font-size:15px!important;padding:8px 18px!important}
+.about{margin:0 0 12px}.about summary{cursor:pointer;font-size:14px;color:var(--soft);padding:4px 0}.about .lead{margin:6px 0 0}
+.grid{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:22px}
+.stage{top:8px}
+.zw{max-height:calc(100vh - 250px);min-height:300px}
+.tools{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 0 8px}
+.tg{display:flex;gap:6px;align-items:center}
+.stage .tools select{background:#141414!important;color:#141414!important;border:1px solid #141414!important}
+.tools select{width:11em;min-height:40px;padding:6px 8px}
+.tools button{min-height:40px;min-width:44px}#addP{min-width:5.5em}
+.cap{min-height:1.5em;margin:6px 0 0}
+.stage .bar{margin:4px 0 0}
+.side{position:sticky;top:8px}
+.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;border-bottom:1px solid var(--ink)}
+.tabs button{border-radius:0!important;border-bottom:0!important;padding:8px 4px;font-size:13px;min-height:44px}
+.side .tabs button.on,.side .tabs button:hover{background:var(--ink)!important;color:var(--bg)!important}
+.tabBody{max-height:calc(100vh - 150px);overflow:auto;padding:16px 4px 16px 0}
+#selSec.has{border:0;padding:0}
+@media(max-width:1050px){.side,.stage{position:static}.tabBody{max-height:none}.zw{max-height:70vh}}
+@media(max-width:560px){.tabs button{font-size:11px;padding:6px 2px}}
+[hidden]{display:none!important}
+@media(max-width:1050px){.grid,.out{grid-template-columns:minmax(0,1fr)}.stage{position:static}}
+@media(max-width:700px){.types{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.selGrid,.row2{grid-template-columns:minmax(0,1fr)}.figs{grid-template-columns:repeat(2,1fr)}}
+@media print{.noprint{display:none!important}.stage{position:static}.grid,.out{grid-template-columns:minmax(0,1fr)}}
+/* DSGN design system: paper/ink and night/chalk grounds, one Signal-orange accent,
+   Jura display, Geist Mono labels, Geist body; 0 corners, hairlines, no cards or shadows */
+:root{--ds-paper:#FFFFFF;--ds-ink:#141414;--ds-night:#FFFFFF;--ds-chalk:#141414;--ds-signal:#FF4F1F;--ds-signal-ink:#E0461A;--ds-marker:#C8C8C5;
+  --bg:light-dark(var(--ds-paper),var(--ds-night));--ink:light-dark(var(--ds-ink),var(--ds-chalk));--soft:light-dark(#55554f,#55554F);
+  --line:light-dark(rgba(20,20,20,.28),rgba(237,237,234,.24));--panel:transparent;--accent:var(--ds-signal);--warn:var(--ds-signal-ink)}
+body{background:var(--bg);color:var(--ink);font-family:Geist,system-ui,sans-serif}
+h1,h2,h3{font-family:Jura,"Geist Mono",sans-serif!important;font-weight:700!important;text-transform:uppercase;letter-spacing:.02em}
+h1{font-size:clamp(34px,4.6vw,52px)!important;line-height:1}
+h2{font-size:22px!important}
+h3{font-size:16px!important;letter-spacing:.06em}
+.lead,.note,.sub{font-family:Geist,system-ui,sans-serif}
+label{font-family:"Geist Mono",monospace;font-size:12px!important;text-transform:uppercase;letter-spacing:.06em;color:var(--soft)}
+button{font-family:"Geist Mono",monospace!important;font-size:13px!important;text-transform:uppercase;letter-spacing:.04em;border-radius:0!important;border:1px solid var(--ink)!important;transition:none}
+button:not([style*="background"]){background:transparent!important;color:var(--ink)!important}
+button:not([style*="background"]):hover,button.on:not([style*="background"]){background:var(--ink)!important;color:var(--bg)!important}
+.rep button.up{background:var(--ink)!important}
+button[style*="background"]{border-color:var(--line)!important}
+button[style*="background"].sel,button[style*="background"].on{outline:2px solid var(--ds-signal)!important;outline-offset:1px}
+.rr,.r,.ed{border-radius:0!important}
+.rr.sel,.r.sel{border-color:var(--ds-signal)!important;box-shadow:none!important}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:1px solid var(--ink)!important;outline-offset:2px!important}
+.chips button,.presets button,.tabs button{border-radius:999px!important}
+select,input[type=number],input[type=text],textarea{border-radius:0!important;border:1px solid var(--ink)!important;background:transparent!important;color:var(--ink)!important;font-family:"Geist Mono",monospace!important}
+select option{background:var(--bg);color:var(--ink)}
+.panel,.ed,.card,.gauge,.tplbox{border-radius:0!important;box-shadow:none!important}
+.panel{background:transparent!important;border:0!important;border-top:1px solid var(--ink)!important;padding:16px 0 0!important}
+.ed{background:transparent!important;border:1px solid var(--line)!important}
+.step{border-color:var(--line)!important}
+.card{background:transparent!important;border:1px solid var(--line)!important}
+th{font-family:"Geist Mono",monospace;font-size:11px;text-transform:uppercase;letter-spacing:.08em;background:var(--bg)!important;color:var(--soft)}
+th,td{border-color:var(--line)!important}
+tr.hi td{background:var(--hl)!important;color:var(--ds-ink)}
+.figs div{border-top:1px solid var(--ink)!important}
+.figs b{font-family:Jura,sans-serif!important;font-weight:700!important}
+.figs span{font-family:"Geist Mono",monospace;font-size:11px!important;text-transform:uppercase;letter-spacing:.06em}
+.warn{font-family:"Geist Mono",monospace;font-size:12px!important;text-transform:uppercase;letter-spacing:.03em;color:var(--warn)!important}
+.band+.band{border-top:1px solid var(--line)!important}
+/* stages: always on night */
+.stage,.board,.cloth,.zoom{background:var(--ds-night)!important;border-radius:0!important;background-image:none!important;color:var(--ds-chalk)}
+.stage button:not([style*="background"]),.board button,.cloth button,.tools button,.stagebar button{border-color:var(--ds-chalk)!important;color:var(--ds-chalk)!important;background:transparent!important}
+.stage button:hover,.stage button.on,.tools button.on,.tools button:hover,.stagebar button.on,.stagebar button:hover{background:var(--ds-chalk)!important;color:var(--ds-night)!important}
+.readout,.status,.scrub{font-family:"Geist Mono",monospace;font-size:12px!important;text-transform:uppercase;letter-spacing:.05em;color:#55554F!important}
+.readout b,.status b{color:var(--ds-chalk)!important}
+.stage svg,.zoom svg,.board svg,.cloth svg{border-radius:0!important}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:2px}
+code{border-radius:0!important}
+.dot{border-radius:50%}
+
+
+table tr.cur td{background:var(--hl)}
+#cmp button{min-height:36px;padding:4px 10px;text-align:left;border-radius:0!important;font-size:13px}
+ol.work{padding-left:1.3em;margin:0}ol.work li{margin:0 0 10px;font-size:15px;max-width:75ch}
+.row2b{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media print{body{background:#fff}.stage{background:#fff!important;padding:0}#stage{width:var(--mm)!important;max-height:none!important}.zw{max-height:none;overflow:visible}}
+:root{--hl:light-dark(#C8C8C5,#D5D5D0)}
+
+.stage .tg button.on{background:#141414!important;color:#FFFFFF!important}
+.stage svg#stage{display:block;width:100%;height:auto;max-height:calc(100vh - 230px)!important}
+.tabs{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+ul.watch{padding-left:1.2em;margin:0}ul.watch li{margin:0 0 10px;font-size:15px;max-width:75ch}
+#guide{display:block;max-width:100%;height:auto;border:1px solid var(--line);margin:8px 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}@media(max-width:900px){.two{grid-template-columns:1fr}}
+@media print{#guide{max-width:none}.stage{break-after:page}}
+
+/* ---- light theme and polish (v2) ---- */
+:root{color-scheme:only light;--rad:12px;--lift:0 1px 2px rgba(20,20,20,.05),0 8px 24px rgba(20,20,20,.07);--tint:#F5F5F2}
+html,body{background:#FFFFFF!important}
+.stage,.board,.cloth,.zoom{border:1px solid var(--line)!important;border-radius:var(--rad)!important;box-shadow:var(--lift);overflow:hidden}
+button{transition:background-color .15s,color .15s,box-shadow .15s,transform .08s;font-weight:500}
+button:not(.gt):active{transform:translateY(1px)}
+button:not([style*="background"]):not(.gt){border-radius:999px!important}
+button.go:not([style*="background"]),#genB:not([style*="background"]),#svBtn:not([style*="background"]),#buildB:not([style*="background"]){background:var(--ds-signal)!important;color:#FFFFFF!important;border-color:var(--ds-signal)!important;box-shadow:0 2px 10px rgba(255,79,31,.28)}
+button.go:not([style*="background"]):hover,#genB:not([style*="background"]):hover,#svBtn:not([style*="background"]):hover,#buildB:not([style*="background"]):hover{background:#C93A12!important;color:#FFFFFF!important;border-color:#C93A12!important}
+button:disabled{opacity:.45;box-shadow:none!important}
+select,input[type=number],input[type=text],textarea{border-radius:10px!important;background-color:#FFFFFF!important;border:1px solid rgba(20,20,20,.3)!important;color:var(--ds-ink)!important}
+select{appearance:none;-webkit-appearance:none;padding-right:38px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23141414' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 13px center!important}
+select:hover,input:hover{border-color:rgba(20,20,20,.55)!important}
+:focus-visible{outline:2px solid var(--ds-signal)!important;outline-offset:2px}
+.tabs,#tabs{background:var(--tint);border-radius:999px;padding:4px;gap:2px!important;border:0!important;display:flex;flex-wrap:wrap}
+.tabs button:not([style*="background"]),#tabs button:not([style*="background"]){border:0!important;flex:1 1 auto}
+.gt{border-radius:var(--rad)!important;overflow:hidden;transition:transform .12s,box-shadow .15s,border-color .15s!important;box-shadow:0 1px 2px rgba(20,20,20,.05)}
+.gt:hover{transform:translateY(-2px);box-shadow:var(--lift);border-color:#141414!important}
+.gt.on{border-color:var(--ds-signal)!important;box-shadow:0 0 0 2px var(--ds-signal)!important}
+.tw{border:1px solid var(--line);border-radius:var(--rad);overflow:auto;background:#FFFFFF}
+.tw table{margin:0}.tw tr:last-child td{border-bottom:0}.tw tbody tr:hover td,.tw tr:hover td{background:var(--tint)}
+details.about{border:1px solid var(--line);border-radius:var(--rad);padding:6px 14px;background:#FFFFFF}details.about[open]{padding-bottom:12px}
+details.about summary{font-weight:500;color:var(--ds-ink)!important}
+.band{background:#FFFFFF}
+h3.st{letter-spacing:.08em}
+.legend{color:#55554F!important}.legend .ki b{color:#141414!important}
+ol.rnds li{border-radius:8px}
+.note a,.sgh a,ul.src a{text-decoration-color:var(--ds-signal);text-underline-offset:3px}
+@media print{.stage,.board{box-shadow:none}}
+
+/* light v2b */
+.stage select,.stage .tools select,.tools select,.board select,.stagebar select{background-color:#FFFFFF!important;color:#141414!important;border:1px solid rgba(20,20,20,.3)!important}
+.stage input[type=number],.stage input[type=text]{background-color:#FFFFFF!important;color:#141414!important}
+
+/* dark view switch */
+html{background:#FFFFFF}
+html.dkv{filter:invert(1) hue-rotate(180deg)}
+html.dkv img,html.dkv canvas,html.dkv video,html.dkv input[type=color]{filter:invert(1) hue-rotate(180deg)}
+#dkT{position:fixed;right:14px;bottom:14px;z-index:90;min-height:40px;padding:8px 16px;border-radius:999px!important;border:1px solid #141414!important;font:500 12px "Geist Mono",ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;box-shadow:0 2px 10px rgba(20,20,20,.18)}
+@media print{#dkT{display:none!important}html.dkv{filter:none!important}}
+</style>
+</head>
+<body>
+<section class="band app"><div class="wrap">
+<div class="kicker"><span>Paper · Thread</span><b>Shifu</b><span>Pattern №_11</span></div>
+<div class="head"><h1>Shifu paper thread planner</h1><div class="acts noprint"><button id="print">Print plan and cutting guide</button></div></div>
+<details class="about noprint"><summary>What this tool does</summary><p class="lead">Shifu is cloth woven from paper thread. A sheet of paper is cut into one continuous strip, softened, and spun. This planner takes your sheet and strip width and gives the cut plan with every tear marked, how many metres of thread the sheet makes and how fine it is in standard yarn counts, how many sheets a cloth needs, and where the seeds, the small bumps where the strip turns, will fall in the weave.</p></details>
+<div class="grid">
+<div class="stage">
+<div class="tools noprint"><span class="tg" id="views"><button data-v="cut">Cut plan</button><button data-v="thread">Thread size</button><button data-v="cloth">Cloth and seeds</button></span></div>
+<div class="zw"><svg id="stage" role="img" aria-label="Plan view"></svg></div>
+<p class="cap"><span id="cap"></span></p></div>
+<div class="side noprint">
+<div class="tabs" id="tabs" role="tablist"><button data-tab="paper" class="on">Paper</button><button data-tab="cut">Cutting</button><button data-tab="thread">Thread</button><button data-tab="cloth">Cloth</button><button data-tab="saved">Saved</button></div>
+<div class="tabBody">
+<div data-pane="paper"><label for="sheet">Sheet<select id="sheet"></select></label><div class="row2b"><label for="W">Sheet width, cm<input id="W" type="number" step="0.5"></label><label for="L">Sheet length, cm<input id="L" type="number" step="0.5"></label></div><div class="row2b"><label for="gsm">Paper weight, g/m²<input id="gsm" type="number" step="0.5"></label><label for="price">Price per sheet<input id="price" type="number" step="0.5"></label></div><label for="grain">The grain runs<select id="grain"><option value="long">The long way of the sheet</option><option value="short">The short way of the sheet</option></select></label><p class="note">Strips are cut along the grain so they hold together. If you only know the sheet's total weight, divide the grams by its area in square metres.</p></div>
+<div data-pane="cut" hidden><div class="row2b"><label for="w">Strip width, mm<input id="w" type="number" step="0.5"></label><label for="m">Uncut margin at each end, cm<input id="m" type="number" step="0.5"></label></div><div class="row2b"><label for="trim">Waste at each side edge, cm<input id="trim" type="number" step="0.5"></label><label for="layers">Folded into<select id="layers"><option value="1">1 layer, not folded</option><option value="2">2 layers</option><option value="4">4 layers (a W fold)</option><option value="6">6 layers</option><option value="8">8 layers</option></select></label></div><p class="note">The margins hold the strips together until you tear them into one thread. Folding only shortens the cut; it doesn't change the thread.</p></div>
+<div data-pane="thread" hidden><label for="firm">How firmly it is spun<select id="firm"></select></label><div class="row2b"><label for="tw">Length lost to twist, %<input id="tw" type="number" step="1"></label><label for="ply">Plied<select id="ply"><option value="1">Singles</option><option value="2">2-ply</option><option value="3">3-ply</option></select></label></div><label for="spin">Your spinning pace, metres an hour<input id="spin" type="number" step="5"></label><p class="note">Thickness is estimated from the thread's weight and how firmly it is packed by the twist. Wrap your own thread round a ruler to check.</p></div>
+<div data-pane="cloth" hidden><div class="row2b"><label for="cw">Cloth width, cm<input id="cw" type="number" step="0.5"></label><label for="cl">Cloth length, cm<input id="cl" type="number" step="1"></label></div><label for="warp">Warp<select id="warp"></select></label><div class="row2b"><label for="epc">Warp ends per cm<input id="epc" type="number" step="0.5"></label><label for="ppc">Weft picks per cm<input id="ppc" type="number" step="0.5"></label></div><div class="row2b"><label for="tk">Take-up and shrinkage, %<input id="tk" type="number" step="1"></label><label for="waste">Loom waste on the warp, cm<input id="waste" type="number" step="5"></label></div><p class="note">Leave picks per cm empty to use the suggestion for a balanced plain weave.</p></div>
+<div data-pane="saved" hidden><div class="saveRow"><input id="svName" type="text" placeholder="Name this plan" aria-label="Name this plan"><button id="svBtn">Save</button></div><p class="note" id="svMsg">Saves every setting.</p><ul id="svList"></ul></div>
+</div></div>
+</div>
+</div></section>
+<section class="band"><div class="wrap">
+<h2>Numbers</h2><div class="figs" id="figs"></div>
+<div class="two"><div><table><tbody id="tThread"></tbody></table></div><div><table><tbody id="tCloth"></tbody></table><p class="note" id="seedNote" style="margin-top:14px"></p></div></div>
+</div></section>
+<section class="band"><div class="wrap out">
+<div><h2>Working order</h2><ol class="work" id="steps"></ol></div>
+<div><h2>What to watch</h2><ul class="watch" id="watch"></ul><h2 style="margin-top:24px">Cutting guide, real size</h2><p class="note" style="margin-top:0">Print at 100% and lay it along your ruler: one mark per strip.</p><svg id="guide" role="img" aria-label="Real-size cutting guide"></svg></div>
+</div></section>
+<section class="band"><div class="wrap">
+<h2>Notes</h2>
+<p class="note" style="max-width:82ch">Lengths and weights follow directly from the sheet, strip width and margins. Yarn counts follow from weight and length: tex is grams per kilometre, Nm is metres per gram. The thread's thickness, the suggested picks per cm, the reference yarn sizes, the cloth weight with a non-paper warp and all times are estimates of mine. The names for cloth by warp type are the traditional ones as I know them. Method, from people who make it: the paper is folded along the grain and cut into a continuous strip from a few millimetres to an inch wide, beginners starting with paper around 25 g/m² (<a href="https://www.cnch.org/cnchnet/winter-2017/shifu/">CNCH</a>); strips are usually 2 to 10 mm, softened, rolled on blocks, separated into one thread, spun, and set by steaming or boiling (<a href="https://www.sabrinasachiko.com/the-craft">Sabrina Sachiko</a>); the strips are joined by about an inch of uncut paper, and the tab torn at each turn is rolled into the seed (<a href="https://beta.culturalheritage.org/docs/default-source/publications/annualmeeting/2021-posters/shifu--the-ancient-craft-of-handmade-paper-thread-and-its-application-in-the-treatment-of-a-hupa-indian-basketry-hat-christine-manwiller.pdf?sfvrsn=93211420_9">Manwiller, AIC poster</a>); the border is torn at top and bottom, one thread at a time (<a href="https://onesmallstitch.wordpress.com/2010/10/22/shifu-part-1/">One Small Stitch</a>).</p>
+</div></section>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const f1=n=>(Math.round(n*10)/10).toLocaleString(),f2=v=>(Math.round(v*100)/100).toLocaleString(),F=v=>v.toFixed(2),pl=(s,n)=>n===1?s:s+"s";
+const SHEETS={"Kozo washi, full sheet 63 × 93 cm":[63,93],"Thai unryu 64 × 94 cm":[64,94],"Half sheet 46 × 63 cm":[46,63],"A3 29.7 × 42 cm":[29.7,42],"A4 21 × 29.7 cm":[21,29.7]};
+const WARP={paper:{n:"Paper thread, the same as the weft (morojifu)",gm:0},silk:{n:"Silk (kinujifu)",gm:.012},cotton:{n:"Cotton (menjifu)",gm:.03},linen:{n:"Linen or hemp (asajifu)",gm:.035}};
+const FIRM={soft:[.42,"Soft, airy (drop spindle)"],medium:[.58,"Medium"],hard:[.78,"Hard, tight (wheel, high twist)"]};
+const REF=[["Sewing thread",.2],["20/2 cotton",.33],["8/2 cotton",.55],["Fingering wool",1.3]];
+let S={sheet:"Kozo washi, full sheet 63 × 93 cm",W:63,L:93,gsm:21.5,grain:"long",price:6,w:3,m:2.5,trim:0.5,layers:4,tw:6,firm:"medium",ply:1,warp:"cotton",cw:35,cl:100,ppc:0,epc:12,tk:8,waste:60,spin:50},view="cut";
+function calc(){const along=S.grain==="long"?Math.max(S.W,S.L):Math.min(S.W,S.L),across=S.grain==="long"?Math.min(S.W,S.L):Math.max(S.W,S.L);
+  const n=Math.max(1,Math.floor((across-2*S.trim)*10/S.w)),Lc=along-2*S.m,raw=(n*Lc+(n-1)*S.w/10)/100,len=raw*(1-S.tw/100)/S.ply,g=S.gsm*(n*S.w/1000)*(along/100),tex=g/len*1000,rho=FIRM[S.firm][0],d=.0357*Math.sqrt(tex/rho),wraps=10/d;
+  const seedGap=Lc*(1-S.tw/100)/S.ply,seeds=(n-1)/S.ply,ppcAuto=Math.round(wraps*.5*10)/10,ppc=S.ppc>0?S.ppc:ppcAuto,pickLen=S.cw*(1+S.tk/100),picks=Math.round(ppc*S.cl),weftM=picks*pickLen/100,sheetsWeft=weftM/len;
+  const isP=S.warp==="paper",ends=Math.round(S.epc*S.cw),warpM=ends*(S.cl*(1+S.tk/100)+S.waste)/100,sheetsWarp=isP?warpM/len:0,sheets=Math.ceil(sheetsWeft+sheetsWarp);
+  const clothG=weftM*g/len+(isP?warpM*g/len*(S.cl/(S.cl+S.waste)):warpM*WARP[S.warp].gm*(S.cl/(S.cl+S.waste))),gsmCloth=clothG/(S.cw*S.cl/1e4);
+  const r=seedGap/pickLen,fr=r-Math.round(r);
+  return{along,across,n,Lc,raw,len,g,tex,d,wraps,seedGap,seeds,ppcAuto,ppc,pickLen,picks,weftM,sheetsWeft,ends,warpM,sheetsWarp,sheets,clothG,gsmCloth,r,fr,isP,used:n*S.w/10,foldLen:Lc/S.layers,
+    tCut:n*S.w<1?0:(n*8/60+10),tRoll:25,tSep:n*.25,tSpin:len/S.spin*60}}
+/* ---------- views ---------- */
+function drawCut(C){const svg=$("stage"),W=C.across,L=C.along,pad=6;svg.setAttribute("viewBox",`${-pad-8} ${-pad-6} ${W+2*pad+40} ${L+2*pad+12}`);
+  let h=`<rect x="0" y="0" width="${W}" height="${L}" fill="#efe6d2"/>`;const x0=S.trim+(W-2*S.trim-C.used)/2,st=S.w/10;
+  h+=`<rect x="0" y="0" width="${W}" height="${S.m}" fill="#d9c9a8"/><rect x="0" y="${L-S.m}" width="${W}" height="${S.m}" fill="#d9c9a8"/>`;
+  let d="";for(let i=0;i<=C.n;i++)d+=`M${F(x0+i*st)} ${S.m}V${F(L-S.m)}`;h+=`<path d="${d}" stroke="#6e5f4b" stroke-width="${Math.min(.12,st*.25)}" fill="none"/>`;
+  // tears: top between strips 2|3, 4|5…  bottom between 1|2, 3|4… so the strip runs up one, down the next
+  let t="";for(let i=1;i<C.n;i++){const x=x0+i*st;t+=i%2?`M${F(x)} ${F(L-S.m)}V${L}`:`M${F(x)} 0V${S.m}`}h+=`<path d="${t}" stroke="#FF4F1F" stroke-width="${Math.max(.12,Math.min(.3,st*.5))}" fill="none"/>`;
+  for(let k=1;k<S.layers;k++){const y=S.m+C.Lc*k/S.layers;h+=`<path d="M0 ${F(y)}H${W}" stroke="#2a4d8f" stroke-width=".25" stroke-dasharray="1.5 1"/>`}
+  // the thread's path through the first strips
+  const k=Math.min(C.n,st<.5?10:6);let p=`M${F(x0+st/2)} ${F(S.m*.5)}`;for(let i=0;i<k;i++){const x=x0+(i+.5)*st;p+=i%2?`L${F(x)} ${F(L-S.m*.5)}L${F(x)} ${F(S.m*.5)}`:`L${F(x)} ${F(S.m*.5)}L${F(x)} ${F(L-S.m*.5)}`}
+  h+=`<path d="${p}" stroke="#FFFFFF" stroke-width="${Math.max(.15,st*.3)}" stroke-opacity=".55" fill="none" stroke-linejoin="round"/>`;
+  const fs=Math.max(1.6,L/42),tx=(x,y,s,a="middle",r=0)=>`<text x="${F(x)}" y="${F(y)}" font-size="${F(fs)}" fill="#141414" font-family="Geist Mono,monospace" text-anchor="${a}"${r?` transform="rotate(${r} ${F(x)} ${F(y)})"`:""}>${s}</text>`;
+  h+=tx(W/2,-2,`${f1(W)} CM · ${C.n} STRIPS OF ${S.w} MM`)+tx(-3,L/2,`${f1(L)} CM, ALONG THE GRAIN →`,"middle",-90)+tx(W+3,S.m/2+fs*.3,`${S.m} CM UNCUT`,"start")+tx(W+3,L-S.m/2+fs*.3,`${S.m} CM UNCUT`,"start")+tx(W/2,L+fs*1.6,`ORANGE = TEAR HERE · BLUE = FOLD · GREY LINE = THE THREAD'S PATH`);
+  svg.innerHTML=h}
+function drawThread(C){const svg=$("stage"),sc=10,Wd=120,Hh=Math.max(96,S.w*10+80);svg.setAttribute("viewBox",`0 0 ${Wd} ${Hh}`);let h="",y=10;const row=(lab,dmm,col,sub,flat)=>{const t=dmm*sc;if(flat)y+=t/2-1;h+=`<text x="2" y="${y+1}" font-size="3" fill="#141414" font-family="Geist Mono,monospace">${lab}</text><text x="2" y="${y+5}" font-size="2.4" fill="#55554F" font-family="Geist Mono,monospace">${sub}</text><rect x="50" y="${F(y-t/2+1)}" width="66" height="${F(Math.max(.3,t))}" fill="${col}" rx="${F(flat?.4:t/2)}"/>`;y+=Math.max(11,t+7)};
+  h+=`<text x="2" y="4" font-size="2.6" fill="#55554F" font-family="Geist Mono,monospace">DRAWN ${sc}× LIFE SIZE</text>`;
+  row("PAPER STRIP, FLAT",S.w,"#efe6d2",`${S.w} mm wide, as cut`,1);row(`YOUR THREAD${S.ply>1?", "+S.ply+"-PLY":""}`,C.d,"#d9c9a8",`about ${f2(C.d)} mm · ${f1(C.tex)} tex · Nm ${f1(1000/C.tex)}`);REF.forEach(([n,d])=>row(n.toUpperCase(),d,"#8a8a86",`about ${d} mm`));
+  // twist drawing on the thread bar
+  svg.innerHTML=h}
+function drawCloth(C){const svg=$("stage"),W=S.cw,L=S.cl,pad=Math.max(4,W*.08);svg.setAttribute("viewBox",`${-pad} ${-pad} ${W+2*pad} ${L+2*pad+4}`);const wc={paper:"#d9c9a8",silk:"#e9e2ee",cotton:"#f4f1ea",linen:"#cdbf9f"}[S.warp];
+  let h=`<rect x="0" y="0" width="${W}" height="${L}" fill="#d9c9a8"/><rect x="0" y="0" width="${W}" height="${L}" fill="${wc}" fill-opacity=".35"/>`;
+  let d="",cnt=0;const tot=Math.min(6000,Math.floor(C.weftM*100/C.seedGap));for(let k=1;k<=tot;k++){const s=k*C.seedGap,pk=Math.floor(s/C.pickLen),fx=(s-pk*C.pickLen)/C.pickLen,x=(pk%2?1-fx:fx)*W,y=L-pk/C.ppc;if(y<0)break;const r=Math.max(.25,Math.min(.9,C.d*.9));d+=`M${F(x-r)} ${F(y)}a${F(r)} ${F(r*.6)} 0 1 0 ${F(2*r)} 0a${F(r)} ${F(r*.6)} 0 1 0 ${F(-2*r)} 0`;cnt++}
+  h+=`<path d="${d}" fill="#6e5f4b"/>`;const fs=Math.max(1.6,L/45);h+=`<text x="0" y="${F(L+fs*1.6)}" font-size="${F(fs)}" fill="#141414" font-family="Geist Mono,monospace">${cnt.toLocaleString()} SEEDS</text>`;svg.innerHTML=h;return cnt}
+function numbers(C){const hrs=m=>m<90?Math.round(m)+" min":f1(m/60)+" h",perSheetMin=C.tCut+C.tRoll+C.tSep+C.tSpin;
+  $("figs").innerHTML=`<div><b>${f1(C.len)} m</b><span>thread from one sheet</span></div><div><b>${f1(C.tex)} tex</b><span>Nm ${f1(1000/C.tex)} · Ne ${f1(590.5/C.tex)} · ${Math.round(C.tex*9)} denier</span></div><div><b>${C.sheets}</b><span>${pl("sheet",C.sheets)} for the cloth</span></div><div><b>${hrs(perSheetMin*C.sheets)}</b><span>making the thread, about</span></div>`;
+  $("tThread").innerHTML=`<tr><th>One sheet</th><th class="n">Result</th></tr>`+[["Strips",`${C.n} × ${S.w} mm`],["Each strip, cut length",`${f1(C.Lc)} cm`],["Through the folded stack, each cut is",`${f1(C.foldLen)} cm long (${S.layers} layers)`],["Continuous strip before spinning",`${f1(C.raw)} m`],[`Thread after spinning (${S.tw}% taken up by twist${S.ply>1?", "+S.ply+"-ply":""})`,`${f1(C.len)} m`],["Seeds (joins)",`${Math.round(C.seeds)}, one every ${f1(C.seedGap)} cm`],["Paper used",`${f1(C.g)} g of the sheet's ${f1(S.gsm*S.W*S.L/1e4)} g`],["Thread weight",`${f2(C.g/C.len)} g per metre`],["Thickness, about",`${f2(C.d)} mm · ${f1(C.wraps)} wraps per cm`],["Time for this sheet, about",hrs(perSheetMin)]].map(r=>`<tr><td>${r[0]}</td><td class="n">${r[1]}</td></tr>`).join("");
+  const sp=C.isP?C.sheetsWarp:0;$("tCloth").innerHTML=`<tr><th>The cloth, ${f1(S.cw)} × ${f1(S.cl)} cm</th><th class="n">Needs</th></tr>`+[["Weft picks",`${C.picks.toLocaleString()} at ${f1(C.ppc)} per cm${S.ppc>0?"":" (suggested for a balanced plain weave)"}`],["Paper weft",`${f1(C.weftM)} m = ${f1(C.sheetsWeft)} ${pl("sheet",C.sheetsWeft)}`],[`Warp: ${WARP[S.warp].n}`,`${C.ends} ends, ${f1(C.warpM)} m${C.isP?` = ${f1(sp)} sheets`:""}`],["Sheets to buy",`${C.sheets}${S.price?`, about ${f1(C.sheets*S.price)} at ${S.price} each`:""}`],["Cloth weight, about",`${Math.round(C.clothG)} g, ${Math.round(C.gsmCloth)} g/m²`]].map(r=>`<tr><td>${r[0]}</td><td class="n">${r[1]}</td></tr>`).join("");
+  const a=Math.abs(C.fr),sh=C.fr*C.pickLen;$("seedNote").innerHTML=`<b>Where the seeds fall.</b> A seed comes every ${f1(C.seedGap)} cm of weft and one pick uses ${f1(C.pickLen)} cm, so a seed lands every ${f2(C.r)} picks. `+(a<.02?`That is almost a whole number, so the seeds stack into ${Math.max(1,Math.round(1/Math.max(C.r,1)))>1?"columns":"a column"} up the cloth. To break the column, change the cloth width by a centimetre or two, or the strip length.`:a<.13?`Each one lands about ${f1(Math.abs(sh))} cm ${sh>0?"further along":"back"} from the one before, so they draw slanting lines across the cloth. Press “Cloth and seeds” above the map to see them.`:`They scatter evenly with no strong line. Press “Cloth and seeds” above the map to see them.`);
+  const w=[];if(S.w<2)w.push(`<b>Very fine strips.</b> Under 2 mm only strong, long-fibred kozo paper holds together through rolling and spinning.`);if(S.m<1.5)w.push(`<b>Narrow margin.</b> With less than about 1.5 cm left uncut, the strips can tear free while you roll them.`);if(S.gsm>35)w.push(`<b>Heavy paper.</b> Above about 35 g/m² the thread comes out stiff and thick. Beginners usually start around 25 g/m².`);if(C.ppc>C.wraps*.8)w.push(`<b>Tight weft.</b> ${f1(C.ppc)} picks per cm is close to the ${f1(C.wraps)} threads that fit side by side, so the weft will have to be beaten hard and will cover the warp.`);if(C.isP&&S.epc>C.wraps*.75)w.push(`<b>Warp too close.</b> ${S.epc} paper ends per cm won't fit: only about ${f1(C.wraps)} of these threads lie side by side in a centimetre. For plain weave try about ${f1(C.wraps*.5)}.`);if(C.isP&&S.ply<2)w.push(`<b>Paper warp.</b> A single paper thread in the warp takes a lot of abrasion from the reed. Two-ply, or a firmer twist, is safer for warp.`);
+  $("watch").innerHTML=w.length?w.map(t=>`<li>${t}</li>`).join(""):"<li>Nothing to flag with these settings.</li>";
+  $("steps").innerHTML=[`Find the grain: tear a corner both ways; it tears straighter along the grain. The strips run along it, the ${f1(C.along)} cm way.`,`Fold the sheet into ${S.layers} layers along the blue lines, keeping the two ${S.m} cm margins clear of the stack so the knife never crosses them.`,`Cut ${C.n} strips ${S.w} mm wide through the stack, each cut ${f1(C.foldLen)} cm long, stopping at the margins. Print the cutting guide and lay it along your ruler.`,`Open the sheet, shake it out, and wrap it in a damp towel overnight so the paper is soft but not wet.`,`Roll it, bundled loosely, on a rough block or concrete, working from the middle out and shaking it from each end, until the strips round up and pull apart.`,`Make it one thread: tear the margin at the orange marks, the bottom between strips 1 and 2, the top between 2 and 3, and so on. Roll each small tab between your fingers, in the direction you will spin, into a seed. ${Math.round(C.seeds)} seeds.`,`Spin it on a wheel or spindle to about ${f2(C.d)} mm. ${S.ply>1?`Ply ${S.ply} singles together in the opposite direction. `:""}Steam or simmer the thread on its bobbin to set the twist.`,`For the cloth you need ${C.sheets} ${pl("sheet",C.sheets)} made this way.`].map(t=>`<li>${t}</li>`).join("");
+  // real-size cutting guide
+  const g=$("guide"),gl=Math.min(180,C.used*10),nt=Math.floor(gl/S.w);let d="";for(let i=0;i<=nt;i++)d+=`M${F(i*S.w)} 0V${i%5?4:8}`;g.setAttribute("viewBox",`-2 -1 ${gl+4} 14`);g.style.width=(gl+4)+"mm";g.innerHTML=`<rect x="-2" y="-1" width="${gl+4}" height="14" fill="#fff"/><path d="${d}" stroke="#000" stroke-width=".15" fill="none"/><text x="0" y="12" font-size="2.6" font-family="Geist Mono,monospace" fill="#000">CUTTING GUIDE · ${S.w} MM STRIPS · LONG MARK EVERY 5 · PRINT AT 100%</text>`}
+function controls(){$("sheet").innerHTML=Object.keys(SHEETS).map(k=>`<option${k===S.sheet?" selected":""}>${k}</option>`).join("")+`<option${SHEETS[S.sheet]?"":" selected"}>My own size</option>`;["W","L","gsm","price","w","m","trim","tw","cw","cl","epc","tk","waste","spin"].forEach(k=>$(k).value=S[k]);$("ppc").value=S.ppc||"";$("grain").value=S.grain;$("layers").value=S.layers;$("firm").innerHTML=Object.entries(FIRM).map(([k,v])=>`<option value="${k}"${k===S.firm?" selected":""}>${v[1]}</option>`).join("");$("ply").value=S.ply;$("warp").innerHTML=Object.entries(WARP).map(([k,v])=>`<option value="${k}"${k===S.warp?" selected":""}>${v.n}</option>`).join("");document.querySelectorAll("#views [data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===view));saves()}
+function render(){const C=calc();if(view==="cut")drawCut(C);else if(view==="thread")drawThread(C);else drawCloth(C);numbers(C);controls();$("ppc").placeholder=`auto: ${f1(C.ppcAuto)}`;$("cap").textContent=view==="cut"?`Cut plan · ${C.n} strips · ${f1(C.len)} m of thread from this sheet`:view==="thread"?`Your thread next to familiar ones, drawn 10 times life size`:`Seed map · each dot is a join in the weft`}
+const SK="shifu.saves",getS=()=>{try{return JSON.parse(localStorage.getItem(SK)||"{}")}catch(e){return{}}},putS=o=>{try{localStorage.setItem(SK,JSON.stringify(o));return true}catch(e){return false}};
+function saves(){const o=getS(),ks=Object.keys(o);$("svList").innerHTML=ks.length?ks.map(k=>`<li><span>${esc(k)}</span><button data-l="${esc(k)}">Load</button><button data-d="${esc(k)}">Delete</button></li>`).join(""):`<li class="note">Nothing saved yet.</li>`}
+const on=(id,ev,f)=>$(id).addEventListener(ev,f);
+on("tabs","click",e=>{const b=e.target.closest("[data-tab]");if(!b)return;document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x===b));document.querySelectorAll("[data-pane]").forEach(p=>p.hidden=p.dataset.pane!==b.dataset.tab);const v={paper:"cut",cut:"cut",thread:"thread",cloth:"cloth"}[b.dataset.tab];if(v){view=v;render()}});
+on("views","click",e=>{const b=e.target.closest("[data-v]");if(b){view=b.dataset.v;render()}});
+on("sheet","change",e=>{const v=SHEETS[e.target.value];if(v){S.sheet=e.target.value;[S.W,S.L]=v;render()}});
+const LIM={W:[5,200],L:[5,300],gsm:[5,120],price:[0,500],w:[1,30],m:[.5,10],trim:[0,5],tw:[0,25],cw:[3,200],cl:[3,2000],epc:[2,60],tk:[0,30],waste:[0,200],spin:[5,500]};
+Object.keys(LIM).forEach(k=>on(k,"change",e=>{const v=+e.target.value,[a,b]=LIM[k];if(v>=a&&v<=b){S[k]=v;if(k==="W"||k==="L")S.sheet="My own size"}render()}));
+on("ppc","change",e=>{const v=+e.target.value;S.ppc=v>0&&v<80?v:0;render()});["grain","firm","warp"].forEach(k=>on(k,"change",e=>{S[k]=e.target.value;render()}));["layers","ply"].forEach(k=>on(k,"change",e=>{S[k]=+e.target.value;render()}));
+on("print","click",()=>window.print());
+on("svBtn","click",()=>{const n=$("svName").value.trim()||`${S.w} mm strips, ${S.gsm} g/m²`,o=getS();o[n]=JSON.stringify(S);$("svMsg").textContent=putS(o)?`Saved as "${n}" in this browser.`:"This browser won't store it.";$("svName").value="";saves()});
+on("svList","click",e=>{const o=getS(),l=e.target.dataset.l,d=e.target.dataset.d;if(l&&o[l]){S=Object.assign(S,JSON.parse(o[l]));render();$("svMsg").textContent=`Loaded "${l}".`}if(d){delete o[d];putS(o);saves()}});
+render();
+}
+
+</script>
+<button id="dkT" type="button" style="background:#FFFFFF;color:#141414" aria-pressed="false">Dark view</button>
+<script>(function(){var b=document.getElementById("dkT"),K="dsgn.darkview",on=false;try{on=localStorage.getItem(K)==="1"}catch(e){}function set(v){on=v;document.documentElement.classList.toggle("dkv",v);b.textContent=v?"Light view":"Dark view";b.setAttribute("aria-pressed",v?"true":"false");try{localStorage.setItem(K,v?"1":"0")}catch(e){}}set(on);b.addEventListener("click",function(){set(!on)})})();</script>
+</body>
+</html>
